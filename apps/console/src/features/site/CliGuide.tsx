@@ -81,9 +81,9 @@ export function CliGuidePage() {
           <Code>{A11Y_PROMPT}</Code>
           <div className="bs-cards two" style={{ marginTop: 16 }}>
             <div className="bs-card"><h3>바로 고치는 것</h3><p>꾸밈 이미지의 빈 alt · {SITE_BRAND} 이미지 설명 alt · 표 머리글 scope · 순서를 흐트러뜨리는 tabindex · 페이지 언어(lang) 형식</p></div>
-            <div className="bs-card"><h3>찾아서 알려 주는 것</h3><p>페이지 제목 · 이름 없는 링크와 버튼 · 입력 레이블 · iframe 제목 등 — 문구를 정해야 해서, AI 개발 도구가 소스에서 고치고 바뀐 내용을 보여 줍니다</p></div>
+            <div className="bs-card"><h3>문구까지 채우는 것 (--ai)</h3><p>페이지 제목 · 이름 없는 링크와 버튼 · 입력 레이블 · iframe 제목 — {SITE_BRAND} 가 페이지 내용을 보고 문구를 지어 넣습니다. 미리 보기로 확인한 뒤 쓰고, 같은 요소는 사이트 전체에서 한 번만 짓습니다</p></div>
           </div>
-          <p className="bs-small">HTML 원문을 점검합니다. 명도 대비 · 터치 영역 크기 · 포커스 표시처럼 화면을 그려야 알 수 있는 항목은 아직 점검하지 않습니다.</p>
+          <p className="bs-small">--ai 는 API 키와 설정 › AI 분석이 켜져 있어야 하고, 페이지 글 일부를 {SITE_BRAND} 서버로 보냅니다. HTML 원문을 점검합니다. 명도 대비 · 터치 영역 크기 · 포커스 표시처럼 화면을 그려야 알 수 있는 항목은 아직 점검하지 않습니다.</p>
         </section>
 
         <section className="bs-sec">

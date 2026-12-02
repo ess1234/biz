@@ -391,8 +391,9 @@ var usage = (client, { from, to } = {}) => client.get("/usage", { from, to });
 var sitesList = async (client) => (await client.get("/site-keys")).items.map((k) => ({ label: k.label, key: k.key, origins: k.allowed_origins, revoked: Boolean(k.revoked_at) }));
 
 // packages/core/src/a11y.js
-import { readFile as readFile4, writeFile as writeFile4 } from "node:fs/promises";
-import { join as join3, relative as relative3 } from "node:path";
+import { createHash as createHash2 } from "node:crypto";
+import { mkdir as mkdir2, readFile as readFile4, writeFile as writeFile4 } from "node:fs/promises";
+import { dirname as dirname3, join as join3, relative as relative3 } from "node:path";
 
 // node_modules/parse5/dist/common/unicode.js
 var UNDEFINED_CODE_POINTS = /* @__PURE__ */ new Set([
@@ -8516,7 +8517,7 @@ async function injectDir(dir, opts) {
 // packages/core/src/a11y.js
 var RULES = {
   R111E01: { sc: "1.1.1", level: "A", severity: "error", fix: "meta", title: "\uC774\uBBF8\uC9C0\uC5D0 alt \uC18D\uC131\uC774 \uC5C6\uC74C", suggestion: '\uB0B4\uC6A9\uC744 \uC804\uD558\uB294 \uC774\uBBF8\uC9C0\uB294 \uADF8 \uB0B4\uC6A9\uC744, \uAFB8\uBC08 \uC774\uBBF8\uC9C0\uB294 alt="" \uB97C \uB123\uC73C\uC138\uC694.' },
-  R111E02: { sc: "1.1.1", level: "A", severity: "error", fix: "manual", title: "\uC774\uBBF8\uC9C0 \uB9F5 area \uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC74C", suggestion: "<area> \uC5D0 \uB9C1\uD06C \uBAA9\uC801\uC744 alt \uB85C \uB123\uC73C\uC138\uC694." },
+  R111E02: { ai: true, sc: "1.1.1", level: "A", severity: "error", fix: "manual", title: "\uC774\uBBF8\uC9C0 \uB9F5 area \uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC74C", suggestion: "<area> \uC5D0 \uB9C1\uD06C \uBAA9\uC801\uC744 alt \uB85C \uB123\uC73C\uC138\uC694." },
   R111E03: { sc: "1.1.1", level: "A", severity: "error", fix: "meta", title: "input[type=image] \uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC74C", suggestion: '\uBC84\uD2BC \uB3D9\uC791(\uC608: "\uAC80\uC0C9")\uC744 alt \uB85C \uB123\uC73C\uC138\uC694.' },
   R111E04: { sc: "1.1.1", level: "A", severity: "error", fix: "meta", title: "\uB9C1\uD06C \xB7 \uBC84\uD2BC \uC548 \uC774\uBBF8\uC9C0\uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC5B4 \uC774\uB984\uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uC774\uBBF8\uC9C0 alt \uC5D0 \uB9C1\uD06C \uBAA9\uC801(\uC774\uB3D9\uD560 \uACF3)\uC744 \uB123\uC73C\uC138\uC694." },
   R111E06: { sc: "1.1.1", level: "A", severity: "error", fix: "meta", title: "\uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uD30C\uC77C \uC774\uB984\uC774\uAC70\uB098 \uC758\uBBF8 \uC5C6\uB294 \uB2E8\uC5B4\uC784", suggestion: '"\uC774\uBBF8\uC9C0" \xB7 "photo" \xB7 \uD30C\uC77C \uC774\uB984 \uB300\uC2E0 \uC774\uBBF8\uC9C0\uAC00 \uC804\uD558\uB294 \uB0B4\uC6A9\uC744 \uC4F0\uC138\uC694.' },
@@ -8525,15 +8526,15 @@ var RULES = {
   R131E07: { sc: "1.3.1", level: "A", severity: "error", fix: "auto", title: "th \uC758 scope \uAC12\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC74C", suggestion: "scope \uB294 col \xB7 row \xB7 colgroup \xB7 rowgroup \uC911 \uD558\uB098." },
   R131E08: { sc: "1.3.1", level: "A", severity: "error", fix: "manual", title: "th \uAC00 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uBA38\uB9AC\uAE00 \uC140\uC5D0 \uADF8 \uC5F4 \xB7 \uD589\uC744 \uC124\uBA85\uD558\uB294 \uAE00\uC744 \uB123\uC73C\uC138\uC694." },
   R241E02: { sc: "2.4.1", level: "A", severity: "error", fix: "manual", title: "\uAC74\uB108\uB6F0\uAE30 \uB9C1\uD06C\uC758 \uB300\uC0C1\uC774 \uC5C6\uC74C", suggestion: 'href="#main" \uC774\uB77C\uBA74 \uBCF8\uBB38 \uC694\uC18C\uC5D0 id="main" \uC744 \uB123\uC73C\uC138\uC694.' },
-  R242E01: { sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "\uD398\uC774\uC9C0\uC5D0 <title> \uC774 \uC5C6\uC74C", suggestion: "<head> \uC5D0 \uD398\uC774\uC9C0 \uB0B4\uC6A9\uC744 \uC54C\uB824 \uC8FC\uB294 <title> \uC744 \uB123\uC73C\uC138\uC694." },
-  R242E02: { sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "<title> \uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "<title> \uC5D0 \uD398\uC774\uC9C0 \uC774\uB984\uC744 \uB123\uC73C\uC138\uC694." },
+  R242E01: { ai: true, sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "\uD398\uC774\uC9C0\uC5D0 <title> \uC774 \uC5C6\uC74C", suggestion: "<head> \uC5D0 \uD398\uC774\uC9C0 \uB0B4\uC6A9\uC744 \uC54C\uB824 \uC8FC\uB294 <title> \uC744 \uB123\uC73C\uC138\uC694." },
+  R242E02: { ai: true, sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "<title> \uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "<title> \uC5D0 \uD398\uC774\uC9C0 \uC774\uB984\uC744 \uB123\uC73C\uC138\uC694." },
   R243E02: { sc: "2.4.3", level: "A", severity: "error", fix: "auto", title: "0 \uBCF4\uB2E4 \uD070 tabindex \uB85C \uD3EC\uCEE4\uC2A4 \uC21C\uC11C\uAC00 \uBC14\uB01C", suggestion: 'tabindex="0" \uC73C\uB85C \uB450\uACE0 \uC21C\uC11C\uB294 \uBB38\uC11C \uC21C\uC11C\uB85C \uB9DE\uCD94\uC138\uC694.' },
-  R244E03: { sc: "2.4.4", level: "A", severity: "error", fix: "manual", title: "\uB9C1\uD06C\uC5D0 \uC77D\uC744 \uC218 \uC788\uB294 \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: "\uB9C1\uD06C \uC548\uC5D0 \uAE00\uC744 \uB123\uAC70\uB098 aria-label \uB85C \uBAA9\uC801\uC744 \uC54C\uB824 \uC8FC\uC138\uC694." },
+  R244E03: { ai: true, sc: "2.4.4", level: "A", severity: "error", fix: "manual", title: "\uB9C1\uD06C\uC5D0 \uC77D\uC744 \uC218 \uC788\uB294 \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: "\uB9C1\uD06C \uC548\uC5D0 \uAE00\uC744 \uB123\uAC70\uB098 aria-label \uB85C \uBAA9\uC801\uC744 \uC54C\uB824 \uC8FC\uC138\uC694." },
   R311E01: { sc: "3.1.1", level: "A", severity: "error", fix: "auto", title: "<html> \uC5D0 lang \uC774 \uC5C6\uC74C", suggestion: '<html lang="en"> \uCC98\uB7FC \uD398\uC774\uC9C0 \uC8FC \uC5B8\uC5B4\uB97C \uB123\uC73C\uC138\uC694(--lang \uC73C\uB85C \uC8FC\uBA74 \uACE0\uCE69\uB2C8\uB2E4).' },
   R311E02: { sc: "3.1.1", level: "A", severity: "error", fix: "auto", title: "lang \uAC12\uC774 \uC62C\uBC14\uB978 \uC5B8\uC5B4 \uCF54\uB4DC\uAC00 \uC544\uB2D8", suggestion: "BCP 47 \uD615\uC2DD(en \xB7 ko \xB7 en-US \xB7 zh-Hant)\uC73C\uB85C \uC4F0\uC138\uC694." },
-  R332E01: { sc: "3.3.2", level: "A", severity: "error", fix: "manual", title: "\uC785\uB825 \uD544\uB4DC\uC5D0 \uB808\uC774\uBE14\uC774 \uC5C6\uC74C", suggestion: "<label for> \uB85C \uC787\uAC70\uB098 aria-label \uC744 \uB123\uC73C\uC138\uC694." },
-  R332W01: { sc: "3.3.2", level: "A", severity: "warning", fix: "manual", title: "\uC785\uB825 \uD544\uB4DC \uC774\uB984\uC774 placeholder \uBFD0\uC784", suggestion: "placeholder \uB294 \uC785\uB825\uD558\uBA74 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBCF4\uC774\uB294 <label> \uC744 \uD568\uAED8 \uB450\uC138\uC694." },
-  R412E01: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "\uBC84\uD2BC \xB7 iframe \uC5D0 \uC811\uADFC \uAC00\uB2A5\uD55C \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: "\uBC84\uD2BC\uC740 \uAE00\uC774\uB098 aria-label, iframe \uC740 title \uC744 \uB123\uC73C\uC138\uC694." },
+  R332E01: { ai: true, sc: "3.3.2", level: "A", severity: "error", fix: "manual", title: "\uC785\uB825 \uD544\uB4DC\uC5D0 \uB808\uC774\uBE14\uC774 \uC5C6\uC74C", suggestion: "<label for> \uB85C \uC787\uAC70\uB098 aria-label \uC744 \uB123\uC73C\uC138\uC694." },
+  R332W01: { ai: true, sc: "3.3.2", level: "A", severity: "warning", fix: "manual", title: "\uC785\uB825 \uD544\uB4DC \uC774\uB984\uC774 placeholder \uBFD0\uC784", suggestion: "placeholder \uB294 \uC785\uB825\uD558\uBA74 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBCF4\uC774\uB294 <label> \uC744 \uD568\uAED8 \uB450\uC138\uC694." },
+  R412E01: { ai: true, sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "\uBC84\uD2BC \xB7 iframe \uC5D0 \uC811\uADFC \uAC00\uB2A5\uD55C \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: "\uBC84\uD2BC\uC740 \uAE00\uC774\uB098 aria-label, iframe \uC740 title \uC744 \uB123\uC73C\uC138\uC694." },
   R412E02: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "role \uAC12\uC774 ARIA \uC5ED\uD560\uC774 \uC544\uB2D8", suggestion: "WAI-ARIA \uC5ED\uD560 \uC774\uB984\uC73C\uB85C \uACE0\uCE58\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800\uB294 \uBAA8\uB974\uB294 \uC5ED\uD560\uC744 \uBB34\uC2DC\uD569\uB2C8\uB2E4)." },
   R412W02: { sc: "4.1.2", level: "A", severity: "warning", fix: "manual", title: "\uB808\uC774\uBE14 \xB7 ARIA \uAC00 \uCC38\uC870\uD558\uB294 id \uAC00 \uC911\uBCF5\uB428", suggestion: "id \uB97C \uD558\uB098\uB9CC \uC4F0\uC138\uC694 \u2014 \uC911\uBCF5\uC774\uBA74 \uCCAB \uBC88\uC9F8 \uC694\uC18C\uB9CC \uC774\uB984\uC73C\uB85C \uC4F0\uC785\uB2C8\uB2E4." }
 };
@@ -8685,8 +8686,17 @@ function auditHtml(src, opts = {}) {
     const tag = loc ? src.slice(loc.startOffset, (loc.startTag || loc).endOffset) : "";
     const rule = RULES[code];
     let status = "manual";
+    let aiReq = null;
+    if (!extra.fix && extra.ai) {
+      const a = extra.ai;
+      const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || "", ...a.href ? { href: a.href } : {} };
+      const key = createHash2("sha256").update(JSON.stringify([code, opts.aiLang || "", req])).digest("hex").slice(0, 20);
+      const text = opts.suggestions && opts.suggestions.get(key);
+      if (text) extra.fix = a.title ? { attr: "<title>", from: null, to: text, edit: a.title(text), source: "ai" } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: "ai" };
+      else aiReq = { key, ...req };
+    }
     if (extra.fix) {
-      const e = setAttrEdit(src, el, extra.fix.attr, extra.fix.to);
+      const e = extra.fix.edit || setAttrEdit(src, el, extra.fix.attr, extra.fix.to);
       if (e) {
         status = opts.fix ? "fixed" : "fixable";
         if (opts.fix) {
@@ -8707,8 +8717,9 @@ function auditHtml(src, opts = {}) {
       col: loc ? loc.startCol : null,
       snippet: tag.length > 160 ? tag.slice(0, 157) + "\u2026" : tag,
       status,
-      ...fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.to } } : {},
-      ...note ? { note } : {}
+      ...fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.to, ...fix.source ? { source: fix.source } : {} } } : {},
+      ...note ? { note } : {},
+      ...aiReq ? { aiRequest: aiReq } : {}
     });
   };
   const metaAltFix = (img, from) => {
@@ -8718,6 +8729,12 @@ function auditHtml(src, opts = {}) {
     if (!meta || !meta.alt) return null;
     return { attr: "alt", from, to: meta.alt, also: [{ attr: "data-meta-rev", to: String(meta.rev ?? "") }] };
   };
+  const around = (el) => {
+    let p = el.parentNode;
+    for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20; i++) p = p.parentNode;
+    return p && isEl(p) ? textOf(p, ctx).slice(0, 300) : "";
+  };
+  const aiAttr = (kind, attrName, el, more = {}) => ({ ai: { kind, attr: attrName, context: around(el), ...more } });
   const htmlEl = kids(doc).find((n) => n.tagName === "html");
   const isDoc = /<html[\s>]/i.test(src) || /<!doctype/i.test(src);
   if (htmlEl && isDoc) {
@@ -8732,8 +8749,12 @@ function auditHtml(src, opts = {}) {
     }
     const head = kids(htmlEl).find((n) => n.tagName === "head");
     const title = head && kids(head).find((n) => n.tagName === "title");
-    if (!title) report("R242E01", head && head.sourceCodeLocation ? head : htmlEl);
-    else if (!norm(title.childNodes.map((n) => n.value || "").join(""))) report("R242E02", title);
+    const headTag = head && head.sourceCodeLocation && head.sourceCodeLocation.startTag;
+    if (!title) report("R242E01", headTag ? head : htmlEl, headTag ? { ai: { kind: "title", title: (t) => ({ start: headTag.endOffset, end: headTag.endOffset, text: `<title>${esc(t)}</title>` }) } } : {});
+    else if (!norm(title.childNodes.map((n) => n.value || "").join(""))) {
+      const tl = title.sourceCodeLocation;
+      report("R242E02", title, tl && tl.startTag && tl.endTag ? { ai: { kind: "title", title: (t) => ({ start: tl.startTag.endOffset, end: tl.endTag.startOffset, text: esc(t) }) } } : {});
+    }
   }
   for (const [el, hidden] of all) {
     const t = el.tagName;
@@ -8751,7 +8772,7 @@ function auditHtml(src, opts = {}) {
       continue;
     }
     if (hidden) continue;
-    if (t === "area" && has(el, "href") && !norm(attr(el, "alt")) && !norm(attr(el, "aria-label"))) report("R111E02", el);
+    if (t === "area" && has(el, "href") && !norm(attr(el, "alt")) && !norm(attr(el, "aria-label"))) report("R111E02", el, aiAttr("area", "alt", el, { href: attr(el, "href") }));
     else if (t === "input" && (attr(el, "type") || "").toLowerCase() === "image") {
       if (!norm(attr(el, "alt")) && !norm(attr(el, "aria-label")) && !labelledBy(el, ctx) && !norm(attr(el, "title"))) report("R111E03", el, { fix: metaAltFix(el, attr(el, "alt") ?? null) });
     } else if (t === "table") {
@@ -8776,20 +8797,20 @@ function auditHtml(src, opts = {}) {
       const href = attr(el, "href");
       const name = nameOf(el, ctx);
       const hasImg = [...walk2(el)].some(([n]) => n.tagName === "img");
-      if (!name && !hasImg) report("R244E03", el);
+      if (!name && !hasImg) report("R244E03", el, aiAttr("link", "aria-label", el, { href }));
       if (href.length > 1 && href[0] === "#" && SKIP_TEXT.test(name)) {
         const target = decodeURIComponent(href.slice(1));
         if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === "a" && attr(n, "name") === target)) report("R241E02", el, { note: `\uB300\uC0C1 #${target} \uC5C6\uC74C` });
       }
     } else if (t === "button" || t === "input" && (attr(el, "type") || "").toLowerCase() === "button") {
       const name = t === "button" ? nameOf(el, ctx) : norm(attr(el, "value")) || norm(attr(el, "aria-label")) || labelledBy(el, ctx) || norm(attr(el, "title"));
-      if (!name && !kids(el).some((k) => k.tagName === "img")) report("R412E01", el);
+      if (!name && !kids(el).some((k) => k.tagName === "img")) report("R412E01", el, aiAttr("button", "aria-label", el));
     } else if (t === "iframe") {
-      if (!norm(attr(el, "title")) && !norm(attr(el, "aria-label")) && !labelledBy(el, ctx) && attr(el, "tabindex") !== "-1") report("R412E01", el, { note: "iframe title" });
+      if (!norm(attr(el, "title")) && !norm(attr(el, "aria-label")) && !labelledBy(el, ctx) && attr(el, "tabindex") !== "-1") report("R412E01", el, { note: "iframe title", ...aiAttr("iframe", "title", el, { href: attr(el, "src") }) });
     }
     if (t === "input" && !NO_LABEL_INPUT.has((attr(el, "type") || "text").toLowerCase()) || t === "select" || t === "textarea") {
       const { name, placeholderOnly } = controlName(el, ctx);
-      if (!name) report(placeholderOnly ? "R332W01" : "R332E01", el);
+      if (!name) report(placeholderOnly ? "R332W01" : "R332E01", el, aiAttr("label", "aria-label", el));
     }
     const tabindex = attr(el, "tabindex");
     if (tabindex !== void 0 && /^\s*\d+\s*$/.test(tabindex) && Number(tabindex) > 0) report("R243E02", el, { fix: { attr: "tabindex", from: tabindex, to: "0" } });
@@ -8807,7 +8828,17 @@ function auditHtml(src, opts = {}) {
   for (const [id, els] of ctx.ids) if (els.length > 1 && refs.has(id)) report("R412W02", els[1], { note: `id="${id}" ${els.length}\uAC1C` });
   issues.sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.col ?? 0) - (b.col ?? 0));
   const html = edits.length ? applyEdits(src, edits) : src;
-  return { issues, html, changed: html !== src };
+  const out2 = { issues, html, changed: html !== src };
+  if (opts.pageInfo) {
+    const body = htmlEl && kids(htmlEl).find((n) => n.tagName === "body");
+    const first = (tag) => {
+      const f = all.find(([n]) => n.tagName === tag);
+      return f ? textOf(f[0], ctx) : "";
+    };
+    const desc = all.find(([n]) => n.tagName === "meta" && (attr(n, "name") || "").toLowerCase() === "description");
+    out2.page = { title: first("title"), h1: first("h1"), description: desc ? norm(attr(desc[0], "content")) : "", text: body ? textOf(body, ctx).slice(0, 1500) : "" };
+  }
+  return out2;
 }
 async function a11yDir(dir, opts = {}) {
   const log2 = opts.log || (() => {
@@ -8840,13 +8871,16 @@ async function a11yDir(dir, opts = {}) {
     }
   }
   const fix = Boolean(opts.fix);
-  const totals = { issues: 0, errors: 0, warnings: 0, fixed: 0, fixable: 0, manual: 0 };
+  const ai = await aiSuggestions(pages, { ...opts, root: dir, metasByLang, cacheDir: opts.cacheDir === void 0 ? ".cache" : opts.cacheDir, log: log2, enabled: fix && Boolean(opts.ai) });
+  const totals = { issues: 0, errors: 0, warnings: 0, fixed: 0, fixable: 0, manual: 0, ai: 0 };
   const byCode = {};
   const files = [];
   let changedPages = 0;
   for (const p of pages) {
-    const r = auditHtml(p.html, { fix, lang: opts.lang, metas: metasByLang.get(p.metaLang), imageHosts: opts.imageHosts });
+    const r = auditHtml(p.html, { fix, lang: opts.lang, metas: metasByLang.get(p.metaLang), imageHosts: opts.imageHosts, aiLang: aiLangOf(p, opts), suggestions: ai.suggestions });
     for (const i of r.issues) {
+      delete i.aiRequest;
+      if (i.fix && i.fix.source === "ai" && i.status === "fixed") totals.ai++;
       totals.issues++;
       totals[i.severity === "error" ? "errors" : "warnings"]++;
       totals[i.status]++;
@@ -8862,7 +8896,82 @@ async function a11yDir(dir, opts = {}) {
     if (r.issues.length) files.push({ file: relative3(dir, p.file).replace(/\\/g, "/"), issues: r.issues });
   }
   const remainingErrors = files.reduce((n, f) => n + f.issues.filter((i) => i.severity === "error" && i.status !== "fixed").length, 0);
-  return { mode: fix ? "fix" : "check", standard: "WCAG 2.2", pages: pages.length, changedPages, totals, remainingErrors, byCode, files, meta: metaInfo, dryRun: Boolean(opts.dryRun) };
+  return { mode: fix ? "fix" : "check", standard: "WCAG 2.2", pages: pages.length, changedPages, totals, remainingErrors, byCode, files, meta: metaInfo, ai: ai.info, dryRun: Boolean(opts.dryRun) };
+}
+function aiLangOf(p, opts) {
+  const m = /<html\b[^>]*\blang\s*=\s*["']?([^"'\s>]+)/i.exec(p.html);
+  return m && canonicalLang(m[1]) || opts.lang && canonicalLang(opts.lang) || p.metaLang;
+}
+var AI_BATCH = 40;
+async function aiSuggestions(pages, opts) {
+  const info = { used: false, asked: 0, cached: 0, received: 0, empty: 0, calls: 0, prompt_tokens: 0, completion_tokens: 0, error: null };
+  const suggestions = /* @__PURE__ */ new Map();
+  if (!opts.enabled) return { suggestions, info };
+  if (!opts.apiBase || !opts.apiKey) {
+    info.error = "IMAGEMETA_API_KEY \xB7 API \uC8FC\uC18C\uAC00 \uC788\uC5B4\uC57C \uBB38\uAD6C\uB97C \uBC1B\uC2B5\uB2C8\uB2E4";
+    opts.log(`--ai: ${info.error} \u2014 \uBB38\uAD6C\uAC00 \uD544\uC694\uD55C \uD56D\uBAA9\uC740 \uADF8\uB300\uB85C \uB461\uB2C8\uB2E4`);
+    return { suggestions, info };
+  }
+  const cacheFile = opts.cacheDir ? join3(opts.cacheDir, "imagemeta.a11y.json") : null;
+  let cache = { version: 1, entries: {} };
+  if (cacheFile) {
+    try {
+      const j = JSON.parse(await readFile4(cacheFile, "utf8"));
+      if (j && j.version === 1 && j.entries) cache = j;
+    } catch {
+    }
+  }
+  const client = api({ apiBase: opts.apiBase, apiKey: opts.apiKey, fetch: opts.fetch });
+  const seen = /* @__PURE__ */ new Set();
+  let dirty = false;
+  try {
+    for (const p of pages) {
+      const lang = aiLangOf(p, opts);
+      const r = auditHtml(p.html, { lang: opts.lang, metas: opts.metasByLang.get(p.metaLang), imageHosts: opts.imageHosts, aiLang: lang, pageInfo: true });
+      const need = [];
+      for (const i of r.issues) {
+        const q = i.aiRequest;
+        if (!q || seen.has(q.key)) continue;
+        seen.add(q.key);
+        const hit = cache.entries[q.key];
+        if (hit) {
+          info.cached++;
+          if (hit.text) suggestions.set(q.key, hit.text);
+          continue;
+        }
+        need.push(q);
+      }
+      for (let k = 0; k < need.length; k += AI_BATCH) {
+        const chunk = need.slice(k, k + AI_BATCH);
+        info.asked += chunk.length;
+        const path = relative3(opts.root, p.file).split("\\").join("/");
+        opts.log(`\uBB38\uAD6C \uC81C\uC548 \uBC1B\uB294 \uC911 \u2014 ${path} ${chunk.length}\uAC1C`);
+        const res = await client.post("/a11y:suggest", { lang, page: { path, ...r.page }, items: chunk });
+        info.calls += res.usage && res.usage.calls || 0;
+        info.prompt_tokens += res.usage && res.usage.prompt_tokens || 0;
+        info.completion_tokens += res.usage && res.usage.completion_tokens || 0;
+        const got = new Map((res.items || []).filter((x) => x && x.key && typeof x.text === "string").map((x) => [x.key, norm(x.text).slice(0, 120)]));
+        for (const q of chunk) {
+          const t = got.get(q.key) || "";
+          cache.entries[q.key] = { text: t, at: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10) };
+          dirty = true;
+          if (t) {
+            suggestions.set(q.key, t);
+            info.received++;
+          } else info.empty++;
+        }
+      }
+    }
+    info.used = true;
+  } catch (e) {
+    info.error = `${e.code ? e.code + ": " : ""}${String(e.message || e)}`.split(opts.apiKey || "\0").join("***");
+    opts.log(`\uBB38\uAD6C \uC81C\uC548\uC744 \uBC1B\uC9C0 \uBABB\uD588\uC2B5\uB2C8\uB2E4(\uBC1B\uC740 \uAC83\uAE4C\uC9C0\uB9CC \uC501\uB2C8\uB2E4): ${info.error}`);
+  }
+  if (dirty && cacheFile) {
+    await mkdir2(dirname3(cacheFile), { recursive: true });
+    await writeFile4(cacheFile, JSON.stringify(cache, null, 1), "utf8");
+  }
+  return { suggestions, info };
 }
 
 // packages/core/bin/imagemeta.js
@@ -8870,7 +8979,7 @@ var DEFAULT_API_BASE = true ? "https://biz.dossai.app/t23/v1" : "";
 var USAGE = `\uC0AC\uC6A9\uBC95: imagemeta <upload|wait|rewrite|list|describe|visibility|usage|sites|inject|a11y> \u2026 [--json]
   imagemeta upload public/images            imagemeta wait --timeout 600
   imagemeta rewrite src --public-dir public  imagemeta inject dist
-  imagemeta a11y check dist                  imagemeta a11y fix dist --lang en [--dry-run]
+  imagemeta a11y check dist                  imagemeta a11y fix dist --lang en [--ai] [--dry-run]
   \uD0A4: IMAGEMETA_API_KEY \uD658\uACBD \uBCC0\uC218 \xB7 \uC8FC\uC18C: --api-base \uB610\uB294 IMAGEMETA_API_BASE   (imagemeta --help)`;
 var FLAGS = {
   "--no-cache": ["cacheDir", null],
@@ -8879,6 +8988,7 @@ var FLAGS = {
   "--force": ["force", true],
   "--fill-empty-alt": ["fillEmpty", true],
   "--no-meta": ["meta", false],
+  "--ai": ["ai", true],
   "--dry-run": ["dryRun", true],
   "--strict": ["strict", true],
   "--json": ["json", true],
@@ -9098,8 +9208,10 @@ async function a11yCmd(o, args, apiBase, apiKey) {
   }
   const pageLang = o.lang || process.env.IMAGEMETA_LANG || void 0;
   if (o.meta !== false && !apiBase) log("--api-base \uAC00 \uC5C6\uC5B4 DOSSAI \uC774\uBBF8\uC9C0 \uC124\uBA85\uC740 \uBC1B\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4");
+  if (o.ai && mode !== "fix") log("--ai \uB294 fix \uC5D0\uC11C\uB9CC \uC501\uB2C8\uB2E4(check \uB294 AI \uB97C \uBD80\uB974\uC9C0 \uC54A\uC74C)");
   const r = await a11yDir(dir, {
     fix: mode === "fix",
+    ai: o.ai,
     dryRun: o.dryRun,
     lang: pageLang,
     meta: o.meta,
@@ -9110,10 +9222,12 @@ async function a11yCmd(o, args, apiBase, apiKey) {
     log
   });
   const STATUS = { fixed: o.dryRun ? "\uACE0\uCE60 \uC608\uC815" : "\uACE0\uCE68", fixable: "\uACE0\uCE60 \uC218 \uC788\uC74C", manual: "\uC190\uC73C\uB85C" };
-  out(o, r, (x) => `[imagemeta] ${x.standard} \xB7 \uD398\uC774\uC9C0 ${x.pages} \xB7 \uBB38\uC81C ${x.totals.issues}(\uC624\uB958 ${x.totals.errors} \xB7 \uACBD\uACE0 ${x.totals.warnings}) \xB7 ${x.mode === "fix" ? `\uACE0\uCE68 ${x.totals.fixed}${x.dryRun ? "(dry-run, \uC548 \uC500)" : ""}` : `\uACE0\uCE60 \uC218 \uC788\uC74C ${x.totals.fixable}`} \xB7 \uC190\uC73C\uB85C ${x.totals.manual} \xB7 \uB0A8\uC740 \uC624\uB958 ${x.remainingErrors}` + (x.mode === "fix" ? ` \xB7 \uBC14\uB010 \uD398\uC774\uC9C0 ${x.changedPages}` : "") + Object.entries(x.byCode).map(([c, b]) => `
+  const aiLine = (a) => !a || !a.used && !a.error ? "" : `
+  AI \uBB38\uAD6C: \uBC1B\uC74C ${a.received} \xB7 \uCE90\uC2DC ${a.cached} \xB7 \uBE48 \uB2F5 ${a.empty} \xB7 \uD638\uCD9C ${a.calls} \xB7 \uD1A0\uD070 ${a.prompt_tokens}+${a.completion_tokens}${a.error ? ` \xB7 \uC2E4\uD328 ${a.error}` : ""}`;
+  out(o, r, (x) => `[imagemeta] ${x.standard} \xB7 \uD398\uC774\uC9C0 ${x.pages} \xB7 \uBB38\uC81C ${x.totals.issues}(\uC624\uB958 ${x.totals.errors} \xB7 \uACBD\uACE0 ${x.totals.warnings}) \xB7 ${x.mode === "fix" ? `\uACE0\uCE68 ${x.totals.fixed}${x.dryRun ? "(dry-run, \uC548 \uC500)" : ""}` : `\uACE0\uCE60 \uC218 \uC788\uC74C ${x.totals.fixable}`} \xB7 \uC190\uC73C\uB85C ${x.totals.manual} \xB7 \uB0A8\uC740 \uC624\uB958 ${x.remainingErrors}` + (x.mode === "fix" ? ` \xB7 \uBC14\uB010 \uD398\uC774\uC9C0 ${x.changedPages}${x.totals.ai ? ` \xB7 \uADF8\uC911 AI \uBB38\uAD6C ${x.totals.ai}` : ""}` : "") + aiLine(x.ai) + Object.entries(x.byCode).map(([c, b]) => `
   ${c} ${b.sc} ${b.title}  ${b.count}\uAC74${b.fixed ? ` \xB7 \uACE0\uCE68 ${b.fixed}` : ""}${b.fixable ? ` \xB7 \uACE0\uCE60 \uC218 \uC788\uC74C ${b.fixable}` : ""}`).join("") + x.files.map((f) => `
 ${f.file}` + f.issues.map((i) => `
-  ${i.line ?? "-"}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.attr}="${i.fix.to}"` : ""}${i.note ? `  (${i.note})` : ""}  ${i.snippet}`).join("")).join(""));
+  ${i.line ?? "-"}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.attr}="${i.fix.to}"${i.fix.source === "ai" ? " (AI)" : ""}` : ""}${i.note ? `  (${i.note})` : ""}  ${i.snippet}`).join("")).join(""));
   return o.strict && r.remainingErrors ? 1 : 0;
 }
 process.exitCode = await main();

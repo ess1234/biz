@@ -13,15 +13,20 @@
  *   - 단순한 표(rowspan · colspan · headers 없음)의 th 에 scope
  *   - 0 보다 큰 tabindex → 0
  *   - <html lang> — 값은 사람이 준 것만(--lang). 추측하지 않는다. en_US 같은 형식 오류는 en-US 로
- * 나머지(제목 · 레이블 · 링크 이름 · 명도 대비 …)는 찾기만 한다 — 내용을 정해야 해서(2단계 AI) 또는 CSS · JS 몫이라.
+ * 문구를 정해야 하는 것(ai: true — 페이지 제목 · 링크 · 버튼 · iframe 이름 · 입력 레이블 · area alt)은 ai 옵션(--ai)일 때만
+ *   서버(POST /a11y:suggest)가 지은 글로 채운다: 제목은 <title> 글, iframe 은 title, area 는 alt, 나머지는 aria-label.
+ *   같은 요소(태그 · 주변 글 · 언어가 같음)는 사이트 전체에서 한 번만 묻고 .cache/imagemeta.a11y.json 에 둔다.
+ * 그 밖(명도 대비 · 표 구조 …)은 찾기만 한다 — CSS · JS 몫이거나 구조를 바꿔야 해서.
  *
  * 한계: 화면에 그린 뒤가 아니라 HTML 원문이다. JS 로 그리는 화면 · 계산된 스타일(대비 · 크기 · 포커스 표시)은 보지 않는다.
  * 고칠 때는 원문에서 바꿀 자리만 바꿔 끼운다(나머지 서식 그대로). 다시 돌려도 같은 결과(고친 것은 다시 문제로 잡히지 않는다).
  */
-import { readFile, writeFile } from 'node:fs/promises';
-import { join, relative } from 'node:path';
+import { createHash } from 'node:crypto';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname, join, relative } from 'node:path';
 import { parse } from 'parse5';
 
+import { api } from './agent.js';
 import { createClient, extractIds } from './index.js';
 import { htmlLang, walkHtml } from './inject.js';
 
@@ -29,7 +34,7 @@ import { htmlLang, walkHtml } from './inject.js';
 // fix: auto = 늘 고칠 수 있음 · meta = DOSSAI 이미지 설명이 있을 때만 · manual = 사람(또는 2단계 AI)이 정해야 함
 export const RULES = {
   R111E01: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: '이미지에 alt 속성이 없음', suggestion: '내용을 전하는 이미지는 그 내용을, 꾸밈 이미지는 alt="" 를 넣으세요.' },
-  R111E02: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: '이미지 맵 area 에 대체 텍스트가 없음', suggestion: '<area> 에 링크 목적을 alt 로 넣으세요.' },
+  R111E02: { ai: true, sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: '이미지 맵 area 에 대체 텍스트가 없음', suggestion: '<area> 에 링크 목적을 alt 로 넣으세요.' },
   R111E03: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: 'input[type=image] 에 대체 텍스트가 없음', suggestion: '버튼 동작(예: "검색")을 alt 로 넣으세요.' },
   R111E04: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: '링크 · 버튼 안 이미지에 대체 텍스트가 없어 이름이 비어 있음', suggestion: '이미지 alt 에 링크 목적(이동할 곳)을 넣으세요.' },
   R111E06: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: '대체 텍스트가 파일 이름이거나 의미 없는 단어임', suggestion: '"이미지" · "photo" · 파일 이름 대신 이미지가 전하는 내용을 쓰세요.' },
@@ -38,15 +43,15 @@ export const RULES = {
   R131E07: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'auto', title: 'th 의 scope 값이 올바르지 않음', suggestion: 'scope 는 col · row · colgroup · rowgroup 중 하나.' },
   R131E08: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: 'th 가 비어 있음', suggestion: '머리글 셀에 그 열 · 행을 설명하는 글을 넣으세요.' },
   R241E02: { sc: '2.4.1', level: 'A', severity: 'error', fix: 'manual', title: '건너뛰기 링크의 대상이 없음', suggestion: 'href="#main" 이라면 본문 요소에 id="main" 을 넣으세요.' },
-  R242E01: { sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '페이지에 <title> 이 없음', suggestion: '<head> 에 페이지 내용을 알려 주는 <title> 을 넣으세요.' },
-  R242E02: { sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '<title> 이 비어 있음', suggestion: '<title> 에 페이지 이름을 넣으세요.' },
+  R242E01: { ai: true, sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '페이지에 <title> 이 없음', suggestion: '<head> 에 페이지 내용을 알려 주는 <title> 을 넣으세요.' },
+  R242E02: { ai: true, sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '<title> 이 비어 있음', suggestion: '<title> 에 페이지 이름을 넣으세요.' },
   R243E02: { sc: '2.4.3', level: 'A', severity: 'error', fix: 'auto', title: '0 보다 큰 tabindex 로 포커스 순서가 바뀜', suggestion: 'tabindex="0" 으로 두고 순서는 문서 순서로 맞추세요.' },
-  R244E03: { sc: '2.4.4', level: 'A', severity: 'error', fix: 'manual', title: '링크에 읽을 수 있는 이름이 없음', suggestion: '링크 안에 글을 넣거나 aria-label 로 목적을 알려 주세요.' },
+  R244E03: { ai: true, sc: '2.4.4', level: 'A', severity: 'error', fix: 'manual', title: '링크에 읽을 수 있는 이름이 없음', suggestion: '링크 안에 글을 넣거나 aria-label 로 목적을 알려 주세요.' },
   R311E01: { sc: '3.1.1', level: 'A', severity: 'error', fix: 'auto', title: '<html> 에 lang 이 없음', suggestion: '<html lang="en"> 처럼 페이지 주 언어를 넣으세요(--lang 으로 주면 고칩니다).' },
   R311E02: { sc: '3.1.1', level: 'A', severity: 'error', fix: 'auto', title: 'lang 값이 올바른 언어 코드가 아님', suggestion: 'BCP 47 형식(en · ko · en-US · zh-Hant)으로 쓰세요.' },
-  R332E01: { sc: '3.3.2', level: 'A', severity: 'error', fix: 'manual', title: '입력 필드에 레이블이 없음', suggestion: '<label for> 로 잇거나 aria-label 을 넣으세요.' },
-  R332W01: { sc: '3.3.2', level: 'A', severity: 'warning', fix: 'manual', title: '입력 필드 이름이 placeholder 뿐임', suggestion: 'placeholder 는 입력하면 사라집니다. 보이는 <label> 을 함께 두세요.' },
-  R412E01: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '버튼 · iframe 에 접근 가능한 이름이 없음', suggestion: '버튼은 글이나 aria-label, iframe 은 title 을 넣으세요.' },
+  R332E01: { ai: true, sc: '3.3.2', level: 'A', severity: 'error', fix: 'manual', title: '입력 필드에 레이블이 없음', suggestion: '<label for> 로 잇거나 aria-label 을 넣으세요.' },
+  R332W01: { ai: true, sc: '3.3.2', level: 'A', severity: 'warning', fix: 'manual', title: '입력 필드 이름이 placeholder 뿐임', suggestion: 'placeholder 는 입력하면 사라집니다. 보이는 <label> 을 함께 두세요.' },
+  R412E01: { ai: true, sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '버튼 · iframe 에 접근 가능한 이름이 없음', suggestion: '버튼은 글이나 aria-label, iframe 은 title 을 넣으세요.' },
   R412E02: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'role 값이 ARIA 역할이 아님', suggestion: 'WAI-ARIA 역할 이름으로 고치세요(브라우저는 모르는 역할을 무시합니다).' },
   R412W02: { sc: '4.1.2', level: 'A', severity: 'warning', fix: 'manual', title: '레이블 · ARIA 가 참조하는 id 가 중복됨', suggestion: 'id 를 하나만 쓰세요 — 중복이면 첫 번째 요소만 이름으로 쓰입니다.' },
 };
@@ -190,8 +195,17 @@ export function auditHtml(src, opts = {}) {
     const tag = loc ? src.slice(loc.startOffset, (loc.startTag || loc).endOffset) : '';
     const rule = RULES[code];
     let status = 'manual';
+    let aiReq = null;
+    if (!extra.fix && extra.ai) {
+      const a = extra.ai;
+      const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || '', ...(a.href ? { href: a.href } : {}) };
+      const key = createHash('sha256').update(JSON.stringify([code, opts.aiLang || '', req])).digest('hex').slice(0, 20);
+      const text = opts.suggestions && opts.suggestions.get(key);
+      if (text) extra.fix = a.title ? { attr: '<title>', from: null, to: text, edit: a.title(text), source: 'ai' } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: 'ai' };
+      else aiReq = { key, ...req };
+    }
     if (extra.fix) {
-      const e = setAttrEdit(src, el, extra.fix.attr, extra.fix.to);
+      const e = extra.fix.edit || setAttrEdit(src, el, extra.fix.attr, extra.fix.to);
       if (e) {
         status = opts.fix ? 'fixed' : 'fixable';
         if (opts.fix) {
@@ -202,7 +216,8 @@ export function auditHtml(src, opts = {}) {
     }
     const { fix, note } = extra;
     issues.push({ code, sc: rule.sc, severity: rule.severity, line: loc ? loc.startLine : null, col: loc ? loc.startCol : null,
-      snippet: tag.length > 160 ? tag.slice(0, 157) + '…' : tag, status, ...(fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.to } } : {}), ...(note ? { note } : {}) });
+      snippet: tag.length > 160 ? tag.slice(0, 157) + '…' : tag, status, ...(fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.to, ...(fix.source ? { source: fix.source } : {}) } } : {}),
+      ...(note ? { note } : {}), ...(aiReq ? { aiRequest: aiReq } : {}) });
   };
   /** DOSSAI 이미지면 서버 설명으로 alt 고치기 */
   const metaAltFix = (img, from) => {
@@ -212,6 +227,14 @@ export function auditHtml(src, opts = {}) {
     if (!meta || !meta.alt) return null;
     return { attr: 'alt', from, to: meta.alt, also: [{ attr: 'data-meta-rev', to: String(meta.rev ?? '') }] };
   };
+
+  /** AI 에 줄 주변 글 — 가까운 덩어리 요소의 글(요소 자신 포함) */
+  const around = (el) => {
+    let p = el.parentNode;
+    for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20; i++) p = p.parentNode;
+    return p && isEl(p) ? textOf(p, ctx).slice(0, 300) : '';
+  };
+  const aiAttr = (kind, attrName, el, more = {}) => ({ ai: { kind, attr: attrName, context: around(el), ...more } });
 
   // 페이지 단위 — 조각(부분 HTML)이 아니라 문서일 때만
   const htmlEl = kids(doc).find((n) => n.tagName === 'html');
@@ -228,8 +251,12 @@ export function auditHtml(src, opts = {}) {
     }
     const head = kids(htmlEl).find((n) => n.tagName === 'head');
     const title = head && kids(head).find((n) => n.tagName === 'title');
-    if (!title) report('R242E01', head && head.sourceCodeLocation ? head : htmlEl);
-    else if (!norm(title.childNodes.map((n) => n.value || '').join(''))) report('R242E02', title);
+    const headTag = head && head.sourceCodeLocation && head.sourceCodeLocation.startTag;
+    if (!title) report('R242E01', headTag ? head : htmlEl, headTag ? { ai: { kind: 'title', title: (t) => ({ start: headTag.endOffset, end: headTag.endOffset, text: `<title>${esc(t)}</title>` }) } } : {});
+    else if (!norm(title.childNodes.map((n) => n.value || '').join(''))) {
+      const tl = title.sourceCodeLocation;
+      report('R242E02', title, tl && tl.startTag && tl.endTag ? { ai: { kind: 'title', title: (t) => ({ start: tl.startTag.endOffset, end: tl.endTag.startOffset, text: esc(t) }) } } : {});
+    }
   }
 
   for (const [el, hidden] of all) {
@@ -248,7 +275,7 @@ export function auditHtml(src, opts = {}) {
       continue;
     }
     if (hidden) continue;
-    if (t === 'area' && has(el, 'href') && !norm(attr(el, 'alt')) && !norm(attr(el, 'aria-label'))) report('R111E02', el);
+    if (t === 'area' && has(el, 'href') && !norm(attr(el, 'alt')) && !norm(attr(el, 'aria-label'))) report('R111E02', el, aiAttr('area', 'alt', el, { href: attr(el, 'href') }));
     else if (t === 'input' && (attr(el, 'type') || '').toLowerCase() === 'image') {
       if (!norm(attr(el, 'alt')) && !norm(attr(el, 'aria-label')) && !labelledBy(el, ctx) && !norm(attr(el, 'title'))) report('R111E03', el, { fix: metaAltFix(el, attr(el, 'alt') ?? null) });
     } else if (t === 'table') {
@@ -270,20 +297,20 @@ export function auditHtml(src, opts = {}) {
       const href = attr(el, 'href');
       const name = nameOf(el, ctx);
       const hasImg = [...walk(el)].some(([n]) => n.tagName === 'img');   // 이미지가 이름인 링크는 img 쪽(R111E04)에서 잡는다
-      if (!name && !hasImg) report('R244E03', el);
+      if (!name && !hasImg) report('R244E03', el, aiAttr('link', 'aria-label', el, { href }));
       if (href.length > 1 && href[0] === '#' && SKIP_TEXT.test(name)) {
         const target = decodeURIComponent(href.slice(1));
         if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === 'a' && attr(n, 'name') === target)) report('R241E02', el, { note: `대상 #${target} 없음` });
       }
     } else if (t === 'button' || (t === 'input' && (attr(el, 'type') || '').toLowerCase() === 'button')) {
       const name = t === 'button' ? nameOf(el, ctx) : (norm(attr(el, 'value')) || norm(attr(el, 'aria-label')) || labelledBy(el, ctx) || norm(attr(el, 'title')));
-      if (!name && !kids(el).some((k) => k.tagName === 'img')) report('R412E01', el);
+      if (!name && !kids(el).some((k) => k.tagName === 'img')) report('R412E01', el, aiAttr('button', 'aria-label', el));
     } else if (t === 'iframe') {
-      if (!norm(attr(el, 'title')) && !norm(attr(el, 'aria-label')) && !labelledBy(el, ctx) && attr(el, 'tabindex') !== '-1') report('R412E01', el, { note: 'iframe title' });
+      if (!norm(attr(el, 'title')) && !norm(attr(el, 'aria-label')) && !labelledBy(el, ctx) && attr(el, 'tabindex') !== '-1') report('R412E01', el, { note: 'iframe title', ...aiAttr('iframe', 'title', el, { href: attr(el, 'src') }) });
     }
     if ((t === 'input' && !NO_LABEL_INPUT.has((attr(el, 'type') || 'text').toLowerCase())) || t === 'select' || t === 'textarea') {
       const { name, placeholderOnly } = controlName(el, ctx);
-      if (!name) report(placeholderOnly ? 'R332W01' : 'R332E01', el);
+      if (!name) report(placeholderOnly ? 'R332W01' : 'R332E01', el, aiAttr('label', 'aria-label', el));
     }
     const tabindex = attr(el, 'tabindex');
     if (tabindex !== undefined && /^\s*\d+\s*$/.test(tabindex) && Number(tabindex) > 0) report('R243E02', el, { fix: { attr: 'tabindex', from: tabindex, to: '0' } });
@@ -304,15 +331,23 @@ export function auditHtml(src, opts = {}) {
 
   issues.sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.col ?? 0) - (b.col ?? 0));
   const html = edits.length ? applyEdits(src, edits) : src;
-  return { issues, html, changed: html !== src };
+  const out = { issues, html, changed: html !== src };
+  if (opts.pageInfo) {
+    const body = htmlEl && kids(htmlEl).find((n) => n.tagName === 'body');
+    const first = (tag) => { const f = all.find(([n]) => n.tagName === tag); return f ? textOf(f[0], ctx) : ''; };
+    const desc = all.find(([n]) => n.tagName === 'meta' && (attr(n, 'name') || '').toLowerCase() === 'description');
+    out.page = { title: first('title'), h1: first('h1'), description: desc ? norm(attr(desc[0], 'content')) : '', text: body ? textOf(body, ctx).slice(0, 1500) : '' };
+  }
+  return out;
 }
 
 // ── 폴더 ─────────────────────────────────────────────────────────────────
 /**
  * @param {string} dir 빌드 결과 폴더
- * @param {{fix?:boolean, dryRun?:boolean, lang?:string, meta?:boolean, apiBase?:string, apiKey?:string, metaLang?:string, cacheDir?:string|null,
+ * @param {{fix?:boolean, dryRun?:boolean, ai?:boolean, lang?:string, meta?:boolean, apiBase?:string, apiKey?:string, metaLang?:string, cacheDir?:string|null,
  *          imageHosts?:string[], fetch?:typeof fetch, log?:(m:string)=>void}} [opts]
  *   lang: 사람이 준 페이지 언어 — <html lang> 이 없을 때 넣는다. 설명 언어는 페이지 lang → metaLang → 'ko'
+ *   ai: fix 일 때만. 문구가 필요한 항목을 페이지마다 묶어 POST /a11y:suggest(API 키 필요 · 워크스페이스 AI 분석 켜짐) — 받은 만큼 고친다
  */
 export async function a11yDir(dir, opts = {}) {
   const log = opts.log || (() => {});
@@ -347,13 +382,16 @@ export async function a11yDir(dir, opts = {}) {
   }
 
   const fix = Boolean(opts.fix);
-  const totals = { issues: 0, errors: 0, warnings: 0, fixed: 0, fixable: 0, manual: 0 };
+  const ai = await aiSuggestions(pages, { ...opts, root: dir, metasByLang, cacheDir: opts.cacheDir === undefined ? '.cache' : opts.cacheDir, log, enabled: fix && Boolean(opts.ai) });
+  const totals = { issues: 0, errors: 0, warnings: 0, fixed: 0, fixable: 0, manual: 0, ai: 0 };
   const byCode = {};
   const files = [];
   let changedPages = 0;
   for (const p of pages) {
-    const r = auditHtml(p.html, { fix, lang: opts.lang, metas: metasByLang.get(p.metaLang), imageHosts: opts.imageHosts });
+    const r = auditHtml(p.html, { fix, lang: opts.lang, metas: metasByLang.get(p.metaLang), imageHosts: opts.imageHosts, aiLang: aiLangOf(p, opts), suggestions: ai.suggestions });
     for (const i of r.issues) {
+      delete i.aiRequest;
+      if (i.fix && i.fix.source === 'ai' && i.status === 'fixed') totals.ai++;
       totals.issues++;
       totals[i.severity === 'error' ? 'errors' : 'warnings']++;
       totals[i.status]++;
@@ -366,5 +404,69 @@ export async function a11yDir(dir, opts = {}) {
     if (r.issues.length) files.push({ file: relative(dir, p.file).replace(/\\/g, '/'), issues: r.issues });
   }
   const remainingErrors = files.reduce((n, f) => n + f.issues.filter((i) => i.severity === 'error' && i.status !== 'fixed').length, 0);
-  return { mode: fix ? 'fix' : 'check', standard: 'WCAG 2.2', pages: pages.length, changedPages, totals, remainingErrors, byCode, files, meta: metaInfo, dryRun: Boolean(opts.dryRun) };
+  return { mode: fix ? 'fix' : 'check', standard: 'WCAG 2.2', pages: pages.length, changedPages, totals, remainingErrors, byCode, files, meta: metaInfo, ai: ai.info, dryRun: Boolean(opts.dryRun) };
+}
+
+/** AI 에 물을 글 언어 — 페이지 lang(en-US 그대로) → --lang → 설명 언어 */
+function aiLangOf(p, opts) {
+  const m = /<html\b[^>]*\blang\s*=\s*["']?([^"'\s>]+)/i.exec(p.html);
+  return (m && canonicalLang(m[1])) || (opts.lang && canonicalLang(opts.lang)) || p.metaLang;
+}
+
+const AI_BATCH = 40;
+/** 문구 제안 받기 — 사이트 전체에서 같은 요소는 한 번만, 캐시(.cache/imagemeta.a11y.json, 내용 해시라 기한 없음)에 있으면 묻지 않는다.
+ *  실패하면 거기서 멈추고 받은 것까지만 쓴다(빌드를 막지 않음). → { suggestions: Map<key, text>, info } */
+async function aiSuggestions(pages, opts) {
+  const info = { used: false, asked: 0, cached: 0, received: 0, empty: 0, calls: 0, prompt_tokens: 0, completion_tokens: 0, error: null };
+  const suggestions = new Map();
+  if (!opts.enabled) return { suggestions, info };
+  if (!opts.apiBase || !opts.apiKey) {
+    info.error = 'IMAGEMETA_API_KEY · API 주소가 있어야 문구를 받습니다';
+    opts.log(`--ai: ${info.error} — 문구가 필요한 항목은 그대로 둡니다`);
+    return { suggestions, info };
+  }
+  const cacheFile = opts.cacheDir ? join(opts.cacheDir, 'imagemeta.a11y.json') : null;
+  let cache = { version: 1, entries: {} };
+  if (cacheFile) { try { const j = JSON.parse(await readFile(cacheFile, 'utf8')); if (j && j.version === 1 && j.entries) cache = j; } catch { /* 없음 */ } }
+  const client = api({ apiBase: opts.apiBase, apiKey: opts.apiKey, fetch: opts.fetch });
+  const seen = new Set();
+  let dirty = false;
+  try {
+    for (const p of pages) {
+      const lang = aiLangOf(p, opts);
+      const r = auditHtml(p.html, { lang: opts.lang, metas: opts.metasByLang.get(p.metaLang), imageHosts: opts.imageHosts, aiLang: lang, pageInfo: true });
+      const need = [];
+      for (const i of r.issues) {
+        const q = i.aiRequest;
+        if (!q || seen.has(q.key)) continue;
+        seen.add(q.key);
+        const hit = cache.entries[q.key];
+        if (hit) { info.cached++; if (hit.text) suggestions.set(q.key, hit.text); continue; }
+        need.push(q);
+      }
+      for (let k = 0; k < need.length; k += AI_BATCH) {
+        const chunk = need.slice(k, k + AI_BATCH);
+        info.asked += chunk.length;
+        const path = relative(opts.root, p.file).split('\\').join('/');
+        opts.log(`문구 제안 받는 중 — ${path} ${chunk.length}개`);
+        const res = await client.post('/a11y:suggest', { lang, page: { path, ...r.page }, items: chunk });
+        info.calls += (res.usage && res.usage.calls) || 0;
+        info.prompt_tokens += (res.usage && res.usage.prompt_tokens) || 0;
+        info.completion_tokens += (res.usage && res.usage.completion_tokens) || 0;
+        const got = new Map((res.items || []).filter((x) => x && x.key && typeof x.text === 'string').map((x) => [x.key, norm(x.text).slice(0, 120)]));
+        for (const q of chunk) {
+          const t = got.get(q.key) || '';
+          cache.entries[q.key] = { text: t, at: new Date().toISOString().slice(0, 10) };
+          dirty = true;
+          if (t) { suggestions.set(q.key, t); info.received++; } else info.empty++;
+        }
+      }
+    }
+    info.used = true;
+  } catch (e) {
+    info.error = `${e.code ? e.code + ': ' : ''}${String(e.message || e)}`.split(opts.apiKey || '\u0000').join('***');
+    opts.log(`문구 제안을 받지 못했습니다(받은 것까지만 씁니다): ${info.error}`);
+  }
+  if (dirty && cacheFile) { await mkdir(dirname(cacheFile), { recursive: true }); await writeFile(cacheFile, JSON.stringify(cache, null, 1), 'utf8'); }
+  return { suggestions, info };
 }

@@ -3,7 +3,7 @@
 // 실행: node check.mjs
 import { execFile } from 'node:child_process';
 import http from 'node:http';
-import { cp, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -18,9 +18,22 @@ const META = {
   [C]: { rev: 7, cap: { ko: '파란 의자', en: 'Blue "camp" chair' } },
 };
 let fail500 = false;
+let aiMode = 'ok';   // ok | 409
 const seen = { requests: 0, langs: [], auth: new Set() };
+const ai = { bodies: [] };
+const AI_TEXT = { title: '캠프 상점', link: '빈 곳으로 가는 링크', button: 'Close', iframe: 'Store map', label: 'Email "address" <x>', area: 'Area' };
 const server = http.createServer((req, res) => {
   const u = new URL(req.url, 'http://x');
+  if (u.pathname === '/t23/v1/a11y:suggest' && req.method === 'POST') {
+    let raw = '';
+    req.on('data', (c) => { raw += c; }).on('end', () => {
+      const body = JSON.parse(raw);
+      ai.bodies.push({ body, auth: req.headers.authorization });
+      if (aiMode === '409') { res.writeHead(409, { 'Content-Type': 'application/json' }).end(JSON.stringify({ code: 'AI_DISABLED', message: 'AI 분석이 꺼져 있습니다', retryable: false })); return; }
+      res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({ items: body.items.map((i) => ({ key: i.key, text: AI_TEXT[i.kind] })), usage: { calls: 1, prompt_tokens: 900, completion_tokens: 40 } }));
+    });
+    return;
+  }
   if (u.pathname !== '/t23/v1/meta:batch') { res.writeHead(404).end(); return; }
   seen.requests++; seen.auth.add(req.headers.authorization || ''); seen.langs.push(u.searchParams.get('lang'));
   if (fail500) { res.writeHead(500).end('boom'); return; }
@@ -106,6 +119,46 @@ try {
   const afterFix = await read(d, 'index.html');
   r = await run(['inject', d, '--api-base', base, '--cache-dir', join(work, 'c2'), '--no-jsonld', '--json']);
   check('fix 뒤 inject: 같은 rev 라 alt 를 다시 쓰지 않음', r.code === 0 && json(r).altAdded === 0 && (await read(d, 'index.html')) === afterFix, r.out.slice(0, 120));
+
+  /* ───────── 2단계: fix --ai (문구 제안) ───────── */
+  d = await fresh('ai');
+  await writeFile(join(d, 'copy.html'), await read(d, 'index.html'));   // 같은 요소는 사이트 전체에서 한 번만 묻는지
+  r = await run(['a11y', 'fix', d, '--api-base', base, '--cache-dir', join(work, 'c3'), '--lang', 'en', '--ai', '--json']);
+  rep = json(r);
+  check('ai: 종료 0 · AI 문구 8(en 3 · copy 3 · ko 2) · 요청 2번(copy 는 같은 요소라 안 물음)', r.code === 0 && rep.totals.ai === 8 && ai.bodies.length === 2 && rep.ai.received === 5,
+    `ai=${rep.totals.ai} bodies=${ai.bodies.length} received=${rep.ai.received}`);
+  const enBody = ai.bodies.find((b) => ['index.html', 'copy.html'].includes(b.body.page.path));   // 둘 중 먼저 읽힌 쪽만 묻는다
+  const koBody = ai.bodies.find((b) => b.body.page.path === 'ko/index.html');
+  check('ai: 페이지 언어 그대로(en-US · ko) · 종류 · 페이지 글 · 키는 Authorization 으로만', enBody && koBody && enBody.body.lang === 'en-US' && koBody.body.lang === 'ko'
+    && enBody.body.items.map((i) => i.kind).sort().join() === 'button,iframe,label' && koBody.body.items.map((i) => i.kind).sort().join() === 'link,title'
+    && enBody.body.page.title === 'Camp Shop' && enBody.body.page.text.includes('focus me') && ai.bodies.every((b) => b.auth === `ApiKey ${KEY}`) && !JSON.stringify(ai.bodies.map((b) => b.body)).includes(KEY));
+  check('ai: iframe 은 src 를 href 로 · 주변 글', enBody.body.items.find((i) => i.kind === 'iframe').href === 'https://maps.example.test/embed');
+  const ha = await read(d, 'index.html');
+  check('ai: 버튼 aria-label · iframe title · 입력 aria-label(이스케이프)', ha.includes('<button aria-label="Close"></button>') && ha.includes('<iframe src="https://maps.example.test/embed" title="Store map"></iframe>')
+    && ha.includes('<input type="email" placeholder="Email" aria-label="Email &quot;address&quot; &lt;x>">'), (ha.match(/<input type="email"[^>]*>/) || [''])[0]);
+  const ka = await read(d, 'ko/index.html');
+  check('ai ko: 빈 <title> 채움 · 빈 링크 aria-label', ka.includes('<title>캠프 상점</title>') && ka.includes('<a href="/empty" aria-label="빈 곳으로 가는 링크"></a>'));
+  check('ai: 사람용 출력에 (AI) 표시', (await run(['a11y', 'fix', await fresh('ai-human'), '--api-base', base, '--cache-dir', join(work, 'c3'), '--ai'])).stdout.includes('(AI)'));
+  const nBodies = ai.bodies.length;
+  r = await run(['a11y', 'fix', d, '--api-base', base, '--cache-dir', join(work, 'c3'), '--lang', 'en', '--ai', '--json']);
+  check('ai 두 번째: 바뀐 페이지 0 · 요청 0', json(r).changedPages === 0 && ai.bodies.length === nBodies);
+  d = await fresh('ai-cache');
+  r = await run(['a11y', 'fix', d, '--api-base', base, '--cache-dir', join(work, 'c3'), '--lang', 'en', '--ai', '--json']);
+  rep = json(r);
+  check('ai 캐시: 새 폴더여도 같은 요소는 캐시에서 · 요청 0', rep.totals.ai === 5 && rep.ai.cached === 5 && ai.bodies.length === nBodies, `ai=${rep.totals.ai} cached=${rep.ai.cached}`);
+
+  aiMode = '409';
+  d = await fresh('ai-409');
+  r = await run(['a11y', 'fix', d, '--api-base', base, '--cache-dir', join(work, 'c4'), '--lang', 'en', '--ai', '--json']);
+  rep = json(r);
+  aiMode = 'ok';
+  check('ai 409(AI 꺼짐): 종료 0 · 경고 · AI 문구 0 · 다른 수정은 그대로', r.code === 0 && rep.totals.ai === 0 && /AI_DISABLED/.test(rep.ai.error) && rep.totals.fixed === 10 && r.out.includes('받지 못했습니다'),
+    `fixed=${rep.totals.fixed} err=${rep.ai.error}`);
+  const nb = ai.bodies.length;
+  r = await run(['a11y', 'fix', await fresh('ai-nokey'), '--api-base', base, '--no-cache', '--ai', '--json'], { IMAGEMETA_API_KEY: '' });
+  check('ai 키 없음: 요청 0 · 경고', ai.bodies.length === nb && json(r).ai.error && r.out.includes('--ai:'));
+  r = await run(['a11y', 'check', await fresh('ai-check'), '--api-base', base, '--no-cache', '--ai', '--json']);
+  check('check --ai: AI 를 부르지 않음 · 경고', ai.bodies.length === nb && r.out.includes('fix 에서만'));
 
   /* ───────── 설명 서버 장애 · --no-meta · 주소 없음 ───────── */
   d = await fresh('fail');

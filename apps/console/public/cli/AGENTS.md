@@ -103,7 +103,14 @@ node imagemeta.mjs a11y fix dist                   # 고침
 ```
 - 고치는 것: 꾸밈 이미지 `alt=""` · DOSSAI 이미지 설명 alt · 단순한 표 `<th scope>` · 0 보다 큰 `tabindex` → 0 · `lang` 형식(`en_US` → `en-US`).
 - `<html lang>` 이 없으면(R311E01) **페이지 언어를 사용자에게 물어보고** `--lang en` 처럼 주세요. 짐작해서 넣지 마세요.
-- 나머지(페이지 제목 · 빈 링크 · 버튼 이름 · 입력 레이블 · iframe title 등, 보고에 `손으로`)는 고치지 않고 알려 줍니다.
+- **`--ai` 를 붙이면** 페이지 제목 · 빈 링크 · 버튼 이름 · iframe title · 입력 레이블 문구를 DOSSAI 가 지어 넣습니다
+  (보고에 `(AI)`). API 키가 있어야 하고, 워크스페이스 AI 분석이 켜져 있어야 합니다. 페이지 글 일부를 DOSSAI 서버로 보내므로
+  **사용자에게 먼저 묻고** 붙이세요. 먼저 `--dry-run --ai` 로 지은 문구를 보여 주고, 사용자가 괜찮다고 하면 쓰세요.
+  ```bash
+  node imagemeta.mjs a11y fix dist --ai --dry-run
+  node imagemeta.mjs a11y fix dist --ai
+  ```
+- 그래도 남은 것(보고에 `손으로`)은 고치지 않고 알려 줍니다.
   빌드 결과가 아니라 **소스에서** 고치는 게 맞습니다 — 보고의 코드(예: R332E01 = 3.3.2)와 요소를 보고 소스 파일을 찾아 고친 뒤 diff 를 보여 주세요.
   내용(레이블 문구 등)을 정해야 하면 사용자에게 확인하세요.
 - 보고 형식: 코드 `R{성공 기준}{E|W}{번호}` · 파일 · 줄 · 상태(고침 · 고칠 수 있음 · 손으로). `--json` 이면 `files[].issues[]`.
@@ -118,6 +125,6 @@ node imagemeta.mjs a11y fix dist                   # 고침
 | `visibility <site\|public\|private> <경로…> --yes` | 공개 범위 바꾸기(public · private 는 --yes 필요) |
 | `usage` | 이번 달 사용량 · 한도 |
 | `sites list` | 사이트 키 · 허용 출처 보기(만들기는 콘솔) |
-| `a11y <check\|fix> <빌드 폴더> [--lang en] [--dry-run] [--strict]` | WCAG 2.2 접근성 점검 · 정해진 것만 고침(6번) |
+| `a11y <check\|fix> <빌드 폴더> [--lang en] [--ai] [--dry-run] [--strict]` | WCAG 2.2 접근성 점검 · 고침, --ai 는 문구까지(6번) |
 
 문의: hello@dossai.app · 사람이 읽는 안내: https://biz.dossai.app/cli

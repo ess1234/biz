@@ -14,7 +14,7 @@ B2B(이미지 클라우드) 프런트 저장소. 서버는 `dos`(`T23_PRODUCT=bi
 | `fixtures/vite-static` | 빌드 연동 검사용 사이트 — `dos/scripts/biz_client_fixture.py` 가 채워 빌드 | |
 | `fixtures/agent` | 에이전트용 명령 검사 — 고객 프로젝트 흉내 + 가짜 서버(등록 → PUT → 완료 → 분석 · 중복 · 쪽 넘김 · 409 · 429), `node check.mjs` | 34/34 (11-13) · 실서버 17/17(`dos/scripts/biz_agent_cli_scenario.py`, 11-13) |
 | `fixtures/postbuild` | CLI 검사 — Next 정적 export(out/) · webpack(dist/) 결과물 흉내, `node check.mjs`(가짜 메타 서버, DB 없음) | 26/26 (11-12) |
-| `fixtures/a11y` | 접근성 명령 검사 — `site/`(en_US · ko · lang 없음 페이지) + 가짜 메타 서버, `node check.mjs`(DB 없음): 찾기 · 고치기 · dry-run · 다시 돌리기 · 뒤 inject · 서버 500 · --no-meta | 36/36 (12-02) |
+| `fixtures/a11y` | 접근성 명령 검사 — `site/`(en_US · ko · lang 없음 페이지) + 가짜 메타 · 문구 서버, `node check.mjs`(DB 없음): 찾기 · 고치기 · dry-run · 다시 돌리기 · 뒤 inject · 서버 500 · --no-meta · --ai(묶음 · 중복 · 캐시 · 409 · 키 없음) | 47/47 (12-02) |
 | `fixtures/vite-vue` | Vue 3 + Vite 빌드 연동 검사 — `node check.mjs`(가짜 메타 서버, DB 없음): .vue 정적 img · 자식 컴포넌트 · 손으로 쓴 alt · `:alt` · `:src` · 비공개 · 남의 이미지 · JSON-LD · 캐시 | 14/14 (11-12) |
 
 ## 콘솔
@@ -67,7 +67,8 @@ imagemeta a11y fix dist --lang en         # 정해진 것만 고침 → 그다�
 - 빌드 결과 `.html` 을 parse5 로 읽는다(화면에 그린 뒤가 아님 — JS 로 그리는 화면 · 대비 · 크기 · 포커스 표시는 안 봄). 고칠 땐 원문에서 그 속성 자리만 바꿔 끼운다(나머지 서식 그대로).
 - 코드는 `R{성공 기준}{E|W}{번호}`(R111E01 = 1.1.1 오류 1번). 규칙 목록 · 문구는 `packages/core/src/a11y.js` 의 `RULES`.
 - 고치는 것: 꾸밈 이미지(role=presentation|none · aria-hidden) `alt=""` · DOSSAI 이미지(`/i/{id}`)는 서버 설명으로 alt(R111E01·E03·E04, 파일 이름 · "image" 같은 alt 는 R111E06 으로 바꿈) + `data-meta-rev` · 단순한 표 th `scope`(병합 셀 · headers 있으면 손으로) · 0 보다 큰 tabindex → 0 · `lang` 형식(en_US → en-US) · `<html lang>` 은 `--lang`(또는 IMAGEMETA_LANG)을 줬을 때만 — 기본 ko 로 추측해 넣지 않는다.
-- 찾기만: 페이지 제목 · 빈 링크 · 버튼 · iframe 이름 · 입력 레이블 · placeholder 뿐인 입력 · 데이터 표 th 없음 · 빈 th · 건너뛰기 링크 대상 없음 · 모르는 role · 참조되는 id 중복. 내용을 정해야 해서 2단계(AI)로.
+- 찾기만: 데이터 표 th 없음 · 빈 th · 건너뛰기 링크 대상 없음 · 모르는 role · 참조되는 id 중복 · 그리고 아래 `--ai` 항목(--ai 가 없을 때).
+- `fix --ai`(2단계): 페이지 제목(R242) · 빈 링크(R244E03) · 버튼 · iframe 이름(R412E01) · 입력 레이블(R332) · area alt(R111E02) 문구를 dos `POST /a11y:suggest` 가 짓는다(페이지당 묶음 40개, 페이지 제목 · h1 · 글 1,500자와 요소 태그 · 주변 글을 보냄). 넣는 자리: `<title>` 글 · iframe `title` · area `alt` · 나머지 `aria-label`. 같은 요소(코드 · 태그 · 주변 글 · 언어)는 사이트 전체에서 한 번만 묻고 `.cache/imagemeta.a11y.json` 에 둔다(내용 해시라 기한 없음). API 키(assets:write) · 워크스페이스 AI 분석 켜짐이 필요하고, 못 받으면 경고만(받은 것까지 씀). 원가는 usage `analyses_usd` — 고객용 지표 · 한도는 아직 없음(새 지표는 DB 제약 변경 필요). 비용 추정 gpt-5-mini 페이지당 약 2.5원(실측 아님).
 - 이미지 설명을 못 받으면(주소 없음 · 서버 오류) 경고만 하고 나머지는 진행. `--no-meta` 면 요청하지 않음. 종료 0 — `--strict` 면 남은 오류가 있을 때 1.
 - parse5 를 넣어 배포용 한 파일이 약 37KB → 358KB 가 됐다(압축 안 함).
 

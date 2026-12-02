@@ -12,6 +12,7 @@
  *   imagemeta sites list                 사이트 키 · 허용 출처(읽기만 — 만들기는 콘솔, AG-2)
  *   imagemeta inject <빌드 결과 폴더>      빌드 뒤 HTML 에 alt · JSON-LD
  *   imagemeta a11y <check|fix> <빌드 결과 폴더>   WCAG 2.2 접근성 진단 · 정해진 것만 고침(--lang 이 있으면 <html lang> 도)
+ *                                        fix --ai: 제목 · 링크 · 버튼 · 레이블 문구를 서버 AI 로 채움(API 키 · AI 분석 켜짐)
  *
  * 공통: --api-base <url>(또는 IMAGEMETA_API_BASE) · 키는 IMAGEMETA_API_KEY 환경 변수로만 · --json · --dry-run(쓰기 명령)
  *       --manifest <파일>(기본 imagemeta.json) · --lang <ko|en|ja|zh|es|vi|zh-Hant>(또는 IMAGEMETA_LANG — 추가 언어는 워크스페이스에 켜져 있을 때)
@@ -31,11 +32,11 @@ const DEFAULT_API_BASE = typeof __IMAGEMETA_API_BASE__ !== 'undefined' ? __IMAGE
 const USAGE = `사용법: imagemeta <upload|wait|rewrite|list|describe|visibility|usage|sites|inject|a11y> … [--json]
   imagemeta upload public/images            imagemeta wait --timeout 600
   imagemeta rewrite src --public-dir public  imagemeta inject dist
-  imagemeta a11y check dist                  imagemeta a11y fix dist --lang en [--dry-run]
+  imagemeta a11y check dist                  imagemeta a11y fix dist --lang en [--ai] [--dry-run]
   키: IMAGEMETA_API_KEY 환경 변수 · 주소: --api-base 또는 IMAGEMETA_API_BASE   (imagemeta --help)`;
 
 const FLAGS = { '--no-cache': ['cacheDir', null], '--no-jsonld': ['jsonld', false], '--no-lang-from-html': ['langFromHtml', false], '--force': ['force', true],
-  '--fill-empty-alt': ['fillEmpty', true], '--no-meta': ['meta', false], '--dry-run': ['dryRun', true], '--strict': ['strict', true], '--json': ['json', true], '--yes': ['yes', true] };
+  '--fill-empty-alt': ['fillEmpty', true], '--no-meta': ['meta', false], '--ai': ['ai', true], '--dry-run': ['dryRun', true], '--strict': ['strict', true], '--json': ['json', true], '--yes': ['yes', true] };
 const VALUES = { '--api-base': 'apiBase', '--lang': 'lang', '--cache-dir': 'cacheDir', '--manifest': 'manifest', '--timeout': 'timeout', '--interval': 'interval',
   '--public-dir': 'publicDir', '--query': 'query', '--set': 'set', '--from': 'from', '--to': 'to' };
 
@@ -167,14 +168,16 @@ async function a11yCmd(o, args, apiBase, apiKey) {
   // <html lang> 에 넣을 언어는 사람이 준 것만(--lang · IMAGEMETA_LANG) — 기본값 ko 로 추측해 넣지 않는다
   const pageLang = o.lang || process.env.IMAGEMETA_LANG || undefined;
   if (o.meta !== false && !apiBase) log('--api-base 가 없어 DOSSAI 이미지 설명은 받지 않습니다');
-  const r = await a11yDir(dir, { fix: mode === 'fix', dryRun: o.dryRun, lang: pageLang, meta: o.meta, apiBase, apiKey, cacheDir: o.cacheDir,
+  if (o.ai && mode !== 'fix') log('--ai 는 fix 에서만 씁니다(check 는 AI 를 부르지 않음)');
+  const r = await a11yDir(dir, { fix: mode === 'fix', ai: o.ai, dryRun: o.dryRun, lang: pageLang, meta: o.meta, apiBase, apiKey, cacheDir: o.cacheDir,
     imageHosts: o.hosts.length ? o.hosts : undefined, log });
   const STATUS = { fixed: o.dryRun ? '고칠 예정' : '고침', fixable: '고칠 수 있음', manual: '손으로' };
+  const aiLine = (a) => !a || (!a.used && !a.error) ? '' : `\n  AI 문구: 받음 ${a.received} · 캐시 ${a.cached} · 빈 답 ${a.empty} · 호출 ${a.calls} · 토큰 ${a.prompt_tokens}+${a.completion_tokens}${a.error ? ` · 실패 ${a.error}` : ''}`;
   out(o, r, (x) => `[imagemeta] ${x.standard} · 페이지 ${x.pages} · 문제 ${x.totals.issues}(오류 ${x.totals.errors} · 경고 ${x.totals.warnings})`
     + ` · ${x.mode === 'fix' ? `고침 ${x.totals.fixed}${x.dryRun ? '(dry-run, 안 씀)' : ''}` : `고칠 수 있음 ${x.totals.fixable}`} · 손으로 ${x.totals.manual} · 남은 오류 ${x.remainingErrors}`
-    + (x.mode === 'fix' ? ` · 바뀐 페이지 ${x.changedPages}` : '')
+    + (x.mode === 'fix' ? ` · 바뀐 페이지 ${x.changedPages}${x.totals.ai ? ` · 그중 AI 문구 ${x.totals.ai}` : ''}` : '') + aiLine(x.ai)
     + Object.entries(x.byCode).map(([c, b]) => `\n  ${c} ${b.sc} ${b.title}  ${b.count}건${b.fixed ? ` · 고침 ${b.fixed}` : ''}${b.fixable ? ` · 고칠 수 있음 ${b.fixable}` : ''}`).join('')
-    + x.files.map((f) => `\n${f.file}` + f.issues.map((i) => `\n  ${i.line ?? '-'}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.attr}="${i.fix.to}"` : ''}${i.note ? `  (${i.note})` : ''}  ${i.snippet}`).join('')).join(''));
+    + x.files.map((f) => `\n${f.file}` + f.issues.map((i) => `\n  ${i.line ?? '-'}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.attr}="${i.fix.to}"${i.fix.source === 'ai' ? ' (AI)' : ''}` : ''}${i.note ? `  (${i.note})` : ''}  ${i.snippet}`).join('')).join(''));
   return o.strict && r.remainingErrors ? 1 : 0;
 }
 
