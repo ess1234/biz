@@ -2,6 +2,7 @@
 
 이 문서는 Claude Code · Cursor 같은 AI 개발 도구가 읽고 그대로 따라 하라고 만든 안내입니다.
 사용자가 "이 프로젝트의 이미지를 DOSSAI 와 연동해 줘" 라고 하면 아래 순서로 진행하세요.
+"접근성 문제를 찾아 고쳐 줘" 라고 하면 0번(CLI 받기) 뒤 바로 6번으로 가세요 — 연동 전이어도 됩니다.
 
 목표: 프로젝트의 이미지를 DOSSAI 에 올리고, 소스의 이미지 경로를 DOSSAI 영구 주소로 바꾸고,
 페이지에 이미지 설명(alt · 4개 언어 중 페이지 언어)이 들어가게 한다.
@@ -89,6 +90,26 @@ node imagemeta.mjs list
 이미지마다 상태와 alt 가 나옵니다. 사용자에게 다음을 알려 주세요:
 올린 이미지 수 · 바뀐 파일과 바꾼 곳 · alt 를 넣은 방법(A/B) · 남은 일(배포, 사이트 키).
 
+### 6. 접근성 점검 · 수정 (WCAG 2.2)
+
+빌드 결과 HTML 을 WCAG 2.2 기준으로 점검하고, 답이 하나로 정해지는 것만 고칩니다.
+API 키가 없어도 됩니다(키가 있으면 DOSSAI 이미지의 설명으로 alt 까지 채웁니다).
+
+```bash
+npm run build
+node imagemeta.mjs a11y check dist                 # 찾기만 — 파일을 쓰지 않음
+node imagemeta.mjs a11y fix dist --dry-run         # 고칠 곳만 보여 줌
+node imagemeta.mjs a11y fix dist                   # 고침
+```
+- 고치는 것: 꾸밈 이미지 `alt=""` · DOSSAI 이미지 설명 alt · 단순한 표 `<th scope>` · 0 보다 큰 `tabindex` → 0 · `lang` 형식(`en_US` → `en-US`).
+- `<html lang>` 이 없으면(R311E01) **페이지 언어를 사용자에게 물어보고** `--lang en` 처럼 주세요. 짐작해서 넣지 마세요.
+- 나머지(페이지 제목 · 빈 링크 · 버튼 이름 · 입력 레이블 · iframe title 등, 보고에 `손으로`)는 고치지 않고 알려 줍니다.
+  빌드 결과가 아니라 **소스에서** 고치는 게 맞습니다 — 보고의 코드(예: R332E01 = 3.3.2)와 요소를 보고 소스 파일을 찾아 고친 뒤 diff 를 보여 주세요.
+  내용(레이블 문구 등)을 정해야 하면 사용자에게 확인하세요.
+- 보고 형식: 코드 `R{성공 기준}{E|W}{번호}` · 파일 · 줄 · 상태(고침 · 고칠 수 있음 · 손으로). `--json` 이면 `files[].issues[]`.
+- CI 에서 막으려면 `--strict`(남은 오류가 있으면 종료 1). 빌드에 붙이려면 inject 뒤에: `… && node imagemeta.mjs inject dist && node imagemeta.mjs a11y fix dist`.
+- 한계: HTML 원문을 봅니다. 명도 대비 · 터치 영역 크기 · 포커스 표시 · JS 로 그리는 화면은 점검하지 않습니다.
+
 ## 그 밖의 명령
 
 | 명령 | 하는 일 |
@@ -97,5 +118,6 @@ node imagemeta.mjs list
 | `visibility <site\|public\|private> <경로…> --yes` | 공개 범위 바꾸기(public · private 는 --yes 필요) |
 | `usage` | 이번 달 사용량 · 한도 |
 | `sites list` | 사이트 키 · 허용 출처 보기(만들기는 콘솔) |
+| `a11y <check\|fix> <빌드 폴더> [--lang en] [--dry-run] [--strict]` | WCAG 2.2 접근성 점검 · 정해진 것만 고침(6번) |
 
 문의: hello@dossai.app · 사람이 읽는 안내: https://biz.dossai.app/cli

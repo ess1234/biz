@@ -9,6 +9,7 @@ import './site.css';
 
 const AGENT_DOC = 'https://biz.dossai.app/cli/AGENTS.md';
 const PROMPT = `${AGENT_DOC} 를 읽고, 이 프로젝트의 이미지를 ${SITE_BRAND} 와 연동해 줘. 바꾸기 전에 무엇을 바꿀지 먼저 보여 줘.`;
+const A11Y_PROMPT = `${AGENT_DOC} 를 읽고, 이 사이트의 접근성 문제를 WCAG 2.2 기준으로 찾아 고쳐 줘. 바꾸기 전에 무엇을 바꿀지 먼저 보여 줘.`;
 
 function Copy({ text, label = '복사' }: { text: string; label?: string }) {
   const [done, setDone] = useState(false);
@@ -75,13 +76,25 @@ export function CliGuidePage() {
         </section>
 
         <section className="bs-sec">
+          <h2>접근성 점검 · 수정 (WCAG 2.2)</h2>
+          <p className="bs-lead">같은 CLI 로 빌드 결과를 WCAG 2.2 기준으로 점검하고, 답이 하나로 정해지는 것은 바로 고칩니다. 연동 전이어도, API 키가 없어도 됩니다. AI 개발 도구에게는 이렇게 말하세요.</p>
+          <Code>{A11Y_PROMPT}</Code>
+          <div className="bs-cards two" style={{ marginTop: 16 }}>
+            <div className="bs-card"><h3>바로 고치는 것</h3><p>꾸밈 이미지의 빈 alt · {SITE_BRAND} 이미지 설명 alt · 표 머리글 scope · 순서를 흐트러뜨리는 tabindex · 페이지 언어(lang) 형식</p></div>
+            <div className="bs-card"><h3>찾아서 알려 주는 것</h3><p>페이지 제목 · 이름 없는 링크와 버튼 · 입력 레이블 · iframe 제목 등 — 문구를 정해야 해서, AI 개발 도구가 소스에서 고치고 바뀐 내용을 보여 줍니다</p></div>
+          </div>
+          <p className="bs-small">HTML 원문을 점검합니다. 명도 대비 · 터치 영역 크기 · 포커스 표시처럼 화면을 그려야 알 수 있는 항목은 아직 점검하지 않습니다.</p>
+        </section>
+
+        <section className="bs-sec">
           <h2>직접 해 보고 싶다면</h2>
           <p className="bs-lead">AI 개발 도구 없이도 같은 명령으로 할 수 있습니다(Node 18 이상).</p>
           <Code>{`curl -fsSL https://biz.dossai.app/cli/imagemeta.mjs -o imagemeta.mjs
 node imagemeta.mjs upload public/images
 node imagemeta.mjs wait
 node imagemeta.mjs rewrite src --public-dir public
-npm run build && node imagemeta.mjs inject dist`}</Code>
+npm run build && node imagemeta.mjs inject dist
+node imagemeta.mjs a11y check dist        # 접근성 점검 (고치려면 a11y fix dist)`}</Code>
           <p className="bs-small">명령 전체와 규칙은 AI 개발 도구가 읽는 안내와 같습니다: <a href="/cli/AGENTS.md" target="_blank" rel="noreferrer">/cli/AGENTS.md</a> · CLI 파일 해시 <a href="/cli/imagemeta.mjs.sha256" target="_blank" rel="noreferrer">sha256</a></p>
         </section>
 
