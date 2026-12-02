@@ -18,7 +18,7 @@ export function AuditInfoPage() {
 
         <section className="bs-sec">
           <h2>무엇을 하나요</h2>
-          <p className="bs-lead">공개된 페이지를 사람이 보듯 읽고, 이미지마다 설명(alt)이 있는지와 이미지 용량을 셉니다. 결과는 진단을 신청한 분께 보내는 보고서 한 장이 됩니다.</p>
+          <p className="bs-lead">공개된 페이지를 사람이 보듯 읽고, 이미지마다 설명(alt)이 있는지와 이미지 용량을 셉니다. 결과는 진단을 신청한 분께 보내는 보고서 한 장이 됩니다. <a href="/audit/sample.html" target="_blank" rel="noreferrer">보고서 예시 보기 →</a></p>
           <div className="bs-cards two">
             <div className="bs-card"><h3>읽는 것</h3><p>공개 페이지의 HTML 과 그 페이지의 이미지</p></div>
             <div className="bs-card"><h3>읽지 않는 것</h3><p>로그인 · 회원 · 장바구니 · 주문 · 검색 결과 페이지, 양식 제출</p></div>

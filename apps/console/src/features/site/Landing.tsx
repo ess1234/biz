@@ -13,7 +13,7 @@ export const CONTACT = String(import.meta.env.VITE_CONTACT || 'hello@dossai.app'
 // 개인 사진 보관 앱(B2C) 안내 — 비우면 맨 아래 줄을 숨긴다
 const B2C_SITE = String(import.meta.env.VITE_B2C_SITE_URL ?? 'https://dossai.app').replace(/\/$/, '');
 // 보고서 예시 — 우리 이미지로 만든 진단 보고서가 준비되면 빌드 환경 변수로. 비어 있으면 링크를 숨긴다(다른 고객사 · 외부 이미지는 쓰지 않음)
-const REPORT_SAMPLE = String(import.meta.env.VITE_REPORT_SAMPLE_URL || '');
+const REPORT_SAMPLE = String(import.meta.env.VITE_REPORT_SAMPLE_URL || '/audit/sample.html');   // 가상 쇼핑몰 예시(dos/scripts/make_report_sample.py, 12-02)
 const CONSENT_VER = '2026-11-20';
 
 function goAudit(e?: { preventDefault: () => void }) {
