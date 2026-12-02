@@ -11,6 +11,7 @@
  *   imagemeta usage                      이번 달 사용량 · 한도
  *   imagemeta sites list                 사이트 키 · 허용 출처(읽기만 — 만들기는 콘솔, AG-2)
  *   imagemeta inject <빌드 결과 폴더>      빌드 뒤 HTML 에 alt · JSON-LD
+ *   imagemeta a11y <check|fix> <빌드 결과 폴더>   WCAG 2.2 접근성 진단 · 정해진 것만 고침(--lang 이 있으면 <html lang> 도)
  *
  * 공통: --api-base <url>(또는 IMAGEMETA_API_BASE) · 키는 IMAGEMETA_API_KEY 환경 변수로만 · --json · --dry-run(쓰기 명령)
  *       --manifest <파일>(기본 imagemeta.json) · --lang <ko|en|ja|zh|es|vi|zh-Hant>(또는 IMAGEMETA_LANG — 추가 언어는 워크스페이스에 켜져 있을 때)
@@ -20,19 +21,21 @@
 import { stat } from 'node:fs/promises';
 
 import { api, describe, list, rewrite, sitesList, upload, usage, visibility, wait } from '../src/agent.js';
+import { a11yDir } from '../src/a11y.js';
 import { injectDir } from '../src/inject.js';
 
 // 배포용 한 파일(biz.dossai.app/cli/imagemeta.mjs)은 빌드 때 주소를 넣는다(scripts/build-cli.mjs). 저장소에서 바로 돌리면 비어 있어 --api-base 가 필요
 // eslint-disable-next-line no-undef
 const DEFAULT_API_BASE = typeof __IMAGEMETA_API_BASE__ !== 'undefined' ? __IMAGEMETA_API_BASE__ : '';
 
-const USAGE = `사용법: imagemeta <upload|wait|rewrite|list|describe|visibility|usage|sites|inject> … [--json]
+const USAGE = `사용법: imagemeta <upload|wait|rewrite|list|describe|visibility|usage|sites|inject|a11y> … [--json]
   imagemeta upload public/images            imagemeta wait --timeout 600
   imagemeta rewrite src --public-dir public  imagemeta inject dist
+  imagemeta a11y check dist                  imagemeta a11y fix dist --lang en [--dry-run]
   키: IMAGEMETA_API_KEY 환경 변수 · 주소: --api-base 또는 IMAGEMETA_API_BASE   (imagemeta --help)`;
 
 const FLAGS = { '--no-cache': ['cacheDir', null], '--no-jsonld': ['jsonld', false], '--no-lang-from-html': ['langFromHtml', false], '--force': ['force', true],
-  '--fill-empty-alt': ['fillEmpty', true], '--dry-run': ['dryRun', true], '--strict': ['strict', true], '--json': ['json', true], '--yes': ['yes', true] };
+  '--fill-empty-alt': ['fillEmpty', true], '--no-meta': ['meta', false], '--dry-run': ['dryRun', true], '--strict': ['strict', true], '--json': ['json', true], '--yes': ['yes', true] };
 const VALUES = { '--api-base': 'apiBase', '--lang': 'lang', '--cache-dir': 'cacheDir', '--manifest': 'manifest', '--timeout': 'timeout', '--interval': 'interval',
   '--public-dir': 'publicDir', '--query': 'query', '--set': 'set', '--from': 'from', '--to': 'to' };
 
@@ -66,8 +69,9 @@ async function main() {
   const apiBase = o.apiBase || process.env.IMAGEMETA_API_BASE || DEFAULT_API_BASE;
   const apiKey = process.env.IMAGEMETA_API_KEY || '';
   const lang = o.lang || process.env.IMAGEMETA_LANG || 'ko';
-  const known = ['upload', 'wait', 'rewrite', 'list', 'describe', 'visibility', 'usage', 'sites', 'inject'];
+  const known = ['upload', 'wait', 'rewrite', 'list', 'describe', 'visibility', 'usage', 'sites', 'inject', 'a11y'];
   if (!known.includes(cmd)) { log(`모르는 명령: ${cmd}`); process.stderr.write(USAGE + '\n'); return 2; }
+  if (cmd === 'a11y') return a11yCmd(o, args, apiBase, apiKey);   // 주소 · 키 없이도 된다(이미지 설명만 못 받음)
   if (!apiBase) { log('--api-base 또는 IMAGEMETA_API_BASE 가 필요합니다'); return 2; }
   if (cmd === 'inject') return injectCmd(o, args, apiBase, apiKey, lang);
   if (!apiKey) { log('IMAGEMETA_API_KEY 가 필요합니다 (콘솔 연동 → API 키에서 만든 키)'); return 2; }
@@ -154,6 +158,24 @@ async function injectCmd(o, args, apiBase, apiKey, lang) {
     log(`메타를 받지 못해 아무것도 바꾸지 않았습니다(빌드는 계속): ${msg}`);
     return 0;
   }
+}
+
+async function a11yCmd(o, args, apiBase, apiKey) {
+  const [mode, dir] = args;
+  if (!['check', 'fix'].includes(mode) || !dir) { log('imagemeta a11y <check|fix> <빌드 결과 폴더>'); return 2; }
+  try { if (!(await stat(dir)).isDirectory()) throw new Error(); } catch { log(`폴더가 없습니다: ${dir}`); return 2; }
+  // <html lang> 에 넣을 언어는 사람이 준 것만(--lang · IMAGEMETA_LANG) — 기본값 ko 로 추측해 넣지 않는다
+  const pageLang = o.lang || process.env.IMAGEMETA_LANG || undefined;
+  if (o.meta !== false && !apiBase) log('--api-base 가 없어 DOSSAI 이미지 설명은 받지 않습니다');
+  const r = await a11yDir(dir, { fix: mode === 'fix', dryRun: o.dryRun, lang: pageLang, meta: o.meta, apiBase, apiKey, cacheDir: o.cacheDir,
+    imageHosts: o.hosts.length ? o.hosts : undefined, log });
+  const STATUS = { fixed: o.dryRun ? '고칠 예정' : '고침', fixable: '고칠 수 있음', manual: '손으로' };
+  out(o, r, (x) => `[imagemeta] ${x.standard} · 페이지 ${x.pages} · 문제 ${x.totals.issues}(오류 ${x.totals.errors} · 경고 ${x.totals.warnings})`
+    + ` · ${x.mode === 'fix' ? `고침 ${x.totals.fixed}${x.dryRun ? '(dry-run, 안 씀)' : ''}` : `고칠 수 있음 ${x.totals.fixable}`} · 손으로 ${x.totals.manual} · 남은 오류 ${x.remainingErrors}`
+    + (x.mode === 'fix' ? ` · 바뀐 페이지 ${x.changedPages}` : '')
+    + Object.entries(x.byCode).map(([c, b]) => `\n  ${c} ${b.sc} ${b.title}  ${b.count}건${b.fixed ? ` · 고침 ${b.fixed}` : ''}${b.fixable ? ` · 고칠 수 있음 ${b.fixable}` : ''}`).join('')
+    + x.files.map((f) => `\n${f.file}` + f.issues.map((i) => `\n  ${i.line ?? '-'}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.attr}="${i.fix.to}"` : ''}${i.note ? `  (${i.note})` : ''}  ${i.snippet}`).join('')).join(''));
+  return o.strict && r.remainingErrors ? 1 : 0;
 }
 
 process.exitCode = await main();

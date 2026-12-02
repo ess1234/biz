@@ -1,7 +1,7 @@
 {
   "name": "@imagemeta/core",
   "version": "0.1.0",
-  "description": "메타 API 클라이언트 + CLI imagemeta(upload · wait · rewrite · list · describe · visibility · usage · sites list · inject) — 에이전트 · CI 가 사람 없이 (biz-dev-05 · 09). 이름은 자리표시자",
+  "description": "메타 API 클라이언트 + CLI imagemeta(upload · wait · rewrite · list · describe · visibility · usage · sites list · inject · a11y) — 에이전트 · CI 가 사람 없이 (biz-dev-05 · 09). 이름은 자리표시자",
   "type": "module",
   "main": "src/index.js",
   "types": "src/index.d.ts",
@@ -16,6 +16,9 @@
     },
     "./agent": {
       "default": "./src/agent.js"
+    },
+    "./a11y": {
+      "default": "./src/a11y.js"
     }
   },
   "files": [
@@ -28,5 +31,8 @@
   "license": "UNLICENSED",
   "bin": {
     "imagemeta": "bin/imagemeta.js"
+  },
+  "dependencies": {
+    "parse5": "^7.2.1"
   }
 }

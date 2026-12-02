@@ -8,12 +8,13 @@ B2B(이미지 클라우드) 프런트 저장소. 서버는 `dos`(`T23_PRODUCT=bi
 | `apps/console` | B2B 콘솔 + 소개 사이트 — Vercel `biz-console-stage` = **https://biz.dossai.app** (B2B 소개 · 무료 진단 신청 · 콘솔 · CLI 안내) | 1~3차 완료 · 교체 배포(11-10) · 사이트 분리(11-25) |
 | `apps/console/public/cli` | 고객용 CLI 한 파일 `imagemeta.mjs`(+ `.sha256`) · AI 도구용 안내 `AGENTS.md` → `biz.dossai.app/cli/…`. `packages/core/scripts/build-cli.mjs` 가 만든다(손으로 고치지 않음) | 11-27 · 12-02 |
 | `apps/console/public/audit/sample.html` | 무료 진단 보고서 예시(가상 쇼핑몰 하루살림) — `dos/scripts/make_report_sample.py --ai` 가 만든다 | 12-02 |
-| `packages/core` | `@imagemeta/core` — 메타 묶음 조회 · alt 주입 · JSON-LD + CLI `imagemeta`(upload · wait · rewrite · list · describe · visibility · usage · sites list · inject) | v0.1 · CLI 11-12 · 에이전트 명령 11-13 |
+| `packages/core` | `@imagemeta/core` — 메타 묶음 조회 · alt 주입 · JSON-LD + CLI `imagemeta`(upload · wait · rewrite · list · describe · visibility · usage · sites list · inject · a11y) | v0.1 · CLI 11-12 · 에이전트 명령 11-13 · 접근성 12-02 |
 | `packages/vite` | `@imagemeta/vite` — 빌드 연동 | v0.1 |
 | `packages/pagescript` | 고객 페이지 스크립트 한 줄(imagemeta.js). 콘솔 빌드 전에 `apps/console/public/js/` 로 빌드 → 콘솔이 `/js/` 로 서빙 | sai/pagescript 에서 옮김 |
 | `fixtures/vite-static` | 빌드 연동 검사용 사이트 — `dos/scripts/biz_client_fixture.py` 가 채워 빌드 | |
 | `fixtures/agent` | 에이전트용 명령 검사 — 고객 프로젝트 흉내 + 가짜 서버(등록 → PUT → 완료 → 분석 · 중복 · 쪽 넘김 · 409 · 429), `node check.mjs` | 34/34 (11-13) · 실서버 17/17(`dos/scripts/biz_agent_cli_scenario.py`, 11-13) |
 | `fixtures/postbuild` | CLI 검사 — Next 정적 export(out/) · webpack(dist/) 결과물 흉내, `node check.mjs`(가짜 메타 서버, DB 없음) | 26/26 (11-12) |
+| `fixtures/a11y` | 접근성 명령 검사 — `site/`(en_US · ko · lang 없음 페이지) + 가짜 메타 서버, `node check.mjs`(DB 없음): 찾기 · 고치기 · dry-run · 다시 돌리기 · 뒤 inject · 서버 500 · --no-meta | 36/36 (12-02) |
 | `fixtures/vite-vue` | Vue 3 + Vite 빌드 연동 검사 — `node check.mjs`(가짜 메타 서버, DB 없음): .vue 정적 img · 자식 컴포넌트 · 손으로 쓴 alt · `:alt` · `:src` · 비공개 · 남의 이미지 · JSON-LD · 캐시 | 14/14 (11-12) |
 
 ## 콘솔
@@ -54,6 +55,21 @@ IMAGEMETA_API_KEY=<읽기 API 키> npx imagemeta inject out --api-base https://<
 - 다시 돌려도 안전: 우리 alt 는 rev 가 바뀔 때만 다시 쓰고, JSON-LD 는 중복 없이 바꿔 쓴다.
 - 메타를 못 받으면 경고만 하고 종료 0(빌드를 막지 않음). `--strict` 면 종료 1. `--dry-run` 은 쓰지 않고 바뀔 파일만.
 - API 키는 환경 변수로만 받는다(`--api-key` 는 거절 — 명령줄 기록에 남지 않게).
+
+## 접근성 진단 · 수정 — `imagemeta a11y` (WCAG 2.2, 12-02)
+
+```bash
+imagemeta a11y check dist                 # 찾기만(쓰지 않음)
+imagemeta a11y fix dist --lang en --dry-run
+imagemeta a11y fix dist --lang en         # 정해진 것만 고침 → 그다음 inject 를 돌려도 된다
+```
+
+- 빌드 결과 `.html` 을 parse5 로 읽는다(화면에 그린 뒤가 아님 — JS 로 그리는 화면 · 대비 · 크기 · 포커스 표시는 안 봄). 고칠 땐 원문에서 그 속성 자리만 바꿔 끼운다(나머지 서식 그대로).
+- 코드는 `R{성공 기준}{E|W}{번호}`(R111E01 = 1.1.1 오류 1번). 규칙 목록 · 문구는 `packages/core/src/a11y.js` 의 `RULES`.
+- 고치는 것: 꾸밈 이미지(role=presentation|none · aria-hidden) `alt=""` · DOSSAI 이미지(`/i/{id}`)는 서버 설명으로 alt(R111E01·E03·E04, 파일 이름 · "image" 같은 alt 는 R111E06 으로 바꿈) + `data-meta-rev` · 단순한 표 th `scope`(병합 셀 · headers 있으면 손으로) · 0 보다 큰 tabindex → 0 · `lang` 형식(en_US → en-US) · `<html lang>` 은 `--lang`(또는 IMAGEMETA_LANG)을 줬을 때만 — 기본 ko 로 추측해 넣지 않는다.
+- 찾기만: 페이지 제목 · 빈 링크 · 버튼 · iframe 이름 · 입력 레이블 · placeholder 뿐인 입력 · 데이터 표 th 없음 · 빈 th · 건너뛰기 링크 대상 없음 · 모르는 role · 참조되는 id 중복. 내용을 정해야 해서 2단계(AI)로.
+- 이미지 설명을 못 받으면(주소 없음 · 서버 오류) 경고만 하고 나머지는 진행. `--no-meta` 면 요청하지 않음. 종료 0 — `--strict` 면 남은 오류가 있을 때 1.
+- parse5 를 넣어 배포용 한 파일이 약 37KB → 358KB 가 됐다(압축 안 함).
 
 ## 에이전트용 명령 — 사람 없이 끝까지 (biz-dev-09 1단계, AG-1~5)
 

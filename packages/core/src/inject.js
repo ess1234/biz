@@ -32,7 +32,7 @@ export function normalizeLang(tag) {
 }
 const LD_RE = /\n?<script type="application\/ld\+json" data-imagemeta>[\s\S]*?<\/script>/i;
 
-async function* walkHtml(dir) {
+export async function* walkHtml(dir) {
   for (const e of await readdir(dir, { withFileTypes: true })) {
     const p = join(dir, e.name);
     if (e.isDirectory()) { if (e.name !== 'node_modules' && !e.name.startsWith('.')) yield* walkHtml(p); }
