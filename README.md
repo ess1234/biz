@@ -5,7 +5,9 @@ B2B(이미지 클라우드) 프런트 저장소. 서버는 `dos`(`T23_PRODUCT=bi
 
 | 위치 | 무엇 | 상태 |
 |---|---|---|
-| `apps/console` | B2B 콘솔 (biz-dev-08 화면 설계) — Vercel `biz-console-stage` | 1~3차 완료 · 교체 배포(11-10) |
+| `apps/console` | B2B 콘솔 + 소개 사이트 — Vercel `biz-console-stage` = **https://biz.dossai.app** (B2B 소개 · 무료 진단 신청 · 콘솔 · CLI 안내) | 1~3차 완료 · 교체 배포(11-10) · 사이트 분리(11-25) |
+| `apps/console/public/cli` | 고객용 CLI 한 파일 `imagemeta.mjs`(+ `.sha256`) · AI 도구용 안내 `AGENTS.md` → `biz.dossai.app/cli/…`. `packages/core/scripts/build-cli.mjs` 가 만든다(손으로 고치지 않음) | 11-27 · 12-02 |
+| `apps/console/public/audit/sample.html` | 무료 진단 보고서 예시(가상 쇼핑몰 하루살림) — `dos/scripts/make_report_sample.py --ai` 가 만든다 | 12-02 |
 | `packages/core` | `@imagemeta/core` — 메타 묶음 조회 · alt 주입 · JSON-LD + CLI `imagemeta`(upload · wait · rewrite · list · describe · visibility · usage · sites list · inject) | v0.1 · CLI 11-12 · 에이전트 명령 11-13 |
 | `packages/vite` | `@imagemeta/vite` — 빌드 연동 | v0.1 |
 | `packages/pagescript` | 고객 페이지 스크립트 한 줄(imagemeta.js). 콘솔 빌드 전에 `apps/console/public/js/` 로 빌드 → 콘솔이 `/js/` 로 서빙 | sai/pagescript 에서 옮김 |
@@ -18,7 +20,8 @@ B2B(이미지 클라우드) 프런트 저장소. 서버는 `dos`(`T23_PRODUCT=bi
 
 - 로컬: `cd apps/console` → `.env.local`(git 무시, `.env.example` 참고) → `npm run dev` (http://localhost:5174, `BIZ_API_BASE` 로 dos 지정 — 기본 127.0.0.1:8000).
 - 빌드 변수: `VITE_BRAND`(제품명 자리표시자) · `VITE_SUPABASE_URL` · `VITE_SUPABASE_ANON_KEY` · `VITE_IMAGE_BASE`(이미지 호스트) · `VITE_API_BASE`(비우면 같은 오리진 `/t23/v1`) · `VITE_PAGE_SCRIPT`(기본 `imagemeta-0.1.0.min.js`). sai 의 `VITE_T23_*` 와 이름이 다르다.
-- 라우트: `/` 홈 · `/welcome` 첫 로그인 · `/images` · `/images/:id` · `/integrations?tab=site|build|api` · `/billing?tab=usage|invoices|plan` · `/settings` · `/admin`(운영자만). 옛 `/me*` 는 새 주소로 리다이렉트.
+- 라우트: `/` 로그인 전 B2B 소개(무료 진단 신청 양식 `#audit`) · 로그인 뒤 홈 · `/audit` 진단 수집기 안내 · `/cli` 고객 CLI 안내 · `/welcome` 첫 로그인 · `/images` · `/images/:id` · `/integrations?tab=site|build|api` · `/billing?tab=usage|invoices|plan` · `/settings` · `/admin`(운영자만 — 진단 신청 검토 · 보내기 포함) · `/admin/acc/:id`. 옛 `/me*` 는 새 주소로 리다이렉트.
+- 정적 · 프록시(`vercel.json`): `/t23/v1/*` · `/d/*` · `/r/*`(진단 보고서 링크) 는 dos-biz-stage 로, 그다음 `public/` 파일, 나머지는 SPA. `VITE_REPORT_SAMPLE_URL` 은 비우면 `/audit/sample.html`.
 - 검사: `npm run typecheck` (strict · 안 쓰는 이름 금지).
 
 ### 콘솔 폴더 (`apps/console/src`, 리팩토링 2단계 11-17)
@@ -35,7 +38,8 @@ lib/        api · session · supabase · env · urls(영구 주소) · thumbs �
 화면끼리(features 사이) import 는 같은 폴더 안에서만 — 둘 이상이 쓰면 `ui/` 나 `data/` 로 올린다. 응답 타입은 `data/types`, 쿼리 키는 `qk` 로만. 여러 화면이 쓰는 조회는 `data/hooks`, 한 화면만 쓰는 조회 · 변경은 그 화면에.
 - 배포(Vercel, 모노레포): 프로젝트 Root Directory = `apps/console`, 저장소 루트(`biz/`)에서 `npx vercel deploy`. `npm run build` 의 prebuild 가 `../../packages/pagescript` 를 빌드한다.
 
-- 패키지 이름 `imagemeta` 는 자리표시자 — 제품명이 정해지면 한 곳에서 바꾼다. 코드에 호스트를 박지 않는다(`apiBase` 는 필수 인자).
+- 패키지 이름 `imagemeta` 는 자리표시자 — npm 은 `@dossai/imagemeta` 로 올릴 예정(12-02 추천, 계정 · 조직 대기). 소스에는 호스트를 박지 않는다 — 기본 주소는 고객용 한 파일을 만들 때만 넣는다(`__IMAGEMETA_API_BASE__` = `https://biz.dossai.app/t23/v1`). 그래서 소스로 돌릴 땐 `--api-base` · `IMAGEMETA_API_BASE` 가 필요하고, 내려받은 `imagemeta.mjs` 는 키만 있으면 된다.
+- 고객용 CLI 다시 만들기: `node packages/core/scripts/build-cli.mjs` → `public/cli/imagemeta.mjs` · `.sha256` 이 바뀐다. 둘 다 커밋하고 콘솔을 배포해야 고객에게 간다.
 - npm 11 은 install-scripts 를 막는다 → esbuild 는 `npm rebuild esbuild`.
 
 ## 빌드 뒤 주입 CLI — Vite 가 아닌 빌드(Next 정적 export · Gatsby · Astro · Angular · webpack)
@@ -53,8 +57,11 @@ IMAGEMETA_API_KEY=<읽기 API 키> npx imagemeta inject out --api-base https://<
 
 ## 에이전트용 명령 — 사람 없이 끝까지 (biz-dev-09 1단계, AG-1~5)
 
+고객은 `biz.dossai.app/cli` 를 보고 AI 개발 도구에 "이 프로젝트 이미지를 DOSSAI 와 연동해 줘"라고 하면 된다 — 도구는 `/cli/AGENTS.md` 순서대로 한다. 키는 콘솔 연동 → API 키의 **"CLI · AI 개발 도구"** 묶음(assets:read · assets:write · publish).
+
 ```bash
-export IMAGEMETA_API_KEY=<콘솔 연동 → API 키, 범위 assets:read+write>  IMAGEMETA_API_BASE=https://<B2B API>/t23/v1
+node imagemeta.mjs …                  # 내려받은 한 파일(주소 기본값 biz.dossai.app) — 아래 imagemeta 와 같다
+export IMAGEMETA_API_KEY=<콘솔 연동 → API 키>  # 소스로 돌릴 땐 IMAGEMETA_API_BASE=https://<B2B API>/t23/v1 도
 imagemeta upload public/images        # → imagemeta.json(경로 → id · sha256 · status · url · rev) 커밋
 imagemeta wait --timeout 600          # 모두 analyzed 일 때까지 (AI 분석이 꺼져 있으면 바로 실패)
 imagemeta rewrite src --dry-run       # 바뀔 곳 확인
@@ -65,4 +72,6 @@ npm run build && imagemeta inject dist
 - 같은 내용(sha256)은 다시 올리지 않는다. 파일 내용이 바뀌면 새 이미지로 올라가고 매니페스트의 id 가 바뀐다.
 - `rewrite` 는 따옴표 · 템플릿 문자열 · `url()` 안의 정확한 경로만 바꾼다. `import`/`require` 줄은 그대로(경고), 비공개 이미지는 주소가 없어 그대로.
 - `visibility public|private` 는 `--yes` 가 있어야 한다(공개 · 영구 주소 멈춤은 되돌리기 어려움). 사이트 키 만들기는 콘솔에서만(`sites list` 는 읽기).
-- 모든 명령 `--json`(결과 stdout · 진행 stderr). 종료 코드 0 정상 · 1 실패(API 오류 · 분석 실패 · 시간 초과 · 한도) · 2 사용법 · 확인 필요.
+- 모든 명령 `--json`(결과 stdout 한 줄 · 진행 stderr — `--json` 이어도 진행은 stderr 에 나온다, 12-02). 종료 코드 0 정상 · 1 실패(API 오류 · 분석 실패 · 시간 초과 · 한도) · 2 사용법 · 확인 필요.
+- `upload` 는 장마다 "올리는 중 i/N", 서버 마무리는 4장씩 알린다. 분석은 계정당 동시 8장(서버 `T23_JOB_MAX_RUNNING`).
+- 안내 그대로 실서버 검사: `dos/scripts/biz_cli_guide_scenario.py` — 배포된 `imagemeta.mjs` 를 받아 AGENTS.md 순서대로(임시 계정 · 사진 3장 · 약 25원, 끝나면 지움). 12/12(12-02).
