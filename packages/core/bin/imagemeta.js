@@ -78,7 +78,7 @@ async function main() {
     switch (cmd) {
       case 'upload': {
         if (!args.length) { log('올릴 폴더나 파일을 주세요'); return 2; }
-        const r = await upload(client, { ...common, paths: args, dryRun: o.dryRun, log: o.json ? () => {} : log });
+        const r = await upload(client, { ...common, paths: args, dryRun: o.dryRun, log });   // 진행은 늘 stderr — --json 이어도 stdout 은 결과 한 줄뿐(AGENTS.md, 12-02)
         out(o, r, (x) => `올림 ${x.uploaded} · 그대로 ${x.unchanged} · 이미 있음 ${x.duplicate} · 실패 ${x.failed}${x.dryRun ? ' (dry-run: ' + x.items.filter((i) => i.result === 'would-upload').length + '개 올릴 예정)' : ''}`
           + x.items.filter((i) => i.result === 'failed').map((i) => `\n  실패 ${i.path}: ${i.error}`).join(''));
         return r.failed ? 1 : 0;

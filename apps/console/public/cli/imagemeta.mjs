@@ -696,8 +696,7 @@ async function main() {
           log("\uC62C\uB9B4 \uD3F4\uB354\uB098 \uD30C\uC77C\uC744 \uC8FC\uC138\uC694");
           return 2;
         }
-        const r = await upload(client, { ...common, paths: args, dryRun: o.dryRun, log: o.json ? () => {
-        } : log });
+        const r = await upload(client, { ...common, paths: args, dryRun: o.dryRun, log });
         out(o, r, (x) => `\uC62C\uB9BC ${x.uploaded} \xB7 \uADF8\uB300\uB85C ${x.unchanged} \xB7 \uC774\uBBF8 \uC788\uC74C ${x.duplicate} \xB7 \uC2E4\uD328 ${x.failed}${x.dryRun ? " (dry-run: " + x.items.filter((i) => i.result === "would-upload").length + "\uAC1C \uC62C\uB9B4 \uC608\uC815)" : ""}` + x.items.filter((i) => i.result === "failed").map((i) => `
   \uC2E4\uD328 ${i.path}: ${i.error}`).join(""));
         return r.failed ? 1 : 0;

@@ -202,7 +202,9 @@ function AuditRequests({ base }: { base: string }) {
                     {r.send_error && <div className="bc-error">발송 실패: {r.send_error}</div>}</td>
                   <td style={{ whiteSpace: 'nowrap' }}>
                     {r.status === 'new' && <a className="bc-btn small primary" href={RUNNER_URL} target="_blank" rel="noreferrer noopener" title="GitHub 실행 화면에서 Run workflow — 새 신청을 바로 진단해요">지금 진단 ↗</a>}{' '}
-                    {r.status === 'new' && <button className="bc-btn small" disabled={patch.isPending} onClick={() => patch.mutate({ id: r.id, status: 'running' })}>진단 중</button>}{' '}
+                    {/* 12-02: 손으로 '진단 중'으로 바꾸는 버튼은 뺐다 — 자동 진단은 '새 신청'만 집어서, 손으로 바꾼 신청은 영영 진단되지 않았다.
+                        그렇게 멈춘 신청(진단 중인데 자동 진단 메모가 없음)은 다시 '새 신청'으로 돌려 자동 진단에 맡긴다 */}
+                    {r.status === 'running' && !r.has_report && !(r.note ?? '').startsWith('자동 진단') && <button className="bc-btn small" disabled={patch.isPending} title="자동 진단이 다음 실행(2시간마다) 때 집어요 — 급하면 '지금 진단'" onClick={() => patch.mutate({ id: r.id, status: 'new' })}>자동 진단에 다시 맡기기</button>}{' '}
                     {r.has_report && <button className="bc-btn small" onClick={() => openReport(r)}>보고서 보기</button>}{' '}
                     {r.has_report && r.status === 'review' && r.email && <button className="bc-btn small primary" disabled={send.isPending} onClick={async () => { if (await askConfirm(`${r.site_host} 보고서를 ${r.email} 로 보낼까요? hello@dossai.app 이름으로 나가요.`, { ok: '보내기' })) send.mutate({ id: r.id, resend: false }); }}>보내기</button>}{' '}
                     {r.has_report && r.status === 'sent' && r.email && <button className="bc-btn small" disabled={send.isPending} onClick={async () => { if (await askConfirm(`${r.site_host} 보고서를 ${r.email} 로 한 번 더 보낼까요?`, { ok: '다시 보내기' })) send.mutate({ id: r.id, resend: true }); }}>다시 보내기</button>}{' '}
