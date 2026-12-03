@@ -115,6 +115,25 @@ node imagemeta.mjs a11y fix dist                   # 고침
   내용(레이블 문구 등)을 정해야 하면 사용자에게 확인하세요.
 - 보고 형식: 코드 `R{성공 기준}{E|W}{번호}` · 파일 · 줄 · 상태(고침 · 고칠 수 있음 · 손으로). `--json` 이면 `files[].issues[]`.
 - CI 에서 막으려면 `--strict`(남은 오류가 있으면 종료 1). 빌드에 붙이려면 inject 뒤에: `… && node imagemeta.mjs inject dist && node imagemeta.mjs a11y fix dist`.
+- **`--ai` 를 CI · 배포 빌드에 붙일 때는 캐시를 남기세요.** 지은 문구는 `.cache/imagemeta.a11y.json` 에 저장되고, 같은 요소는
+  다시 묻지 않습니다. CI 는 빌드마다 새 환경이라 이 파일이 사라지면 **매 빌드마다 모든 페이지를 다시 묻습니다**(비용이 빌드 횟수만큼).
+  둘 중 하나를 고르세요.
+  1. **캐시 파일을 커밋**(어느 CI 든 됨, 권장): 파일에는 요소 해시와 지은 문구만 있습니다(키 · 개인 정보 없음).
+     `.gitignore` 에 `.cache/` 가 있으면 그 줄을 아래 두 줄로 **바꾸세요**(`.cache/` 그대로 두고 예외만 더하면 듣지 않습니다):
+     ```gitignore
+     .cache/*
+     !.cache/imagemeta.a11y.json
+     ```
+     빌드 뒤 이 파일이 바뀌었으면 사용자에게 커밋하라고 알려 주세요(새 페이지 · 바뀐 요소의 문구가 더해진 것).
+  2. **CI 캐시 기능** — GitHub Actions 예:
+     ```yaml
+     - uses: actions/cache@v4
+       with:
+         path: .cache/imagemeta.a11y.json
+         key: imagemeta-a11y-${{ github.sha }}
+         restore-keys: imagemeta-a11y-
+     ```
+     캐시를 다른 곳에 두려면 `--cache-dir <폴더>`(이미지 설명 캐시도 같이 옮겨집니다).
 - 한계: HTML 원문을 봅니다. 명도 대비 · 터치 영역 크기 · 포커스 표시 · JS 로 그리는 화면은 점검하지 않습니다.
 
 ## 그 밖의 명령
