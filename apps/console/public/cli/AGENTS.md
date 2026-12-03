@@ -79,8 +79,10 @@ node imagemeta.mjs inject dist
 **B. 페이지 스크립트 한 줄(빌드가 없는 정적 페이지)**
 사용자가 콘솔 › 연동 › 사이트 키에서 키를 만들고 허용 출처에 사이트 주소(예: `https://www.example.co.kr`)를 넣어야 합니다.
 ```html
-<script src="https://biz.dossai.app/js/imagemeta-0.1.0.min.js" data-key="pk_…" data-lang="ko" data-api="https://biz.dossai.app/t23/v1" defer></script>
+<script src="https://biz.dossai.app/js/imagemeta-0.1.0.min.js" data-key="pk_…" data-lang="ko" data-api="https://biz.dossai.app/t23/v1" data-a11y defer></script>
 ```
+`data-a11y` 가 있으면 방문자 브라우저에서 AI 없이 접근성도 고칩니다(꾸밈 이미지 `alt=""` · 0 보다 큰 `tabindex` → 0 · 단순한 표 `th scope` · `lang` 형식,
+`<html lang>` 이 없으면 `data-lang` 값). 고친 요소에 `data-a11y-fix` 가 붙습니다. 문구를 지어야 하는 것은 하지 않으니 6번(빌드 결과 고치기)이 더 확실합니다.
 
 ### 5. 확인 · 보고
 

@@ -1,10 +1,14 @@
 /* 페이지 스크립트 v1 — 고객 페이지의 <img src=".../i/{id}"> 에 설명(alt)을 채운다. (biz-dev-05, 제품명 미정이라 파일명은 자리표시자)
- * <script src="https://…/js/imagemeta-0.1.0.min.js" data-key="pk_…" data-lang="ko" [data-api="https://…/t23/v1"] [data-jsonld] [data-force] [data-xmp[="20"]] defer></script>
+ * <script src="https://…/js/imagemeta-0.1.0.min.js" data-key="pk_…" data-lang="ko" [data-api="https://…/t23/v1"] [data-jsonld] [data-force] [data-xmp[="20"]] [data-a11y] defer></script>
  *  - 의존성 없음 · ES2017 · 페이지당 메타 요청 1회(100장 단위) · 나중에 추가된 <img> 도 MutationObserver 로 채움
  *  - alt 가 이미 있으면 건드리지 않는다(data-force 면 덮어씀). data-jsonld 면 ImageObject JSON-LD 를 <head> 에 넣는다
  *  - data-xmp (선택, 11-16 자기 식별 이미지): 우리 주소가 아닌 이미지(퍼간 파일·고객 서버에 복사된 파일)와 메타 API 에 실패한 이미지는
  *    파일 앞부분(최대 256KB)을 받아 XMP 를 읽는다. im:id 가 있으면 그 id 로 최신 설명을 메타 API 에 묻고, 못 받으면 파일 안 설명을 쓴다.
  *    기본 최대 20장(data-xmp="50" 처럼 숫자로 조정). CORS 가 막힌 이미지는 조용히 건너뜀. JPEG(APP1)·PNG(iTXt)·WebP·AVIF.
+ *  - data-a11y (선택, 12-03): AI 없이 답이 하나로 정해지는 WCAG 2.2 수정을 화면에 붙은 요소에 한다(CLI a11y fix 의 auto 와 같은 기준).
+ *    꾸밈 이미지(role=presentation|none · aria-hidden · hidden 안)에 alt="" · 0 보다 큰 tabindex → 0 · 단순한 표 th 에 scope ·
+ *    <html lang> 형식(en_US → en-US) · lang 이 없으면 data-lang 을 직접 적었을 때만 넣음. 고친 요소에는 data-a11y-fix="…" 가 붙는다.
+ *    문구를 지어야 하는 것(빈 링크 · 버튼 이름 · 제목 등)은 하지 않는다. 브라우저에서 고치므로 HTML 원문을 읽는 검사기 · 크롤러는 못 본다
  *  - 실패해도 페이지는 그대로(조용히 끝). 콘솔에 아무것도 찍지 않는다
  */
 (function () {
@@ -26,6 +30,8 @@
   var pending = {};    // id → [img]
   var timer = null;
   var tried = typeof WeakSet === 'function' ? new WeakSet() : null;   // XMP 를 읽어 본 img
+  var a11yOn = s.hasAttribute('data-a11y');
+  var givenLang = s.getAttribute('data-lang');   // 사람이 적은 값만 <html lang> 에 넣는다(문서 lang · 'ko' 기본값은 아님)
 
   function idOf(img) {
     var m = ID_RE.exec(img.currentSrc || img.src || img.getAttribute('src') || '');
@@ -38,6 +44,7 @@
     for (var i = 0; i < imgs.length; i++) {
       var img = imgs[i];
       if (!force && img.getAttribute('alt')) continue;
+      if (a11yOn && deco(img)) continue;   // 꾸밈 이미지는 alt="" 그대로 — 설명을 넣지 않는다
       var id = idOf(img);
       if (!id) { if (xmpOn) tryXmp(img); continue; }
       if (done[id]) continue;
@@ -189,14 +196,81 @@
   }
   function toArr(c) { var a = []; for (var i = 0; i < c.length; i++) a.push(c[i]); return a; }
 
+  // ── 접근성 수정 (data-a11y) — AI 없이, 답이 하나인 것만
+  function mark(el, what) {
+    var cur = el.getAttribute('data-a11y-fix');
+    if (!cur || (',' + cur + ',').indexOf(',' + what + ',') < 0) el.setAttribute('data-a11y-fix', cur ? cur + ',' + what : what);
+  }
+  function deco(img) {
+    var role = (img.getAttribute('role') || '').trim().split(/\s+/)[0].toLowerCase();
+    return role === 'presentation' || role === 'none' || !!(img.closest && img.closest('[aria-hidden="true"],[hidden]'));
+  }
+  function canonLang(v) {
+    var raw = (v || '').trim().replace(/_/g, '-');
+    if (!raw) return null;
+    try { return Intl.getCanonicalLocales(raw)[0]; } catch (e) { return null; }
+  }
+  function fixLang() {
+    var h = document.documentElement, cur = h.getAttribute('lang');
+    if (cur && cur.trim()) {
+      var c = canonLang(cur);
+      if (c && c.toLowerCase() !== cur.trim().toLowerCase()) { h.setAttribute('lang', c); mark(h, 'lang'); }
+    } else if (givenLang) {
+      var g = canonLang(givenLang);
+      if (g) { h.setAttribute('lang', g); mark(h, 'lang'); }
+    }
+  }
+  function cellsOf(tr) { var a = []; for (var i = 0; i < tr.children.length; i++) { var t = tr.children[i].tagName; if (t === 'TH' || t === 'TD') a.push(tr.children[i]); } return a; }
+  function fixTable(t) {
+    var role = (t.getAttribute('role') || '').trim().toLowerCase();
+    if (role === 'presentation' || role === 'none') return;
+    var rows = [], i, j;
+    for (i = 0; i < t.children.length; i++) {
+      var c = t.children[i];
+      if (c.tagName === 'TR') rows.push({ tr: c, head: false });
+      else if (/^T(HEAD|BODY|FOOT)$/.test(c.tagName)) for (j = 0; j < c.children.length; j++) if (c.children[j].tagName === 'TR') rows.push({ tr: c.children[j], head: c.tagName === 'THEAD' });
+    }
+    for (i = 0; i < rows.length; i++) {
+      rows[i].cells = cellsOf(rows[i].tr);
+      for (j = 0; j < rows[i].cells.length; j++) { var x = rows[i].cells[j]; if (x.rowSpan > 1 || x.colSpan > 1 || x.hasAttribute('headers')) return; }   // 병합 · headers — 손으로
+    }
+    for (i = 0; i < rows.length; i++) {
+      var r = rows[i], allTh = true, hasTd = false;
+      for (j = 0; j < r.cells.length; j++) { if (r.cells[j].tagName === 'TD') { allTh = false; hasTd = true; } }
+      var lead = true;
+      for (j = 0; j < r.cells.length; j++) {
+        var cell = r.cells[j];
+        if (cell.tagName !== 'TH') { lead = false; continue; }
+        if (/^(col|row|colgroup|rowgroup)$/i.test((cell.getAttribute('scope') || '').trim())) continue;
+        var sc = r.head || allTh ? 'col' : (lead && hasTd ? 'row' : null);
+        if (sc) { cell.setAttribute('scope', sc); mark(cell, 'scope'); }
+      }
+    }
+  }
+  function fixA11y(root) {
+    if (!a11yOn || !root.querySelectorAll) return;
+    var all = [root].concat(toArr(root.querySelectorAll('img,[tabindex],table'))), tables = [], i;
+    if (root.closest) { var up = root.parentNode && root.parentNode.closest ? root.parentNode.closest('table') : null; if (up) tables.push(up); }   // 표 안에 줄이 더해짐
+    for (i = 0; i < all.length; i++) {
+      var el = all[i];
+      if (el.nodeType !== 1) continue;
+      if (el.tagName === 'IMG' && !el.hasAttribute('alt') && deco(el)) { el.setAttribute('alt', ''); mark(el, 'alt'); }
+      if (el.tagName === 'TABLE' && tables.indexOf(el) < 0) tables.push(el);
+      var ti = el.getAttribute('tabindex');
+      if (ti && /^\s*\d+\s*$/.test(ti) && +ti > 0) { el.setAttribute('tabindex', '0'); mark(el, 'tabindex'); }
+    }
+    for (i = 0; i < tables.length; i++) fixTable(tables[i]);
+  }
+
   function start() {
+    if (a11yOn) { fixLang(); fixA11y(document.body || document.documentElement); }
     collect(document);
     if (window.MutationObserver) {
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
           var m = muts[i];
           if (m.type === 'attributes') { if (m.target.tagName === 'IMG') { var id = idOf(m.target); if (id) delete done[id]; if (tried) tried.delete(m.target); collect(m.target); } continue; }
-          for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) collect(m.addedNodes[k]);
+          for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) { fixA11y(m.addedNodes[k]); collect(m.addedNodes[k]); }
         }
       }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     }
