@@ -56,7 +56,7 @@ function A11yTextRow({ t, canEdit }: { t: A11yText; canEdit: boolean }) {
   const done = () => qc.invalidateQueries({ queryKey: ['a11yTexts'] });
   const save = useMutation({
     mutationFn: (text: string) => api.patch<A11yText>(`/a11y-texts/${t.fp}`, { text }),
-    onSuccess: () => { toast('고쳤어요 — 다음 방문부터 이 문구가 들어가요'); setEdit(null); done(); },
+    onSuccess: () => { toast('고쳤어요 — 새 방문자는 10분 안에, 이미 다녀간 방문자는 6시간 안에 바뀌어요'); setEdit(null); done(); },
     onError: toastError,
   });
   const remove = useMutation({
@@ -106,7 +106,7 @@ function A11yTextsTab() {
   const total = list.data?.total ?? 0;
   return (
     <>
-      <p className="mt-0 bc-muted">페이지 스크립트에 <code>data-a11y="ai"</code> 를 넣은 사이트에서, 이름 없는 링크 · 버튼 · 입력 칸 등에 AI 가 지어 넣은 문구예요. 요소마다 한 번 짓고 다음 방문부터는 여기 있는 문구를 그대로 써요. 고치면 다음 방문부터 고친 문구가 들어가요.</p>
+      <p className="mt-0 bc-muted">페이지 스크립트에 <code>data-a11y="ai"</code> 를 넣은 사이트에서, 이름 없는 링크 · 버튼 · 입력 칸 등에 AI 가 지어 넣은 문구예요. 요소마다 한 번 짓고 다음 방문부터는 여기 있는 문구를 그대로 써요. 고치면 새 방문자는 10분 안에, 이미 다녀간 방문자는 6시간 안에 고친 문구를 받아요(서버 · 브라우저가 잠시 기억해 방문마다 서버를 부르지 않게).</p>
       <div className="bc-toolbar">
         <form onSubmit={(e) => { e.preventDefault(); setQ(draft.trim()); setPage(0); }} className="bc-search">
           <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="문구 · 요소 · 경로로 찾기" aria-label="검색" maxLength={100} />

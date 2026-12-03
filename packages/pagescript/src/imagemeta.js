@@ -350,19 +350,41 @@
     var page = { path: location.pathname, title: sq(document.title), h1: h1 ? txt(h1).slice(0, 200) : '', description: md ? sq(md.getAttribute('content')).slice(0, 300) : '' };
     for (i = 0; i < jobs.length; i += 40) aiAsk(jobs.slice(i, i + 40), aLang, page);
   }
+  // 방문마다 드는 비용(12-03): ① 이 브라우저에 6시간 기억 ② GET — 주소가 같으면 엣지가 캐시(서버까지 안 감) ③ 빠진 것만 POST(짓기)
+  var LS = 'imagemeta.a11y', TTL = 216e5, store;
+  function ls(w) { try { if (w) localStorage.setItem(LS, JSON.stringify(store)); else store = store || JSON.parse(localStorage.getItem(LS) || '{}'); } catch (e) { store = store || {}; } return store; }
+  function sigOf(j, aLang, page) { var it = j.it; return JSON.stringify([aLang, it.kind, it.html, it.name || '', it.href || '', it.kind === 'title' ? page.path + '\n' + page.h1 : '']); }
+  function put(job, text) {
+    if (job.el === document) { if (!sq(document.title)) { document.title = text; mark(document.documentElement, 'ai-title'); } return; }
+    if (job.w.attr === 'aria-label' ? !job.el.getAttribute('aria-label') : !sq(job.el.getAttribute(job.w.attr))) { job.el.setAttribute(job.w.attr, text); mark(job.el, 'ai'); }
+  }
+  function got(jobs, items, now) {
+    var c = ls(), ks = Object.keys(c);
+    for (var i = 0; i < items.length; i++) { var job = jobs[items[i].i]; if (job && items[i].text) { put(job, items[i].text); c[job.sig] = [items[i].text, now]; } }
+    if (ks.length > 300) for (i = 0; i < ks.length - 200; i++) delete c[ks[i]];
+    ls(1);
+  }
   function aiAsk(jobs, aLang, page) {
-    var body = JSON.stringify({ lang: aLang, page: page, items: jobs.map(function (j) { return j.it; }) });
-    // text/plain — 사전 요청(preflight) 없이 한 번에
-    fetch(api + '/a11y:texts?key=' + encodeURIComponent(key), { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: body })
-      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
-        if (!j || !j.items) return;
-        for (var i = 0; i < j.items.length; i++) {
-          var job = jobs[j.items[i].i], text = j.items[i].text;
-          if (!job || !text) continue;
-          if (job.el === document) { if (!sq(document.title)) { document.title = text; mark(document.documentElement, 'ai-title'); } continue; }
-          if (job.w.attr === 'aria-label' ? !job.el.getAttribute('aria-label') : !sq(job.el.getAttribute(job.w.attr))) { job.el.setAttribute(job.w.attr, text); mark(job.el, 'ai'); }
-        }
-      }).catch(function () { /* 조용히 */ });
+    var c = ls(), now = Date.now(), rest = [], i;
+    for (i = 0; i < jobs.length; i++) {
+      var j = jobs[i], hit = c[j.sig = sigOf(j, aLang, page)];
+      if (hit && now - hit[1] < TTL) put(j, hit[0]); else rest.push(j);
+    }
+    if (!rest.length || (c._off && now < c._off)) return;
+    var base = api + '/a11y:texts?key=' + encodeURIComponent(key) + '&o=' + encodeURIComponent(location.origin) + '&q=';
+    var q = function (js) { return base + encodeURIComponent(JSON.stringify({ lang: aLang, path: page.path, h1: page.h1, items: js.map(function (x) { return [x.it.kind, x.it.html, x.it.name || '', x.it.href || '']; }) })); };
+    if (rest.length > 1 && q(rest).length > 7000) { var h = rest.length >> 1; aiAsk(rest.slice(0, h), aLang, page); aiAsk(rest.slice(h), aLang, page); return; }
+    var ok = function (r) { return r.ok ? r.json() : null; };
+    fetch(q(rest), { mode: 'cors', credentials: 'omit' }).then(ok).then(function (g) {
+      if (!g) return;
+      got(rest, g.items || [], now);
+      if (g.status === 'ai_off' || g.status === 'limit') { c._off = now + 36e5; ls(1); return; }
+      var miss = (g.missing || []).map(function (m) { return rest[m]; }).filter(Boolean);
+      if (!miss.length) return;
+      // text/plain — 사전 요청(preflight) 없이 한 번에. 주변 글은 짓는 POST 에만
+      return fetch(api + '/a11y:texts?key=' + encodeURIComponent(key), { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ lang: aLang, page: page, items: miss.map(function (x) { return x.it; }) }) }).then(ok).then(function (p) { if (p && p.items) got(miss, p.items, now); });
+    }).catch(function () { /* 조용히 */ });
   }
 
   function start() {
