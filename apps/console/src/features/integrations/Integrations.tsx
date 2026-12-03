@@ -137,7 +137,7 @@ function BuildTab() {
     <>
       <div className="bc-box">
         <h3 className="bc-h3">언제 쓰나</h3>
-        <p className="mb-0 bc-muted">사이트를 빌드해서 배포하는 경우(Vite 등). 빌드할 때 설명을 한 번에 받아 HTML 에 alt · 구조화 데이터를 미리 넣어서, 크롤러가 자바스크립트 없이 읽고 방문자 브라우저에서 할 일이 없어요.
+        <p className="mb-0 bc-muted">사이트를 빌드해서 배포하는 경우(Vite 등). 빌드할 때 설명을 한 번에 받아 alt · 구조화 데이터를 미리 넣어요. 페이지가 HTML 로 나가는 사이트(정적 사이트 · 정적 생성)는 크롤러가 자바스크립트 없이 읽고 방문자 브라우저에서 할 일이 없어요 — Vue · React 같은 SPA 는 아래 'SPA 라면'을 보세요.
           빌드 연동은 사이트 키가 아니라 <Link to="/integrations?tab=api">API 키</Link>(읽기)를 써요 — 빌드 서버의 환경 변수에만 두고 브라우저 코드에 넣지 마세요.</p>
       </div>
       <CodeBox title="vite.config.js" when="Vite 빌드 플러그인. 이미지 주소(/i/{id})를 소스에서 찾아 alt 를 채우고, 결과는 1시간 캐시해요." code={`import imagemeta from '@imagemeta/vite'
@@ -153,6 +153,15 @@ export default {
 }`} />
       <CodeBox title="빌드 환경 변수" code={`IMAGEMETA_API_KEY=<API 키>\nIMAGEMETA_API_BASE=${base}`} />
       <CodeBox title="이미지는 영구 주소로" code={`<img src="${imageOrigin()}/i/{이미지 id}?w=800" loading="lazy">`} />
+      <div className="bc-box">
+        <h3 className="bc-h3">Vue · React 같은 SPA 라면</h3>
+        <ul className="mb-0 bc-muted">
+          <li><b>Vue 3 · React + Vite</b>: 위 플러그인이 .vue · .jsx · .tsx 안에 적힌 &lt;img&gt; 에 alt 를 넣어요. 다만 SPA 는 화면을 자바스크립트로 그려서 alt 도 JS 안에 들어가요 — 구글은 읽지만, JS 를 실행하지 않는 크롤러(AI 검색 다수)는 못 읽어요.</li>
+          <li><b>API 에서 받아 오는 이미지</b>(<code>:src="item.image"</code> · <code>src={'{item.image}'}</code>): 빌드 때 주소를 몰라 플러그인이 손대지 않아요. <Link to="/integrations?tab=site">페이지 스크립트 한 줄</Link>을 같이 붙이세요 — 상품 목록 · 상세처럼 데이터로 그리는 화면은 대부분 이쪽이에요.</li>
+          <li><b>Vue CLI(webpack) · Vue 2</b>: 이 플러그인은 맞지 않아요. 페이지 스크립트를 쓰고, 빌드 뒤 <code>imagemeta inject dist</code> 로 index.html 에 구조화 데이터를 넣을 수 있어요.</li>
+          <li><b>검색 노출이 중요하면</b> 정적 생성(Nuxt <code>nuxi generate</code> · Next <code>output: 'export'</code> · Astro)으로 바꾸고 결과 폴더에 <code>imagemeta inject</code> — 페이지마다 HTML 에 alt 가 들어가 크롤러가 JS 없이 읽어요. 서버 렌더(SSR)는 지금은 페이지 스크립트로 해요.</li>
+        </ul>
+      </div>
       <p className="bc-muted">패키지는 아직 공개 저장소에 올리지 않았어요. 빌드 연동을 쓰려면 담당자에게 요청해 주세요. Next.js 서버 컴포넌트용은 요청이 있을 때 만들어요.</p>
     </>
   );

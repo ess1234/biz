@@ -66,9 +66,25 @@ node imagemeta.mjs rewrite src --public-dir public
 `<img src="/images/a.jpg">` 같은 로컬 경로가 `https://img.dossai.app/i/<id>` 로 바뀝니다.
 크기는 `?w=400` · `?w=800` · `?w=1200` 을 붙여 고를 수 있고, 형식(WebP · AVIF)은 브라우저에 맞춰 자동입니다.
 
-### 4. 설명(alt) 넣기 — 둘 중 하나
+### 4. 설명(alt) 넣기 — 프로젝트 종류를 먼저 보세요
 
-**A. 빌드 결과에 넣기(권장 — 검색엔진 · AI 검색이 HTML 에서 바로 읽음)**
+`package.json` 과 설정 파일로 어떤 사이트인지 먼저 판단하고 사용자에게 알려 주세요.
+
+| 프로젝트 | 할 일 |
+|---|---|
+| 빌드가 HTML 페이지를 만드는 사이트 — 정적 HTML · Nuxt `nuxi generate` · Next `output: 'export'` · Astro · Gatsby · Eleventy | **A** (결과 폴더: Nuxt `.output/public` · Next `out` · Astro `dist` · Gatsby `public`) |
+| SPA — Vue 3 · React + Vite(Nuxt · Next 없이), Vue CLI · Vue 2 · Create React App | **B**(페이지 스크립트) + **A**(index.html 의 구조화 데이터). 아래 'SPA 라면' |
+| 서버 렌더(SSR) — Nuxt · Next 를 서버로 돌림, PHP · JSP 같은 서버 템플릿 | **B** |
+| 빌드가 없는 정적 페이지 | **B** |
+
+**SPA 라면**: 화면을 자바스크립트로 그리므로 빌드 결과 HTML 에는 `<div id="app">` 정도만 있고 이미지가 없습니다.
+그래서 A(`inject dist`)는 index.html 에 구조화 데이터만 넣고, 컴포넌트(.vue · .jsx · .tsx) 안의 이미지 alt 는 **B 가 방문자 브라우저에서** 채웁니다.
+- API 에서 받아 오는 이미지(`:src="item.image"` · `src={item.image}`)도 B 가 채웁니다. 쇼핑몰의 상품 목록 · 상세는 대부분 이쪽입니다.
+- 사용자에게 꼭 알려 주세요: SPA 의 alt 는 JS 가 돈 뒤에 생기므로 구글은 읽지만 JS 를 실행하지 않는 크롤러(AI 검색 다수)는 못 읽습니다.
+  검색 노출이 중요하면 정적 생성(Nuxt `nuxi generate` · Vite SSG 등)이나 서버 렌더로 바꾸는 것을 **제안만** 하세요 — 구조를 바꾸는 일이라 사용자가 정합니다.
+- 3번의 `rewrite` 는 .vue · .jsx · .tsx 안의 경로도 바꿉니다. SPA 여도 3번까지는 그대로 하세요.
+
+**A. 빌드 결과에 넣기(HTML 페이지가 나오는 사이트 — 검색엔진 · AI 검색이 HTML 에서 바로 읽음)**
 ```bash
 npm run build
 node imagemeta.mjs inject dist
@@ -76,7 +92,7 @@ node imagemeta.mjs inject dist
 빌드 결과 HTML 의 `<img>` 에 alt 와 이미지 구조화 데이터(JSON-LD)가 들어갑니다. 빌드 명령 뒤에 붙여 두면 됩니다
 (예: package.json 의 `"build": "vite build && node imagemeta.mjs inject dist"`).
 
-**B. 페이지 스크립트 한 줄(빌드가 없는 정적 페이지)**
+**B. 페이지 스크립트 한 줄(SPA · 서버 렌더 · 빌드가 없는 정적 페이지)**
 사용자가 콘솔 › 연동 › 사이트 키에서 키를 만들고 허용 출처에 사이트 주소(예: `https://www.example.co.kr`)를 넣어야 합니다.
 ```html
 <script src="https://biz.dossai.app/js/imagemeta-0.1.0.min.js" data-key="pk_…" data-lang="ko" data-api="https://biz.dossai.app/t23/v1" data-a11y defer></script>
@@ -94,7 +110,8 @@ DOSSAI 가 요소마다 한 번 지어 저장하고, 다음 방문부터는 저�
 node imagemeta.mjs list
 ```
 이미지마다 상태와 alt 가 나옵니다. 사용자에게 다음을 알려 주세요:
-올린 이미지 수 · 바뀐 파일과 바꾼 곳 · alt 를 넣은 방법(A/B) · 남은 일(배포, 사이트 키).
+올린 이미지 수 · 바뀐 파일과 바꾼 곳 · 프로젝트 종류와 alt 를 넣은 방법(A · B · A+B) · 남은 일(배포, 사이트 키).
+SPA 였다면 "JS 를 실행하지 않는 크롤러는 alt 를 못 읽는다"는 점도 같이 알려 주세요.
 
 ### 6. 접근성 점검 · 수정 (WCAG 2.2)
 

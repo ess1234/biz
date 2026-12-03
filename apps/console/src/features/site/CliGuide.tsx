@@ -103,6 +103,7 @@ node imagemeta.mjs a11y check dist        # 접근성 점검 (고치려면 a11y 
           <div className="bs-cards two">
             <div className="bs-card"><h3>키가 AI 회사로 넘어가나요?</h3><p>키는 환경 변수에만 두고 대화에 붙여 넣지 않습니다. 도구는 명령을 실행할 때만 키를 씁니다.</p></div>
             <div className="bs-card"><h3>되돌릴 수 있나요?</h3><p>소스 변경은 git 으로 되돌릴 수 있고, 올린 이미지는 콘솔에서 지우거나 비공개로 바꿀 수 있습니다.</p></div>
+            <div className="bs-card"><h3>Vue · React 로 만든 사이트도 되나요?</h3><p>됩니다. 도구가 프로젝트 종류를 보고 방법을 고릅니다. 정적 생성(Nuxt generate · Next export · Astro)은 빌드 결과 HTML 에 alt 를 넣고, SPA 는 페이지 스크립트 한 줄이 화면에서 채웁니다 — SPA 는 JS 를 실행하지 않는 크롤러가 alt 를 못 읽는다는 점은 알아 두세요.</p></div>
             <div className="bs-card"><h3>이미지가 많으면요?</h3><p>같은 사진은 다시 올리지 않습니다. 중간에 끊겨도 다시 돌리면 이어서 진행합니다.</p></div>
             <div className="bs-card"><h3>막히면요?</h3><p>도구가 보여 준 오류 줄을 <a href={`mailto:${CONTACT}`}>{CONTACT}</a> 로 보내 주세요(키는 빼고).</p></div>
           </div>
