@@ -82,7 +82,11 @@ node imagemeta.mjs inject dist
 <script src="https://biz.dossai.app/js/imagemeta-0.1.0.min.js" data-key="pk_…" data-lang="ko" data-api="https://biz.dossai.app/t23/v1" data-a11y defer></script>
 ```
 `data-a11y` 가 있으면 방문자 브라우저에서 AI 없이 접근성도 고칩니다(꾸밈 이미지 `alt=""` · 0 보다 큰 `tabindex` → 0 · 단순한 표 `th scope` · `lang` 형식,
-`<html lang>` 이 없으면 `data-lang` 값). 고친 요소에 `data-a11y-fix` 가 붙습니다. 문구를 지어야 하는 것은 하지 않으니 6번(빌드 결과 고치기)이 더 확실합니다.
+`<html lang>` 이 없으면 `data-lang` 값). 고친 요소에 `data-a11y-fix` 가 붙습니다.
+`data-a11y="ai"` 로 쓰면 문구도 채웁니다(빈 페이지 제목 · 이름 없거나 ×, » 같은 기호뿐인 링크 · 버튼 · iframe 제목 · 입력 레이블).
+DOSSAI 가 요소마다 한 번 지어 저장하고, 다음 방문부터는 저장된 문구만 받아 씁니다(방문마다 AI 를 부르지 않음). 워크스페이스 AI 분석이 켜져 있어야 하고,
+요소 태그 · 주변 글 300자 · 페이지 제목 · h1 · 설명을 DOSSAI 서버로 보내므로 **사용자에게 먼저 묻고** 넣으세요. 로그인한 사람 정보가 보이는 곳은
+`data-a11y-skip` 을 붙인 요소로 감싸면 보내지 않습니다. 빌드가 있는 사이트라면 6번(빌드 결과 고치기)이 더 확실합니다 — 검색엔진 · 검사기도 고친 HTML 을 봅니다.
 
 ### 5. 확인 · 보고
 

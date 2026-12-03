@@ -8,7 +8,11 @@
  *  - data-a11y (선택, 12-03): AI 없이 답이 하나로 정해지는 WCAG 2.2 수정을 화면에 붙은 요소에 한다(CLI a11y fix 의 auto 와 같은 기준).
  *    꾸밈 이미지(role=presentation|none · aria-hidden · hidden 안)에 alt="" · 0 보다 큰 tabindex → 0 · 단순한 표 th 에 scope ·
  *    <html lang> 형식(en_US → en-US) · lang 이 없으면 data-lang 을 직접 적었을 때만 넣음. 고친 요소에는 data-a11y-fix="…" 가 붙는다.
- *    문구를 지어야 하는 것(빈 링크 · 버튼 이름 · 제목 등)은 하지 않는다. 브라우저에서 고치므로 HTML 원문을 읽는 검사기 · 크롤러는 못 본다
+ *    브라우저에서 고치므로 HTML 원문을 읽는 검사기 · 크롤러는 못 본다
+ *  - data-a11y="ai" (선택, 12-03): 위에 더해 문구가 필요한 것 — 빈 페이지 제목 · 이름 없는(또는 ×, » 같은 기호뿐인) 링크 · 버튼 · iframe 제목 ·
+ *    입력 레이블 · area alt — 을 POST /a11y:texts 로 묻는다. 서버는 저장된 문구를 주고, 없는 것만 한 번 지어 둔다(방문마다 AI 를 부르지 않음).
+ *    보내는 것: 요소 시작 태그(value · style · 상태 속성 뺌) · 요소의 기호 이름 · 주변 글 300자 · href · 페이지 경로 · 제목 · h1 · 설명. 본문 전체는 보내지 않는다.
+ *    data-a11y-skip 안의 요소는 묻지 않는다(로그인한 사람 정보가 보이는 곳 등). 워크스페이스 AI 분석이 꺼져 있으면 아무것도 바꾸지 않는다
  *  - 실패해도 페이지는 그대로(조용히 끝). 콘솔에 아무것도 찍지 않는다
  */
 (function () {
@@ -31,6 +35,9 @@
   var timer = null;
   var tried = typeof WeakSet === 'function' ? new WeakSet() : null;   // XMP 를 읽어 본 img
   var a11yOn = s.hasAttribute('data-a11y');
+  var aiOn = (s.getAttribute('data-a11y') || '').toLowerCase() === 'ai';
+  var asked = typeof WeakSet === 'function' ? new WeakSet() : null;   // 문구를 물어본 요소
+  var aiTimer = null;
   var givenLang = s.getAttribute('data-lang');   // 사람이 적은 값만 <html lang> 에 넣는다(문서 lang · 'ko' 기본값은 아님)
 
   function idOf(img) {
@@ -262,15 +269,109 @@
     for (i = 0; i < tables.length; i++) fixTable(tables[i]);
   }
 
+  // ── 접근성 문구 (data-a11y="ai") — 서버가 저장해 둔 문구를 받아 넣는다. 짓는 건 서버가 요소마다 한 번
+  var SKIP_TAG = /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/;
+  var DROP_ATTR = /^(value|style|aria-(expanded|pressed|selected|checked|current|busy)|data-(a11y|meta)-.*)$/i;   // 방문마다 바뀌는 속성 · 우리가 붙인 것
+  function sq(t) { return (t || '').replace(/\s+/g, ' ').trim(); }
+  function hid(el) { return !!(el.closest && el.closest('[hidden],[aria-hidden="true"]')); }
+  function txt(n, skip) {
+    var out = '';
+    for (var c = n.firstChild; c; c = c.nextSibling) {
+      if (c === skip) continue;
+      if (c.nodeType === 3) { out += ' ' + c.nodeValue; continue; }
+      if (c.nodeType !== 1 || SKIP_TAG.test(c.tagName) || c.hasAttribute('hidden') || c.hasAttribute('data-a11y-skip') || c.getAttribute('aria-hidden') === 'true') continue;   // 건너뛸 곳의 글은 주변 글로도 보내지 않는다
+      var al = sq(c.getAttribute('aria-label'));
+      if (al) out += ' ' + al;
+      else if (c.tagName === 'IMG') out += ' ' + (c.getAttribute('alt') || '');
+      else if (c.tagName.toLowerCase() === 'svg') { var t = c.querySelector('title'); out += ' ' + (t ? t.textContent : ''); }
+      else out += ' ' + txt(c, skip);
+    }
+    return sq(out);
+  }
+  function byIds(el) {
+    var ids = sq(el.getAttribute('aria-labelledby')).split(' '), out = '';
+    for (var i = 0; i < ids.length; i++) { var t = ids[i] && document.getElementById(ids[i]); if (t) out += ' ' + (txt(t) || sq(t.getAttribute('aria-label'))); }
+    return sq(out);
+  }
+  function nameOf(el) { return byIds(el) || sq(el.getAttribute('aria-label')) || txt(el) || sq(el.getAttribute('title')); }
+  function symOnly(v) { try { return !!v && !new RegExp('[\\p{L}\\p{N}]', 'u').test(v); } catch (e) { return !!v && !/[0-9A-Za-zÀ-￿]/.test(v.replace(/[ -⯿︀-﹯]/g, '')); } }
+  function around(el) {
+    var p = el.parentElement;
+    for (var i = 0; i < 3 && p && p.parentElement && txt(p).length < 20; i++) p = p.parentElement;
+    return p ? txt(p).slice(0, 300) : '';
+  }
+  function tagOf(el) {
+    var h = '<' + el.tagName.toLowerCase();
+    for (var i = 0; i < el.attributes.length; i++) { var a = el.attributes[i]; if (!DROP_ATTR.test(a.name)) h += ' ' + a.name + '="' + a.value.replace(/"/g, '&quot;') + '"'; }
+    return (h + '>').slice(0, 600);
+  }
+  function want(el) {   // → {kind, attr, name} 문구가 필요하면
+    var t = el.tagName, role = sq(el.getAttribute('role')).split(' ')[0].toLowerCase(), type = (el.getAttribute('type') || '').toLowerCase(), n, k;
+    var hasImg = function () { return !!el.querySelector('img'); };
+    if ((t === 'A' && el.hasAttribute('href')) || role === 'link' || role === 'button' || t === 'BUTTON') {
+      k = t === 'BUTTON' || role === 'button' ? 'button' : 'link';
+      n = nameOf(el);
+      if (!n) return hasImg() ? null : { kind: k, attr: 'aria-label', name: '' };
+      return symOnly(n) ? { kind: k, attr: 'aria-label', name: n } : null;
+    }
+    if (t === 'INPUT' && /^(button|submit|reset)$/.test(type)) {
+      n = byIds(el) || sq(el.getAttribute('aria-label')) || sq(el.getAttribute('value')) || (type === 'button' ? sq(el.getAttribute('title')) : 'x');
+      return !n ? { kind: 'button', attr: 'aria-label', name: '' } : symOnly(n) ? { kind: 'button', attr: 'aria-label', name: n } : null;
+    }
+    if (t === 'IFRAME') return !sq(el.getAttribute('title')) && !sq(el.getAttribute('aria-label')) && !byIds(el) && el.getAttribute('tabindex') !== '-1' ? { kind: 'iframe', attr: 'title', name: '' } : null;
+    if (t === 'AREA') return el.hasAttribute('href') && !sq(el.getAttribute('alt')) && !sq(el.getAttribute('aria-label')) ? { kind: 'area', attr: 'alt', name: '' } : null;
+    if ((t === 'INPUT' && !/^(hidden|submit|reset|button|image)$/.test(type)) || t === 'SELECT' || t === 'TEXTAREA') {
+      var lb = '', ls = el.labels || [];
+      for (var i = 0; i < ls.length; i++) lb += ' ' + txt(ls[i], el);
+      return byIds(el) || sq(el.getAttribute('aria-label')) || sq(lb) || sq(el.getAttribute('title')) ? null : { kind: 'label', attr: 'aria-label', name: '' };
+    }
+    return null;
+  }
+  function aiSoon() { if (aiOn && !aiTimer) aiTimer = setTimeout(aiScan, 300); }
+  function aiScan() {
+    aiTimer = null;
+    if (!asked || !document.body) return;
+    var aLang = canonLang(document.documentElement.getAttribute('lang')) || canonLang(lang) || 'en', jobs = [], i;
+    if (!sq(document.title) && !asked.has(document)) { asked.add(document); jobs.push({ el: document, w: { kind: 'title' }, it: { kind: 'title', html: '', context: '' } }); }
+    var els = document.body.querySelectorAll('a[href],button,[role=button],[role=link],input,select,textarea,iframe,area[href]');
+    for (i = 0; i < els.length; i++) {
+      var el = els[i];
+      if (asked.has(el) || hid(el) || el.closest('[data-a11y-skip]')) continue;
+      asked.add(el);
+      var w = want(el);
+      if (!w) continue;
+      var ctx = around(el);
+      jobs.push({ el: el, w: w, it: { kind: w.kind, html: tagOf(el), name: w.name, context: w.name ? ('shows only the symbol "' + w.name + '"; around: ' + ctx).slice(0, 380) : ctx, href: el.getAttribute('href') || el.getAttribute('src') || undefined } });
+    }
+    if (!jobs.length) return;
+    var h1 = document.querySelector('h1'), md = document.querySelector('meta[name="description"]');
+    var page = { path: location.pathname, title: sq(document.title), h1: h1 ? txt(h1).slice(0, 200) : '', description: md ? sq(md.getAttribute('content')).slice(0, 300) : '' };
+    for (i = 0; i < jobs.length; i += 40) aiAsk(jobs.slice(i, i + 40), aLang, page);
+  }
+  function aiAsk(jobs, aLang, page) {
+    var body = JSON.stringify({ lang: aLang, page: page, items: jobs.map(function (j) { return j.it; }) });
+    // text/plain — 사전 요청(preflight) 없이 한 번에
+    fetch(api + '/a11y:texts?key=' + encodeURIComponent(key), { method: 'POST', mode: 'cors', credentials: 'omit', headers: { 'Content-Type': 'text/plain' }, body: body })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (j) {
+        if (!j || !j.items) return;
+        for (var i = 0; i < j.items.length; i++) {
+          var job = jobs[j.items[i].i], text = j.items[i].text;
+          if (!job || !text) continue;
+          if (job.el === document) { if (!sq(document.title)) { document.title = text; mark(document.documentElement, 'ai-title'); } continue; }
+          if (job.w.attr === 'aria-label' ? !job.el.getAttribute('aria-label') : !sq(job.el.getAttribute(job.w.attr))) { job.el.setAttribute(job.w.attr, text); mark(job.el, 'ai'); }
+        }
+      }).catch(function () { /* 조용히 */ });
+  }
+
   function start() {
-    if (a11yOn) { fixLang(); fixA11y(document.body || document.documentElement); }
+    if (a11yOn) { fixLang(); fixA11y(document.body || document.documentElement); aiSoon(); }
     collect(document);
     if (window.MutationObserver) {
       new MutationObserver(function (muts) {
         for (var i = 0; i < muts.length; i++) {
           var m = muts[i];
           if (m.type === 'attributes') { if (m.target.tagName === 'IMG') { var id = idOf(m.target); if (id) delete done[id]; if (tried) tried.delete(m.target); collect(m.target); } continue; }
-          for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) { fixA11y(m.addedNodes[k]); collect(m.addedNodes[k]); }
+          for (var k = 0; k < m.addedNodes.length; k++) if (m.addedNodes[k].nodeType === 1) { fixA11y(m.addedNodes[k]); collect(m.addedNodes[k]); aiSoon(); }
         }
       }).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     }

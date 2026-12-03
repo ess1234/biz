@@ -50,7 +50,7 @@ function Snippet({ k }: { k: SiteKey }) {
   const img = `<img src="${permanentUrl('{이미지 id}')}" loading="lazy">`;
   return (
     <>
-      <CodeBox title="1) 페이지 끝(</body> 앞)에 한 줄" when="지금 있는 페이지에 바로. 방문자 브라우저에서 alt 를 채우고, data-a11y 가 있으면 꾸밈 이미지 alt · tabindex · 표 머리글 · lang 같은 접근성 문제도 AI 없이 고쳐요(빼면 안 고침). 크롤러에 따라 못 읽을 수 있어요." code={code} />
+      <CodeBox title="1) 페이지 끝(</body> 앞)에 한 줄" when="지금 있는 페이지에 바로. 방문자 브라우저에서 alt 를 채우고, data-a11y 가 있으면 꾸밈 이미지 alt · tabindex · 표 머리글 · lang 같은 접근성 문제도 AI 없이 고쳐요(빼면 안 고침). data-a11y=&quot;ai&quot; 로 바꾸면 빈 링크 · 버튼 이름 · 입력 레이블 문구도 채워요(설정 › AI 분석 필요, 요소마다 한 번만 지어 저장). 크롤러에 따라 못 읽을 수 있어요." code={code} />
       <CodeBox title="2) 이미지는 영구 주소로" when="alt 는 비워 두면 스크립트가 채워요. 이미지 id 는 이미지 상세의 '가져다 쓰기'에서 복사해요." code={img} />
     </>
   );
