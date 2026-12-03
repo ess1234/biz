@@ -68,10 +68,10 @@ try {
   check('check: 종료 0 · 페이지 3 · WCAG 2.2', r.code === 0 && rep.pages === 3 && rep.standard === 'WCAG 2.2' && rep.mode === 'check', `code=${r.code}`);
   check('check: 파일을 쓰지 않음', (await read(d, 'index.html')) === before && rep.changedPages === 0);
   const en = issuesOf(rep, 'index.html');
-  check('check en: 찾은 코드', codes(en) === 'R111E01,R111E01,R111E04,R111E06,R131E06,R131E06,R131E06,R131E06,R131E06,R241E02,R243E02,R311E02,R332W01,R412E01,R412E01,R412E02', codes(en));
+  check('check en: 찾은 코드', codes(en) === 'R111E01,R111E01,R111E04,R111E06,R131E06,R131E06,R131E06,R131E06,R131E06,R135W01,R241E02,R243E02,R311E02,R332W01,R412E01,R412E01,R412E02', codes(en));
   check('check en: 고칠 수 있음 = lang 형식 · 링크 이미지 · 파일 이름 alt · 꾸밈 · 단순 표 th 3 · tabindex',
     codes(en, 'fixable') === 'R111E01,R111E04,R111E06,R131E06,R131E06,R131E06,R243E02,R311E02', codes(en, 'fixable'));
-  check('check en: 병합 셀 표 · 로컬 이미지 · 이름 없는 버튼 · iframe 은 손으로', codes(en, 'manual') === 'R111E01,R131E06,R131E06,R241E02,R332W01,R412E01,R412E01,R412E02', codes(en, 'manual'));
+  check('check en: 병합 셀 표 · 로컬 이미지 · 이름 없는 버튼 · iframe · 이메일 autocomplete 는 손으로', codes(en, 'manual') === 'R111E01,R131E06,R131E06,R135W01,R241E02,R332W01,R412E01,R412E01,R412E02', codes(en, 'manual'));
   check('check en: 사람이 쓴 정상 alt 는 문제 아님', !en.some((i) => i.snippet.includes(B)));
   check('check en: 설명 언어는 페이지 lang(en_US → en)', en.find((i) => i.code === 'R111E04').fix.to === 'Orange mug');
   const ko = issuesOf(rep, 'ko/index.html');
@@ -184,6 +184,66 @@ try {
     && hs.includes('<button class="close" aria-label="Close">×</button>') && hs.includes('<a href="/page/2" aria-label="빈 곳으로 가는 링크">»</a>'), (hs.match(/<button class="close"[^>]*>/) || [''])[0]);
   r = await run(['a11y', 'check', d, '--no-meta', '--json']);
   check('기호뿐 --ai 뒤: 다시 잡지 않음', issuesOf(json(r), 'sym.html').length === 0, codes(issuesOf(json(r), 'sym.html')));
+
+  /* ───────── 12-03 추가 규칙(원문만으로 판정) ───────── */
+  d = await fresh('more');
+  await writeFile(join(d, 'more.html'), `<!doctype html>
+<html lang="en"><head><title>More rules</title><meta http-equiv="refresh" content="30"></head><body>
+<h1>Shop</h1>
+<h3>Skipped</h3>
+<h2></h2>
+<svg role="img" viewBox="0 0 1 1"></svg>
+<svg role="img"><title>Logo</title></svg>
+<object data="/a.pdf"></object>
+<object data="/b.pdf">Annual report PDF</object>
+<audio src="/a.mp3" autoplay></audio>
+<video src="/v.mp4" autoplay muted loop></video>
+<video src="/v2.mp4" controls></video>
+<video src="/v3.mp4" controls><track kind="captions" src="/c.vtt"></video>
+<marquee>Sale</marquee>
+<blink>New</blink>
+<div><li>orphan</li></div>
+<ul><li>ok</li><div>bad</div></ul>
+<p>Press the red button to continue.</p>
+<p>오른쪽 버튼을 누르세요</p>
+<form><label><input type="radio" name="size" value="s"> S</label><label><input type="radio" name="size" value="m"> M</label></form>
+<fieldset><legend>Color</legend><label><input type="radio" name="c"> R</label><label><input type="radio" name="c"> G</label></fieldset>
+<label>Email <input type="email" autocomplete="emial"></label>
+<label>Phone <input type="tel" autocomplete="work tel"></label>
+<label>Ship <input autocomplete="section-a shipping street-address"></label>
+<label>Password <input type="password" autocomplete="off" onpaste="return false"></label>
+<label>Sort <select onchange="this.form.submit()"><option>a</option></select></label>
+<div onclick="go()">Open</div>
+<button onclick="go()">Go</button>
+<span onmouseover="tip()" tabindex="0">tip</span>
+<a href="/x"><button>Buy</button></a>
+<div aria-hidden="true"><a href="/hidden">Hidden link</a></div>
+<div aria-hidden="true"><a href="/h2" tabindex="-1">Skip me</a></div>
+<span aria-lable="x">typo</span>
+<button aria-expanded="yes">Menu</button>
+<input aria-describedby="nope" aria-label="Code">
+<a href="/news">Read more</a>
+<span id="h-news">News</span><a href="/news2" aria-describedby="h-news">Read more</a>
+<a href="/cart" aria-label="Shopping bag">Cart</a>
+<a href="/cart2" aria-label="Cart, 3 items">Cart</a>
+<p lang="en_GB">Colour</p>
+<p lang="zz-!!">x</p>
+<span lang="ja">日本</span>
+</body></html>`);
+  await writeFile(join(d, 'redirect.html'), '<!doctype html><html lang="en"><head><title>Moved</title><meta http-equiv="refresh" content="0; url=/new"></head><body><p>Moved</p></body></html>');
+  r = await run(['a11y', 'check', d, '--no-meta', '--json']);
+  rep = json(r);
+  const more = issuesOf(rep, 'more.html');
+  const MORE = 'R111E07,R111E08,R121W01,R122W01,R131E01,R131E02,R131W01,R131W02,R133W01,R133W01,R135E01,R142E01,R211E01,R211W01,R221E01,R222E01,R222E02,R222W01,'
+    + 'R244W01,R246E01,R253E01,R312E01,R312E01,R322W01,R338E01,R338W01,R412E03,R412E04,R412E05,R412E06,R412E07';
+  check('추가 규칙: 원문으로 잡는 코드 31개(정상 예시는 안 잡음)', codes(more) === MORE, codes(more));
+  check('추가 규칙: 0초 리디렉션은 문제 아님', issuesOf(rep, 'redirect.html').length === 0, codes(issuesOf(rep, 'redirect.html')));
+  check('추가 규칙: 기준 22개 · AA 표시', new Set(Object.values((await import('../../packages/core/src/a11y.js')).RULES).map((x) => x.sc)).size === 22
+    && rep.byCode.R135E01.sc === '1.3.5');
+  check('추가 규칙: 요소 lang 형식만 고칠 수 있음(en_GB), 모르는 값은 손으로', codes(more, 'fixable') === 'R312E01' && more.find((i) => i.status === 'fixable').fix.to === 'en-GB');
+  r = await run(['a11y', 'fix', d, '--no-meta', '--json']);
+  const hm = await read(d, 'more.html');
+  check('추가 규칙 fix: <p lang="en-GB"> · 다시 돌리면 고칠 것 0', hm.includes('<p lang="en-GB">Colour</p>') && json(await run(['a11y', 'fix', d, '--no-meta', '--json'])).totals.fixed === 0);
 
   /* ───────── 설명 서버 장애 · --no-meta · 주소 없음 ───────── */
   d = await fresh('fail');

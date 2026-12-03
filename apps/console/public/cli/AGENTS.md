@@ -124,7 +124,12 @@ node imagemeta.mjs a11y check dist                 # 찾기만 — 파일을 쓰
 node imagemeta.mjs a11y fix dist --dry-run         # 고칠 곳만 보여 줌
 node imagemeta.mjs a11y fix dist                   # 고침
 ```
-- 고치는 것: 꾸밈 이미지 `alt=""` · DOSSAI 이미지 설명 alt · 단순한 표 `<th scope>` · 0 보다 큰 `tabindex` → 0 · `lang` 형식(`en_US` → `en-US`).
+- 점검하는 것(성공 기준 22개 · 코드 51개): 대체 텍스트(img · svg · object · area) · 자막 · 대본 · 표 · 목록 · 제목 단계 · 라디오 묶음 ·
+  위치 · 색으로만 하는 안내 · autocomplete · 자동 재생 소리 · onclick 만 있는 요소 · meta refresh · marquee · 링크 글 · 빈 제목 ·
+  보이는 글과 이름 일치 · 요소 lang · onchange 이동 · 비밀번호 붙여넣기 막기 · aria-hidden 안 포커스 · 겹친 링크 · 버튼 · aria 속성 이름 · 값.
+- 고치는 것: 꾸밈 이미지 `alt=""` · DOSSAI 이미지 설명 alt · 단순한 표 `<th scope>` · 0 보다 큰 `tabindex` → 0 · `lang` 형식(`en_US` → `en-US`, 요소 lang 포함).
+- 경고(W)는 사람이 판단할 것입니다 — 예: R133W01 "오른쪽 버튼" 같은 글, R244W01 "더보기" 링크(같은 문단에 목적이 있으면 괜찮음).
+  aria-label 을 넣을 때는 **보이는 글로 시작하게** 쓰세요(예: 보이는 글 "더보기" → `aria-label="더보기 — 공지사항"`). 아니면 R253E01 이 됩니다.
 - `<html lang>` 이 없으면(R311E01) **페이지 언어를 사용자에게 물어보고** `--lang en` 처럼 주세요. 짐작해서 넣지 마세요.
 - **`--ai` 를 붙이면** 페이지 제목 · 빈 링크 · 버튼 이름 · 기호뿐인 이름(×, », ☰) · iframe title · 입력 레이블 문구를 DOSSAI 가 지어 넣습니다
   (보고에 `(AI)`). API 키가 있어야 하고, 워크스페이스 AI 분석이 켜져 있어야 합니다. 페이지 글 일부를 DOSSAI 서버로 보내므로

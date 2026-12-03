@@ -56,6 +56,37 @@ export const RULES = {
   R412E02: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'role 값이 ARIA 역할이 아님', suggestion: 'WAI-ARIA 역할 이름으로 고치세요(브라우저는 모르는 역할을 무시합니다).' },
   R412W03: { ai: true, sc: '4.1.2', level: 'A', severity: 'warning', fix: 'manual', title: '버튼 이름이 기호뿐임(×, ☰, + 등)', suggestion: '"×" 는 "곱하기"처럼 읽힙니다. aria-label="닫기" 처럼 동작을 알려 주세요.' },
   R412W02: { sc: '4.1.2', level: 'A', severity: 'warning', fix: 'manual', title: '레이블 · ARIA 가 참조하는 id 가 중복됨', suggestion: 'id 를 하나만 쓰세요 — 중복이면 첫 번째 요소만 이름으로 쓰입니다.' },
+  // ── 12-03 추가: HTML 원문만으로 판정되는 것 ──
+  R111E07: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: 'role="img" 인 svg · 요소에 이름이 없음', suggestion: 'aria-label 이나 <title> 로 그림이 전하는 내용을 넣으세요. 꾸밈이면 aria-hidden="true".' },
+  R111E08: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: 'object · embed 에 대체 텍스트가 없음', suggestion: 'object 안에 대체 글을 넣거나 aria-label · title 로 내용을 알려 주세요.' },
+  R121W01: { sc: '1.2.1', level: 'A', severity: 'warning', fix: 'manual', title: '오디오에 대본이 있는지 확인 필요', suggestion: '말 · 소리 내용을 글로 옮긴 대본을 같은 페이지나 링크로 주세요.' },
+  R122W01: { sc: '1.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '비디오에 자막 트랙이 없음', suggestion: '<track kind="captions"> 를 넣거나, 소리가 없는 영상인지 확인하세요.' },
+  R131E01: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: 'li 가 ul · ol 밖에 있음', suggestion: '목록 항목은 <ul> · <ol> 안에 두세요(아니면 목록으로 읽히지 않습니다).' },
+  R131E02: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: 'ul · ol 바로 아래에 li 가 아닌 요소가 있음', suggestion: '목록 바로 아래에는 <li> 만 두고, 다른 요소는 <li> 안에 넣으세요.' },
+  R131W01: { sc: '1.3.1', level: 'A', severity: 'warning', fix: 'manual', title: '제목 단계를 건너뜀(h2 → h4 등)', suggestion: '제목은 한 단계씩 내려가게 두세요 — 스크린리더 사용자는 제목 단계로 구조를 파악합니다.' },
+  R131W02: { sc: '1.3.1', level: 'A', severity: 'warning', fix: 'manual', title: '라디오 버튼 묶음에 그룹 이름이 없음', suggestion: '<fieldset> + <legend> 로 묶거나 role="radiogroup" 과 aria-label 을 넣으세요.' },
+  R133W01: { sc: '1.3.3', level: 'A', severity: 'warning', fix: 'manual', title: '위치 · 색 · 모양으로만 안내하는 글', suggestion: '"오른쪽 빨간 버튼" 대신 버튼 이름을 함께 쓰세요.' },
+  R135E01: { sc: '1.3.5', level: 'AA', severity: 'error', fix: 'manual', title: 'autocomplete 값이 올바르지 않음', suggestion: 'email · tel · given-name 처럼 HTML 표준 값을 쓰세요(브라우저 · 보조 기술이 입력 목적을 압니다).' },
+  R135W01: { sc: '1.3.5', level: 'AA', severity: 'warning', fix: 'manual', title: '이메일 · 전화 입력에 autocomplete 가 없음', suggestion: '본인 정보를 받는 칸이면 autocomplete="email" · "tel" 을 넣으세요.' },
+  R142E01: { sc: '1.4.2', level: 'A', severity: 'error', fix: 'manual', title: '소리가 자동 재생되는데 멈출 수단이 없음', suggestion: 'autoplay 를 빼거나 muted · controls 를 넣으세요(3초 넘게 소리가 나면 해당).' },
+  R211E01: { sc: '2.1.1', level: 'A', severity: 'error', fix: 'manual', title: '키보드로 갈 수 없는 요소에 onclick', suggestion: '<button> · <a href> 를 쓰거나 tabindex="0" · role · 키보드 처리를 넣으세요.' },
+  R211W01: { sc: '2.1.1', level: 'A', severity: 'warning', fix: 'manual', title: '마우스 이벤트만 있음(키보드 대응 없음)', suggestion: 'onmouseover 에는 onfocus, onmousedown 에는 onkeydown 처럼 키보드로도 같은 동작을 주세요.' },
+  R221E01: { sc: '2.2.1', level: 'A', severity: 'error', fix: 'manual', title: 'meta refresh 로 시간이 지나면 새로 고침 · 이동', suggestion: '자동 이동은 서버 리디렉션(0초)으로, 새로 고침은 사용자가 고르게 하세요.' },
+  R222E01: { sc: '2.2.2', level: 'A', severity: 'error', fix: 'manual', title: '<marquee> — 움직이는 글을 멈출 수 없음', suggestion: '움직이지 않는 글로 바꾸거나 멈춤 버튼이 있는 방식으로 바꾸세요.' },
+  R222E02: { sc: '2.2.2', level: 'A', severity: 'error', fix: 'manual', title: '<blink> — 깜빡이는 글', suggestion: '깜빡임을 없애세요.' },
+  R222W01: { sc: '2.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '자동 재생 영상에 멈춤 수단이 없음', suggestion: '5초 넘게 움직이면 멈출 수 있어야 합니다. controls 나 멈춤 버튼을 넣으세요.' },
+  R244W01: { sc: '2.4.4', level: 'A', severity: 'warning', fix: 'manual', title: '링크 글이 "더보기" · "여기" 처럼 목적을 알 수 없음', suggestion: '"공지 더보기" 처럼 목적을 넣거나, 같은 문단 · 목록에 목적이 있는지 확인하세요(aria-label 을 쓰면 보이는 글을 앞에 포함).' },
+  R246E01: { sc: '2.4.6', level: 'AA', severity: 'error', fix: 'manual', title: '제목(h1~h6)이 비어 있음', suggestion: '제목에 글을 넣거나, 제목이 아니면 h 태그를 빼세요.' },
+  R253E01: { sc: '2.5.3', level: 'A', severity: 'error', fix: 'manual', title: '보이는 글이 접근 가능한 이름에 없음', suggestion: 'aria-label 은 보이는 글로 시작하게 쓰세요 — 음성 입력은 보이는 글로 누릅니다.' },
+  R312E01: { sc: '3.1.2', level: 'AA', severity: 'error', fix: 'auto', title: '요소의 lang 값이 올바른 언어 코드가 아님', suggestion: 'BCP 47 형식(en · ko · ja · zh-Hant)으로 쓰세요.' },
+  R322W01: { sc: '3.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '값을 고르기만 해도 페이지가 바뀔 수 있음(onchange)', suggestion: '고른 뒤 버튼을 눌러 이동하게 하거나, 바뀐다는 것을 미리 알려 주세요.' },
+  R338E01: { sc: '3.3.8', level: 'AA', severity: 'error', fix: 'manual', title: '비밀번호 칸에 붙여넣기를 막음', suggestion: '비밀번호 관리 도구 · 붙여넣기를 막지 마세요.' },
+  R338W01: { sc: '3.3.8', level: 'AA', severity: 'warning', fix: 'manual', title: '비밀번호 칸이 autocomplete="off"', suggestion: 'current-password · new-password 로 두어 비밀번호 관리 도구가 채우게 하세요.' },
+  R412E03: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-hidden 안에 포커스 가는 요소가 있음', suggestion: '숨긴 곳의 링크 · 버튼은 tabindex="-1" · inert 로 포커스도 막거나 aria-hidden 을 빼세요.' },
+  R412E04: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '링크 · 버튼 안에 링크 · 버튼이 있음', suggestion: '누를 수 있는 요소는 겹치지 않게 나란히 두세요.' },
+  R412E05: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-labelledby · describedby 가 없는 id 를 가리킴', suggestion: '가리키는 id 를 가진 요소를 두거나 속성을 고치세요.' },
+  R412E06: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '없는 aria-* 속성(오타 등)', suggestion: 'aria-label · aria-labelledby 처럼 WAI-ARIA 속성 이름을 쓰세요.' },
+  R412E07: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-* 값이 허용된 값이 아님', suggestion: '예: aria-hidden · aria-expanded 는 true · false.' },
 };
 
 const ARIA_ROLES = new Set(('alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox comment complementary '
@@ -72,6 +103,62 @@ const symbolOnly = (s) => Boolean(s) && !/[\p{L}\p{N}]/u.test(s);
 const SKIP_TEXT = /skip|본문|건너뛰|바로\s*가기|main content|メイン|本文|跳到|跳至|saltar|bỏ qua/i;
 const HIDDEN_TAGS = new Set(['script', 'style', 'template', 'noscript', 'head']);
 const NO_LABEL_INPUT = new Set(['hidden', 'submit', 'reset', 'button', 'image']);
+const ARIA_ATTRS = new Set(('activedescendant atomic autocomplete braillelabel brailleroledescription busy checked colcount colindex colindextext colspan controls current '
+  + 'describedby description details disabled dropeffect errormessage expanded flowto grabbed haspopup hidden invalid keyshortcuts label labelledby level live modal '
+  + 'multiline multiselectable orientation owns placeholder posinset pressed readonly relevant required roledescription rowcount rowindex rowindextext rowspan selected '
+  + 'setsize sort valuemax valuemin valuenow valuetext').split(' ').map((x) => 'aria-' + x));
+const TF = ['true', 'false'], TFU = ['true', 'false', 'undefined'], TFM = ['true', 'false', 'mixed', 'undefined'];
+const ARIA_ENUM = {
+  'aria-hidden': TFU, 'aria-expanded': TFU, 'aria-selected': TFU, 'aria-grabbed': TFU, 'aria-pressed': TFM, 'aria-checked': TFM,
+  'aria-disabled': TF, 'aria-readonly': TF, 'aria-required': TF, 'aria-multiline': TF, 'aria-multiselectable': TF, 'aria-modal': TF, 'aria-atomic': TF, 'aria-busy': TF,
+  'aria-haspopup': ['false', 'true', 'menu', 'listbox', 'tree', 'grid', 'dialog'], 'aria-current': ['page', 'step', 'location', 'date', 'time', 'true', 'false'],
+  'aria-live': ['off', 'polite', 'assertive'], 'aria-invalid': ['grammar', 'false', 'spelling', 'true'], 'aria-autocomplete': ['inline', 'list', 'both', 'none'],
+  'aria-orientation': ['horizontal', 'vertical', 'undefined'], 'aria-sort': ['ascending', 'descending', 'none', 'other'],
+};
+// HTML autocomplete 값(자동 채우기 필드 이름). 앞에 section-* · shipping|billing, 연락처 앞에 home|work|mobile|fax|pager, 끝에 webauthn
+const AC_FIELDS = new Set(('name honorific-prefix given-name additional-name family-name honorific-suffix nickname username new-password current-password one-time-code '
+  + 'organization-title organization street-address address-line1 address-line2 address-line3 address-level4 address-level3 address-level2 address-level1 country '
+  + 'country-name postal-code cc-name cc-given-name cc-additional-name cc-family-name cc-number cc-exp cc-exp-month cc-exp-year cc-csc cc-type transaction-currency '
+  + 'transaction-amount language bday bday-day bday-month bday-year sex url photo').split(' '));
+const AC_CONTACT = new Set('tel tel-country-code tel-national tel-area-code tel-local tel-local-prefix tel-local-suffix tel-extension email impp'.split(' '));
+function validAutocomplete(v) {
+  const t = norm(v).toLowerCase().split(' ').filter(Boolean);
+  if (!t.length) return true;
+  if (t.length === 1 && (t[0] === 'on' || t[0] === 'off')) return true;
+  let i = 0;
+  if (t[i] && t[i].startsWith('section-')) i++;
+  if (t[i] === 'shipping' || t[i] === 'billing') i++;
+  if (['home', 'work', 'mobile', 'fax', 'pager'].includes(t[i])) { i++; if (!AC_CONTACT.has(t[i])) return false; i++; }
+  else if (AC_FIELDS.has(t[i]) || AC_CONTACT.has(t[i])) i++;
+  else return false;
+  if (t[i] === 'webauthn') i++;
+  return i === t.length;
+}
+// 네이티브로 포커스가 가는 요소(tabindex 없이)
+const focusable = (el) => {
+  const t = el.tagName;
+  if (has(el, 'disabled') && ['button', 'input', 'select', 'textarea'].includes(t)) return false;
+  if ((t === 'a' || t === 'area') && has(el, 'href')) return true;
+  if (t === 'input') return (attr(el, 'type') || '').toLowerCase() !== 'hidden';
+  if (['button', 'select', 'textarea', 'summary', 'iframe'].includes(t)) return true;
+  if ((t === 'audio' || t === 'video') && has(el, 'controls')) return true;
+  const ce = attr(el, 'contenteditable');
+  return ce !== undefined && ce.toLowerCase() !== 'false';
+};
+const tabbable = (el) => { const ti = attr(el, 'tabindex'); if (ti !== undefined && /^\s*-?\d+\s*$/.test(ti)) return Number(ti) >= 0; return focusable(el); };
+const isInteractive = (el) => (el.tagName === 'a' && has(el, 'href')) || el.tagName === 'button'
+  || (el.tagName === 'input' && (attr(el, 'type') || '').toLowerCase() !== 'hidden') || ['select', 'textarea'].includes(el.tagName);
+// 목적을 알 수 없는 링크 글(소문자 · 문장 부호 뺀 뒤 그대로 같을 때만)
+const GENERIC_LINK = new Set(['더보기', '더 보기', '자세히', '자세히 보기', '자세히보기', '여기', '여기를 클릭', '여기를 클릭하세요', '클릭', '클릭하세요', '링크',
+  'click here', 'here', 'click', 'read more', 'more', 'learn more', 'details', 'more info', 'link', 'continue reading',
+  'こちら', 'ここ', '詳細', '詳しく', 'もっと見る', '更多', '点击这里', '點擊這裡', '詳情', '详情', 'ver más', 'leer más', 'aquí', 'xem thêm', 'tại đây']);
+const plain = (s) => norm(String(s || '').toLowerCase().replace(/[\p{P}\p{S}]/gu, ' '));
+// 위치 · 색 · 모양만으로 가리키는 글 — 오탐을 줄이려고 "…버튼 · 아이콘 · 메뉴" 같은 대상과 붙은 것만
+const SENSORY = [
+  /(오른쪽|왼쪽|위쪽|아래쪽|상단|하단|우측|좌측|빨간|빨간색|초록색|파란|파란색|노란|노란색|둥근|동그란|네모난|네모)\s*(의\s*)?(버튼|아이콘|메뉴|링크|단추|화살표|표시)/,
+  /\b(click|press|tap|select|use)\s+(the\s+)?(red|green|blue|yellow|round|square|circular)\s+(button|icon|link|arrow)/i,
+  /\b(button|icon|link|menu)\s+(on|at|in)\s+the\s+(left|right|top|bottom)\b/i,
+];
 
 // ── 트리 도우미 ───────────────────────────────────────────────────────────
 const attr = (el, name) => { const a = el.attrs && el.attrs.find((x) => x.name === name); return a ? a.value : undefined; };
@@ -335,6 +422,120 @@ export function auditHtml(src, opts = {}) {
       const bad = norm(role).toLowerCase().split(' ').filter((x) => !isRole(x));
       if (bad.length === norm(role).split(' ').length) report('R412E02', el, { note: `role="${role}"` });   // 대체 역할이 하나라도 맞으면 그것이 쓰인다
     }
+  }
+
+  // ── 12-03 추가 규칙(원문만으로 판정 · 찾기만, lang 형식만 고침) ──
+  /** 보이는 글 — 글자 노드만(aria-hidden 이어도 화면에는 보임, hidden · script 는 뺌) */
+  const visText = (node) => {
+    let s = '';
+    for (const n of node.childNodes || []) {
+      if (n.nodeName === '#text') s += ' ' + n.value;
+      else if (isEl(n) && !HIDDEN_TAGS.has(n.tagName) && !has(n, 'hidden')) s += ' ' + visText(n);
+    }
+    return norm(s);
+  };
+  const radios = new Map();
+  let prevLevel = 0;
+  let sensory = 0;
+  for (const [el, hidden] of all) {
+    const t = el.tagName;
+    for (const a of el.attrs || []) {
+      if (!a.name.startsWith('aria-')) continue;
+      if (!ARIA_ATTRS.has(a.name)) report('R412E06', el, { note: a.name });
+      else if (ARIA_ENUM[a.name] && norm(a.value) && !ARIA_ENUM[a.name].includes(norm(a.value).toLowerCase())) report('R412E07', el, { note: `${a.name}="${a.value}"` });
+    }
+    for (const a of ['aria-labelledby', 'aria-describedby']) {
+      const miss = norm(attr(el, a)).split(' ').filter((x) => x && !ctx.ids.has(x));
+      if (miss.length) report('R412E05', el, { note: `${a} → #${miss.join(' #')} 없음` });
+    }
+    if (attr(el, 'aria-hidden') === 'true' && !has(el, 'hidden') && !has(el, 'inert') && !closest(el, (p) => attr(p, 'aria-hidden') === 'true' || has(p, 'hidden') || has(p, 'inert'))) {
+      const blocked = (n) => { for (let p = n; p && p !== el; p = p.parentNode) if (has(p, 'hidden') || has(p, 'inert')) return true; return false; };
+      const f = [el, ...[...walk(el)].map(([n]) => n)].find((n) => tabbable(n) && !blocked(n));
+      if (f) report('R412E03', f, { note: f === el ? 'aria-hidden 요소 자신' : 'aria-hidden 안' });
+    }
+    if (t !== 'html' && has(el, 'lang') && norm(attr(el, 'lang'))) {
+      const lang = attr(el, 'lang');
+      const c = canonicalLang(lang);
+      if (!c) report('R312E01', el, { note: `lang="${lang}"` });
+      else if (c.toLowerCase() !== norm(lang).toLowerCase()) report('R312E01', el, { fix: { attr: 'lang', from: lang, to: c } });
+    }
+    if (t === 'meta' && norm(attr(el, 'http-equiv')).toLowerCase() === 'refresh') {
+      const m = /^\s*(\d+(?:\.\d+)?)/.exec(attr(el, 'content') || '');
+      const sec = m ? Number(m[1]) : 0;
+      if (sec > 0 && sec < 72000) report('R221E01', el, { note: `${sec}초 뒤 ${/url\s*=/i.test(attr(el, 'content') || '') ? '이동' : '새로 고침'}` });
+    }
+    if (hidden) continue;
+    if (t === 'marquee') report('R222E01', el);
+    else if (t === 'blink') report('R222E02', el);
+    if (t === 'audio' || t === 'video') {
+      const auto = has(el, 'autoplay'), muted = has(el, 'muted'), controls = has(el, 'controls');
+      if (auto && !muted && !controls) report('R142E01', el);
+      if (t === 'audio') report('R121W01', el);
+      else {
+        if (auto && !controls) report('R222W01', el);
+        const captions = kids(el).some((k) => k.tagName === 'track' && ['captions', 'subtitles'].includes(norm(attr(k, 'kind')).toLowerCase()));
+        if (!captions && !(auto && muted)) report('R122W01', el);   // autoplay muted 는 소리 없는 배경 영상으로 본다
+      }
+    }
+    const role0 = norm(attr(el, 'role')).toLowerCase().split(' ')[0];
+    if ((t === 'svg' && (role0 === 'img' || role0.startsWith('graphics-'))) || (t !== 'img' && t !== 'svg' && role0 === 'img')) {
+      const svgTitle = t === 'svg' ? kids(el).find((k) => k.tagName === 'title') : null;
+      if (!labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !(svgTitle && textOf(svgTitle, ctx)) && !norm(attr(el, 'title'))) report('R111E07', el);
+    }
+    if ((t === 'object' && !textOf(el, ctx) || t === 'embed') && !labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !norm(attr(el, 'title'))) report('R111E08', el);
+    if (t === 'li' && !has(el, 'role')) {
+      const p = el.parentNode;
+      if (!(isEl(p) && (['ul', 'ol', 'menu'].includes(p.tagName) || ['list', 'listbox', 'menu', 'group', 'tree'].includes(norm(attr(p, 'role')).toLowerCase())))) report('R131E01', el);
+    }
+    if ((t === 'ul' || t === 'ol') && !norm(attr(el, 'role'))) {
+      const bad = kids(el).find((k) => !['li', 'script', 'template'].includes(k.tagName));
+      if (bad) report('R131E02', bad, { note: `<${bad.tagName}>` });
+    }
+    const hm = /^h([1-6])$/.exec(t);
+    if (hm) {
+      const level = Number(hm[1]);
+      if (!labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !textOf(el, ctx)) report('R246E01', el);
+      if (prevLevel && level > prevLevel + 1) report('R131W01', el, { note: `h${prevLevel} → h${level}` });
+      prevLevel = level;
+    }
+    const type = (attr(el, 'type') || '').toLowerCase();
+    if (t === 'input' && type === 'radio' && attr(el, 'name')) {
+      const key = `${attr(el, 'form') || ''}|${attr(el, 'name')}`;
+      if (!radios.has(key)) radios.set(key, []);
+      radios.get(key).push(el);
+    }
+    if (sensory < 3 && !closest(el, (p) => p.tagName === 'head')) {
+      const own = norm((el.childNodes || []).filter((n) => n.nodeName === '#text').map((n) => n.value).join(' '));
+      if (own && SENSORY.some((re) => re.test(own))) { sensory++; report('R133W01', el, { note: own.slice(0, 80) }); }
+    }
+    if (['input', 'select', 'textarea'].includes(t) && type !== 'hidden') {
+      const ac = attr(el, 'autocomplete');
+      if (ac !== undefined && !validAutocomplete(ac)) report('R135E01', el, { note: `autocomplete="${ac}"` });
+      else if (ac === undefined && t === 'input' && (type === 'email' || type === 'tel')) report('R135W01', el);
+      if (t === 'input' && type === 'password') {
+        if (/return\s+false|preventDefault/.test(attr(el, 'onpaste') || '')) report('R338E01', el);
+        if (norm(ac).toLowerCase() === 'off') report('R338W01', el);
+      }
+      const oc = attr(el, 'onchange');
+      if (oc !== undefined && (t === 'select' || /submit\s*\(|location|href|navigate/i.test(oc))) report('R322W01', el);
+    }
+    if (has(el, 'onclick') && !tabbable(el) && !['label', 'body', 'html', 'option', 'optgroup'].includes(t) && !closest(el, (p) => tabbable(p))) report('R211E01', el);
+    if (((has(el, 'onmouseover') || has(el, 'onmouseenter')) && !has(el, 'onfocus') && !has(el, 'onfocusin'))
+      || ((has(el, 'onmousedown') || has(el, 'onmouseup')) && !has(el, 'onclick') && !has(el, 'onkeydown') && !has(el, 'onkeyup') && !has(el, 'onkeypress'))) report('R211W01', el);
+    if (isInteractive(el) && closest(el, (p) => (p.tagName === 'a' && has(p, 'href')) || p.tagName === 'button')) report('R412E04', el);
+    const isLinkish = (t === 'a' && has(el, 'href')) || role0 === 'link';
+    const isButtonish = t === 'button' || role0 === 'button' || (t === 'input' && ['submit', 'button', 'reset'].includes(type));
+    if (isLinkish && !has(el, 'aria-describedby') && GENERIC_LINK.has(plain(nameOf(el, ctx)))) report('R244W01', el, { note: `"${nameOf(el, ctx)}"` });
+    if (isLinkish || isButtonish) {
+      const label = labelledBy(el, ctx) || norm(attr(el, 'aria-label'));
+      const vis = t === 'input' ? norm(attr(el, 'value')) : visText(el);
+      if (label && vis && /[\p{L}\p{N}]/u.test(vis) && !plain(label).includes(plain(vis))) report('R253E01', el, { note: `보이는 글 "${vis.slice(0, 40)}" · 이름 "${label.slice(0, 40)}"` });
+    }
+  }
+  for (const group of radios.values()) {
+    if (group.length < 2) continue;
+    const named = (r) => closest(r, (p) => p.tagName === 'fieldset' || ['radiogroup', 'group'].includes(norm(attr(p, 'role')).toLowerCase()));
+    if (group.some((r) => !named(r))) report('R131W02', group.find((r) => !named(r)), { note: `name="${attr(group[0], 'name')}" ${group.length}개` });
   }
 
   // 참조되는 id 의 중복 — 레이블 · aria 가 엉뚱한 요소를 가리킨다

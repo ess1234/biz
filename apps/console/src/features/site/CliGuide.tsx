@@ -77,7 +77,7 @@ export function CliGuidePage() {
 
         <section className="bs-sec">
           <h2>접근성 점검 · 수정 (WCAG 2.2)</h2>
-          <p className="bs-lead">같은 CLI 로 빌드 결과를 WCAG 2.2 기준으로 점검하고, 답이 하나로 정해지는 것은 바로 고칩니다. 연동 전이어도, API 키가 없어도 됩니다. AI 개발 도구에게는 이렇게 말하세요.</p>
+          <p className="bs-lead">같은 CLI 로 빌드 결과를 WCAG 2.2 기준으로 점검하고(성공 기준 22개 · 규칙 51개 — 대체 텍스트 · 표 · 목록 · 제목 · 폼 · 자동 재생 · 키보드 · ARIA 등), 답이 하나로 정해지는 것은 바로 고칩니다. 연동 전이어도, API 키가 없어도 됩니다. AI 개발 도구에게는 이렇게 말하세요.</p>
           <Code>{A11Y_PROMPT}</Code>
           <div className="bs-cards two" style={{ marginTop: 16 }}>
             <div className="bs-card"><h3>바로 고치는 것</h3><p>꾸밈 이미지의 빈 alt · {SITE_BRAND} 이미지 설명 alt · 표 머리글 scope · 순서를 흐트러뜨리는 tabindex · 페이지 언어(lang) 형식</p></div>
