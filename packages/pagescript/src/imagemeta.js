@@ -7,7 +7,7 @@
  *    기본 최대 20장(data-xmp="50" 처럼 숫자로 조정). CORS 가 막힌 이미지는 조용히 건너뜀. JPEG(APP1)·PNG(iTXt)·WebP·AVIF.
  *  - data-a11y (선택, 12-03): AI 없이 답이 하나로 정해지는 WCAG 2.2 수정을 화면에 붙은 요소에 한다(CLI a11y fix 의 auto 와 같은 기준).
  *    꾸밈 이미지(role=presentation|none · aria-hidden · hidden 안)에 alt="" · 0 보다 큰 tabindex → 0 · 단순한 표 th 에 scope ·
- *    <html lang> 형식(en_US → en-US) · lang 이 없으면 data-lang 을 직접 적었을 때만 넣음. 고친 요소에는 data-a11y-fix="…" 가 붙는다.
+ *    <html lang> · 요소 lang 형식(en_US → en-US) · lang 이 없으면 data-lang 을 직접 적었을 때만 넣음. 고친 요소에는 data-a11y-fix="…" 가 붙는다.
  *    브라우저에서 고치므로 HTML 원문을 읽는 검사기 · 크롤러는 못 본다
  *  - data-a11y="ai" (선택, 12-03): 위에 더해 문구가 필요한 것 — 빈 페이지 제목 · 이름 없는(또는 ×, » 같은 기호뿐인) 링크 · 버튼 · iframe 제목 ·
  *    입력 레이블 · area alt — 을 POST /a11y:texts 로 묻는다. 서버는 저장된 문구를 주고, 없는 것만 한 번 지어 둔다(방문마다 AI 를 부르지 않음).
@@ -256,7 +256,7 @@
   }
   function fixA11y(root) {
     if (!a11yOn || !root.querySelectorAll) return;
-    var all = [root].concat(toArr(root.querySelectorAll('img,[tabindex],table'))), tables = [], i;
+    var all = [root].concat(toArr(root.querySelectorAll('img,[tabindex],table,[lang]'))), tables = [], i;
     if (root.closest) { var up = root.parentNode && root.parentNode.closest ? root.parentNode.closest('table') : null; if (up) tables.push(up); }   // 표 안에 줄이 더해짐
     for (i = 0; i < all.length; i++) {
       var el = all[i];
@@ -265,6 +265,8 @@
       if (el.tagName === 'TABLE' && tables.indexOf(el) < 0) tables.push(el);
       var ti = el.getAttribute('tabindex');
       if (ti && /^\s*\d+\s*$/.test(ti) && +ti > 0) { el.setAttribute('tabindex', '0'); mark(el, 'tabindex'); }
+      var lg = el !== document.documentElement && el.getAttribute('lang'), cl = lg && lg.trim() && canonLang(lg);   // 3.1.2 요소 lang 형식(en_GB → en-GB)
+      if (cl && cl.toLowerCase() !== lg.trim().toLowerCase()) { el.setAttribute('lang', cl); mark(el, 'lang'); }
     }
     for (i = 0; i < tables.length; i++) fixTable(tables[i]);
   }
