@@ -8529,6 +8529,7 @@ var RULES = {
   R242E01: { ai: true, sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "\uD398\uC774\uC9C0\uC5D0 <title> \uC774 \uC5C6\uC74C", suggestion: "<head> \uC5D0 \uD398\uC774\uC9C0 \uB0B4\uC6A9\uC744 \uC54C\uB824 \uC8FC\uB294 <title> \uC744 \uB123\uC73C\uC138\uC694." },
   R242E02: { ai: true, sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "<title> \uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "<title> \uC5D0 \uD398\uC774\uC9C0 \uC774\uB984\uC744 \uB123\uC73C\uC138\uC694." },
   R243E02: { sc: "2.4.3", level: "A", severity: "error", fix: "auto", title: "0 \uBCF4\uB2E4 \uD070 tabindex \uB85C \uD3EC\uCEE4\uC2A4 \uC21C\uC11C\uAC00 \uBC14\uB01C", suggestion: 'tabindex="0" \uC73C\uB85C \uB450\uACE0 \uC21C\uC11C\uB294 \uBB38\uC11C \uC21C\uC11C\uB85C \uB9DE\uCD94\uC138\uC694.' },
+  R244E01: { ai: true, sc: "2.4.4", level: "A", severity: "error", fix: "manual", title: "\uB9C1\uD06C \uC774\uB984\uC774 \uAE30\uD638\uBFD0\uC784(\xBB, \u2192, \u2026 \uB4F1)", suggestion: '\uAE30\uD638\uB294 "\uC624\uB978\uCABD \uD654\uC0B4\uD45C"\uCC98\uB7FC \uC77D\uD600 \uBAA9\uC801\uC744 \uC54C \uC218 \uC5C6\uC2B5\uB2C8\uB2E4. aria-label \uB85C \uC774\uB3D9\uD560 \uACF3\uC744 \uC54C\uB824 \uC8FC\uC138\uC694.' },
   R244E03: { ai: true, sc: "2.4.4", level: "A", severity: "error", fix: "manual", title: "\uB9C1\uD06C\uC5D0 \uC77D\uC744 \uC218 \uC788\uB294 \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: "\uB9C1\uD06C \uC548\uC5D0 \uAE00\uC744 \uB123\uAC70\uB098 aria-label \uB85C \uBAA9\uC801\uC744 \uC54C\uB824 \uC8FC\uC138\uC694." },
   R311E01: { sc: "3.1.1", level: "A", severity: "error", fix: "auto", title: "<html> \uC5D0 lang \uC774 \uC5C6\uC74C", suggestion: '<html lang="en"> \uCC98\uB7FC \uD398\uC774\uC9C0 \uC8FC \uC5B8\uC5B4\uB97C \uB123\uC73C\uC138\uC694(--lang \uC73C\uB85C \uC8FC\uBA74 \uACE0\uCE69\uB2C8\uB2E4).' },
   R311E02: { sc: "3.1.1", level: "A", severity: "error", fix: "auto", title: "lang \uAC12\uC774 \uC62C\uBC14\uB978 \uC5B8\uC5B4 \uCF54\uB4DC\uAC00 \uC544\uB2D8", suggestion: "BCP 47 \uD615\uC2DD(en \xB7 ko \xB7 en-US \xB7 zh-Hant)\uC73C\uB85C \uC4F0\uC138\uC694." },
@@ -8536,12 +8537,14 @@ var RULES = {
   R332W01: { ai: true, sc: "3.3.2", level: "A", severity: "warning", fix: "manual", title: "\uC785\uB825 \uD544\uB4DC \uC774\uB984\uC774 placeholder \uBFD0\uC784", suggestion: "placeholder \uB294 \uC785\uB825\uD558\uBA74 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBCF4\uC774\uB294 <label> \uC744 \uD568\uAED8 \uB450\uC138\uC694." },
   R412E01: { ai: true, sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "\uBC84\uD2BC \xB7 iframe \uC5D0 \uC811\uADFC \uAC00\uB2A5\uD55C \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: "\uBC84\uD2BC\uC740 \uAE00\uC774\uB098 aria-label, iframe \uC740 title \uC744 \uB123\uC73C\uC138\uC694." },
   R412E02: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "role \uAC12\uC774 ARIA \uC5ED\uD560\uC774 \uC544\uB2D8", suggestion: "WAI-ARIA \uC5ED\uD560 \uC774\uB984\uC73C\uB85C \uACE0\uCE58\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800\uB294 \uBAA8\uB974\uB294 \uC5ED\uD560\uC744 \uBB34\uC2DC\uD569\uB2C8\uB2E4)." },
+  R412W03: { ai: true, sc: "4.1.2", level: "A", severity: "warning", fix: "manual", title: "\uBC84\uD2BC \uC774\uB984\uC774 \uAE30\uD638\uBFD0\uC784(\xD7, \u2630, + \uB4F1)", suggestion: '"\xD7" \uB294 "\uACF1\uD558\uAE30"\uCC98\uB7FC \uC77D\uD799\uB2C8\uB2E4. aria-label="\uB2EB\uAE30" \uCC98\uB7FC \uB3D9\uC791\uC744 \uC54C\uB824 \uC8FC\uC138\uC694.' },
   R412W02: { sc: "4.1.2", level: "A", severity: "warning", fix: "manual", title: "\uB808\uC774\uBE14 \xB7 ARIA \uAC00 \uCC38\uC870\uD558\uB294 id \uAC00 \uC911\uBCF5\uB428", suggestion: "id \uB97C \uD558\uB098\uB9CC \uC4F0\uC138\uC694 \u2014 \uC911\uBCF5\uC774\uBA74 \uCCAB \uBC88\uC9F8 \uC694\uC18C\uB9CC \uC774\uB984\uC73C\uB85C \uC4F0\uC785\uB2C8\uB2E4." }
 };
 var ARIA_ROLES = new Set("alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox comment complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading image img insertion link list listbox listitem log main mark marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript suggestion superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split(" "));
 var isRole = (t) => ARIA_ROLES.has(t) || /^doc-[a-z]+$/.test(t) || /^graphics-(document|object|symbol)$/.test(t);
 var BAD_ALT = /^(image|img|photo|picture|pic|graphic|icon|banner|이미지|사진|그림|아이콘|배너|画像|写真|图片|圖片)(\s*\d+)?$/i;
 var FILE_ALT = /^[\w\-. ()]+\.(jpe?g|png|gif|webp|avif|svg|bmp|tiff?|heic)$|^(img|dsc|dscn|image|photo|screenshot)[_\- ]?\d{2,}/i;
+var symbolOnly = (s) => Boolean(s) && !/[\p{L}\p{N}]/u.test(s);
 var SKIP_TEXT = /skip|본문|건너뛰|바로\s*가기|main content|メイン|本文|跳到|跳至|saltar|bỏ qua/i;
 var HIDDEN_TAGS = /* @__PURE__ */ new Set(["script", "style", "template", "noscript", "head"]);
 var NO_LABEL_INPUT = /* @__PURE__ */ new Set(["hidden", "submit", "reset", "button", "image"]);
@@ -8731,9 +8734,10 @@ function auditHtml(src, opts = {}) {
   };
   const around = (el) => {
     let p = el.parentNode;
-    for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20; i++) p = p.parentNode;
+    for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20 && isEl(p.parentNode); i++) p = p.parentNode;
     return p && isEl(p) ? textOf(p, ctx).slice(0, 300) : "";
   };
+  const symCtx = (name, el) => `shows only the symbol "${name}"; around: ${around(el)}`.slice(0, 380);
   const aiAttr = (kind, attrName, el, more = {}) => ({ ai: { kind, attr: attrName, context: around(el), ...more } });
   const htmlEl = kids(doc).find((n) => n.tagName === "html");
   const isDoc = /<html[\s>]/i.test(src) || /<!doctype/i.test(src);
@@ -8798,13 +8802,21 @@ function auditHtml(src, opts = {}) {
       const name = nameOf(el, ctx);
       const hasImg = [...walk2(el)].some(([n]) => n.tagName === "img");
       if (!name && !hasImg) report("R244E03", el, aiAttr("link", "aria-label", el, { href }));
+      else if (symbolOnly(name)) report("R244E01", el, { note: `\uC774\uB984 "${name}"`, ...aiAttr("link", "aria-label", el, { href, context: symCtx(name, el) }) });
       if (href.length > 1 && href[0] === "#" && SKIP_TEXT.test(name)) {
         const target = decodeURIComponent(href.slice(1));
         if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === "a" && attr(n, "name") === target)) report("R241E02", el, { note: `\uB300\uC0C1 #${target} \uC5C6\uC74C` });
       }
-    } else if (t === "button" || t === "input" && (attr(el, "type") || "").toLowerCase() === "button") {
-      const name = t === "button" ? nameOf(el, ctx) : norm(attr(el, "value")) || norm(attr(el, "aria-label")) || labelledBy(el, ctx) || norm(attr(el, "title"));
+    } else if (t === "button" || t === "input" && ["button", "submit", "reset"].includes((attr(el, "type") || "").toLowerCase())) {
+      const type = (attr(el, "type") || "").toLowerCase();
+      const name = t === "button" ? nameOf(el, ctx) : labelledBy(el, ctx) || norm(attr(el, "aria-label")) || norm(attr(el, "value")) || (type === "button" ? norm(attr(el, "title")) : "default");
       if (!name && !kids(el).some((k) => k.tagName === "img")) report("R412E01", el, aiAttr("button", "aria-label", el));
+      else if (symbolOnly(name)) report("R412W03", el, { note: `\uC774\uB984 "${name}"`, ...aiAttr("button", "aria-label", el, { context: symCtx(name, el) }) });
+    } else if (["button", "link"].includes(norm(attr(el, "role")).split(" ")[0])) {
+      const isLink = norm(attr(el, "role")).split(" ")[0] === "link";
+      const name = nameOf(el, ctx);
+      if (!name && !kids(el).some((k) => k.tagName === "img")) report(isLink ? "R244E03" : "R412E01", el, aiAttr(isLink ? "link" : "button", "aria-label", el));
+      else if (symbolOnly(name)) report(isLink ? "R244E01" : "R412W03", el, { note: `\uC774\uB984 "${name}"`, ...aiAttr(isLink ? "link" : "button", "aria-label", el, { context: symCtx(name, el) }) });
     } else if (t === "iframe") {
       if (!norm(attr(el, "title")) && !norm(attr(el, "aria-label")) && !labelledBy(el, ctx) && attr(el, "tabindex") !== "-1") report("R412E01", el, { note: "iframe title", ...aiAttr("iframe", "title", el, { href: attr(el, "src") }) });
     }

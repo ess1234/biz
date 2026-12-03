@@ -46,6 +46,7 @@ export const RULES = {
   R242E01: { ai: true, sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '페이지에 <title> 이 없음', suggestion: '<head> 에 페이지 내용을 알려 주는 <title> 을 넣으세요.' },
   R242E02: { ai: true, sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '<title> 이 비어 있음', suggestion: '<title> 에 페이지 이름을 넣으세요.' },
   R243E02: { sc: '2.4.3', level: 'A', severity: 'error', fix: 'auto', title: '0 보다 큰 tabindex 로 포커스 순서가 바뀜', suggestion: 'tabindex="0" 으로 두고 순서는 문서 순서로 맞추세요.' },
+  R244E01: { ai: true, sc: '2.4.4', level: 'A', severity: 'error', fix: 'manual', title: '링크 이름이 기호뿐임(», →, … 등)', suggestion: '기호는 "오른쪽 화살표"처럼 읽혀 목적을 알 수 없습니다. aria-label 로 이동할 곳을 알려 주세요.' },
   R244E03: { ai: true, sc: '2.4.4', level: 'A', severity: 'error', fix: 'manual', title: '링크에 읽을 수 있는 이름이 없음', suggestion: '링크 안에 글을 넣거나 aria-label 로 목적을 알려 주세요.' },
   R311E01: { sc: '3.1.1', level: 'A', severity: 'error', fix: 'auto', title: '<html> 에 lang 이 없음', suggestion: '<html lang="en"> 처럼 페이지 주 언어를 넣으세요(--lang 으로 주면 고칩니다).' },
   R311E02: { sc: '3.1.1', level: 'A', severity: 'error', fix: 'auto', title: 'lang 값이 올바른 언어 코드가 아님', suggestion: 'BCP 47 형식(en · ko · en-US · zh-Hant)으로 쓰세요.' },
@@ -53,6 +54,7 @@ export const RULES = {
   R332W01: { ai: true, sc: '3.3.2', level: 'A', severity: 'warning', fix: 'manual', title: '입력 필드 이름이 placeholder 뿐임', suggestion: 'placeholder 는 입력하면 사라집니다. 보이는 <label> 을 함께 두세요.' },
   R412E01: { ai: true, sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '버튼 · iframe 에 접근 가능한 이름이 없음', suggestion: '버튼은 글이나 aria-label, iframe 은 title 을 넣으세요.' },
   R412E02: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'role 값이 ARIA 역할이 아님', suggestion: 'WAI-ARIA 역할 이름으로 고치세요(브라우저는 모르는 역할을 무시합니다).' },
+  R412W03: { ai: true, sc: '4.1.2', level: 'A', severity: 'warning', fix: 'manual', title: '버튼 이름이 기호뿐임(×, ☰, + 등)', suggestion: '"×" 는 "곱하기"처럼 읽힙니다. aria-label="닫기" 처럼 동작을 알려 주세요.' },
   R412W02: { sc: '4.1.2', level: 'A', severity: 'warning', fix: 'manual', title: '레이블 · ARIA 가 참조하는 id 가 중복됨', suggestion: 'id 를 하나만 쓰세요 — 중복이면 첫 번째 요소만 이름으로 쓰입니다.' },
 };
 
@@ -65,6 +67,8 @@ const isRole = (t) => ARIA_ROLES.has(t) || /^doc-[a-z]+$/.test(t) || /^graphics-
 
 const BAD_ALT = /^(image|img|photo|picture|pic|graphic|icon|banner|이미지|사진|그림|아이콘|배너|画像|写真|图片|圖片)(\s*\d+)?$/i;
 const FILE_ALT = /^[\w\-. ()]+\.(jpe?g|png|gif|webp|avif|svg|bmp|tiff?|heic)$|^(img|dsc|dscn|image|photo|screenshot)[_\- ]?\d{2,}/i;
+/** 글자 · 숫자가 하나도 없는 이름(×, », ☰, →, +, …, 이모지) — 스크린리더가 기호 이름을 읽어 목적을 알 수 없다. 'X' 같은 글자 하나는 잡지 않는다 */
+const symbolOnly = (s) => Boolean(s) && !/[\p{L}\p{N}]/u.test(s);
 const SKIP_TEXT = /skip|본문|건너뛰|바로\s*가기|main content|メイン|本文|跳到|跳至|saltar|bỏ qua/i;
 const HIDDEN_TAGS = new Set(['script', 'style', 'template', 'noscript', 'head']);
 const NO_LABEL_INPUT = new Set(['hidden', 'submit', 'reset', 'button', 'image']);
@@ -231,9 +235,11 @@ export function auditHtml(src, opts = {}) {
   /** AI 에 줄 주변 글 — 가까운 덩어리 요소의 글(요소 자신 포함) */
   const around = (el) => {
     let p = el.parentNode;
-    for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20; i++) p = p.parentNode;
+    // 글이 짧으면 세 단계까지 올라간다. 문서 끝(#document)을 넘으면 마지막 요소에서 멈춘다(짧은 페이지에서 빈 글이 되던 것)
+    for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20 && isEl(p.parentNode); i++) p = p.parentNode;
     return p && isEl(p) ? textOf(p, ctx).slice(0, 300) : '';
   };
+  const symCtx = (name, el) => `shows only the symbol "${name}"; around: ${around(el)}`.slice(0, 380);
   const aiAttr = (kind, attrName, el, more = {}) => ({ ai: { kind, attr: attrName, context: around(el), ...more } });
 
   // 페이지 단위 — 조각(부분 HTML)이 아니라 문서일 때만
@@ -298,13 +304,23 @@ export function auditHtml(src, opts = {}) {
       const name = nameOf(el, ctx);
       const hasImg = [...walk(el)].some(([n]) => n.tagName === 'img');   // 이미지가 이름인 링크는 img 쪽(R111E04)에서 잡는다
       if (!name && !hasImg) report('R244E03', el, aiAttr('link', 'aria-label', el, { href }));
+      else if (symbolOnly(name)) report('R244E01', el, { note: `이름 "${name}"`, ...aiAttr('link', 'aria-label', el, { href, context: symCtx(name, el) }) });
       if (href.length > 1 && href[0] === '#' && SKIP_TEXT.test(name)) {
         const target = decodeURIComponent(href.slice(1));
         if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === 'a' && attr(n, 'name') === target)) report('R241E02', el, { note: `대상 #${target} 없음` });
       }
-    } else if (t === 'button' || (t === 'input' && (attr(el, 'type') || '').toLowerCase() === 'button')) {
-      const name = t === 'button' ? nameOf(el, ctx) : (norm(attr(el, 'value')) || norm(attr(el, 'aria-label')) || labelledBy(el, ctx) || norm(attr(el, 'title')));
+    } else if (t === 'button' || (t === 'input' && ['button', 'submit', 'reset'].includes((attr(el, 'type') || '').toLowerCase()))) {
+      const type = (attr(el, 'type') || '').toLowerCase();
+      // input 은 value 가 이름(없으면 submit · reset 은 브라우저 기본 이름 "제출" · "초기화")
+      const name = t === 'button' ? nameOf(el, ctx) : (labelledBy(el, ctx) || norm(attr(el, 'aria-label')) || norm(attr(el, 'value')) || (type === 'button' ? norm(attr(el, 'title')) : 'default'));
       if (!name && !kids(el).some((k) => k.tagName === 'img')) report('R412E01', el, aiAttr('button', 'aria-label', el));
+      else if (symbolOnly(name)) report('R412W03', el, { note: `이름 "${name}"`, ...aiAttr('button', 'aria-label', el, { context: symCtx(name, el) }) });
+    } else if (['button', 'link'].includes(norm(attr(el, 'role')).split(' ')[0])) {
+      // <div role="button">×</div> 처럼 역할만 준 요소 — 이름이 없거나 기호뿐이면 진짜 버튼 · 링크와 같게 본다
+      const isLink = norm(attr(el, 'role')).split(' ')[0] === 'link';
+      const name = nameOf(el, ctx);
+      if (!name && !kids(el).some((k) => k.tagName === 'img')) report(isLink ? 'R244E03' : 'R412E01', el, aiAttr(isLink ? 'link' : 'button', 'aria-label', el));
+      else if (symbolOnly(name)) report(isLink ? 'R244E01' : 'R412W03', el, { note: `이름 "${name}"`, ...aiAttr(isLink ? 'link' : 'button', 'aria-label', el, { context: symCtx(name, el) }) });
     } else if (t === 'iframe') {
       if (!norm(attr(el, 'title')) && !norm(attr(el, 'aria-label')) && !labelledBy(el, ctx) && attr(el, 'tabindex') !== '-1') report('R412E01', el, { note: 'iframe title', ...aiAttr('iframe', 'title', el, { href: attr(el, 'src') }) });
     }

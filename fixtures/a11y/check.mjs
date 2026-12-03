@@ -160,6 +160,31 @@ try {
   r = await run(['a11y', 'check', await fresh('ai-check'), '--api-base', base, '--no-cache', '--ai', '--json']);
   check('check --ai: AI 를 부르지 않음 · 경고', ai.bodies.length === nb && r.out.includes('fix 에서만'));
 
+  /* ───────── 기호뿐인 이름(×, », ☰ …) ───────── */
+  d = await fresh('sym');
+  await writeFile(join(d, 'sym.html'), `<!doctype html>
+<html lang="en"><head><title>Symbols</title></head><body>
+<div class="modal"><p>Get 10% off</p><button class="close">×</button></div>
+<button class="menu">☰</button>
+<a href="/page/2">»</a>
+<div role="button" tabindex="0">+</div>
+<input type="submit" value="→">
+<button aria-label="Close">×</button><button>X</button><a href="/next">Next »</a><input type="submit">
+</body></html>`);
+  r = await run(['a11y', 'check', d, '--no-meta', '--json']);
+  const sym = issuesOf(json(r), 'sym.html');
+  check('기호뿐: 버튼 × · ☰ · role=button + · submit → 는 R412W03(경고), 링크 » 는 R244E01(오류)', codes(sym) === 'R244E01,R412W03,R412W03,R412W03,R412W03'
+    && sym.find((i) => i.code === 'R244E01').severity === 'error' && sym.find((i) => i.code === 'R412W03').severity === 'warning', codes(sym));
+  check('기호뿐: aria-label 이 있으면 · 글자 X · "Next »" · 기본 submit 은 문제 아님', sym.every((i) => !/aria-label|>X<|Next|type="submit">$/.test(i.snippet)) && sym.length === 5);
+  const nSym = ai.bodies.length;
+  r = await run(['a11y', 'fix', d, '--api-base', base, '--no-cache', '--no-meta', '--ai', '--json']);
+  const symBody = ai.bodies.slice(nSym).find((b) => b.body.page.path === 'sym.html');
+  const hs = await read(d, 'sym.html');
+  check('기호뿐 --ai: 지금 기호와 주변 글을 AI 에 줌 · aria-label 로 채움', symBody && symBody.body.items.some((i) => i.context.includes('"×"') && i.context.includes('Get 10% off'))
+    && hs.includes('<button class="close" aria-label="Close">×</button>') && hs.includes('<a href="/page/2" aria-label="빈 곳으로 가는 링크">»</a>'), (hs.match(/<button class="close"[^>]*>/) || [''])[0]);
+  r = await run(['a11y', 'check', d, '--no-meta', '--json']);
+  check('기호뿐 --ai 뒤: 다시 잡지 않음', issuesOf(json(r), 'sym.html').length === 0, codes(issuesOf(json(r), 'sym.html')));
+
   /* ───────── 설명 서버 장애 · --no-meta · 주소 없음 ───────── */
   d = await fresh('fail');
   fail500 = true;
