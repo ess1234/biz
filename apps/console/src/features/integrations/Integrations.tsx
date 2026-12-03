@@ -19,7 +19,7 @@ import { PageHead, Tabs } from '../../ui/common';
 import { askConfirm } from '../../ui/confirm';
 
 const SCRIPT_FILE = String(import.meta.env.VITE_PAGE_SCRIPT || 'imagemeta-0.1.0.min.js');   // 제품명 미정 — 자리표시자 파일명
-const TABS = [['site', '사이트 키'], ['build', '빌드 연동'], ['api', 'API 키']] as const;
+const TABS = [['site', '사이트 키'], ['build', '빌드 연동'], ['api', 'API 키'], ['a11y', '접근성 문구']] as const;
 
 function CodeBox({ title, code, when }: { title: string; code: string; when?: string }) {
   return (
@@ -38,7 +38,103 @@ export function IntegrationsPage() {
     <>
       <PageHead title="사이트 연동" sub="고객 사이트에서 이미지 설명을 받아 가는 방법이에요. 검색 엔진 노출이 중요하면 빌드 연동, 지금 있는 페이지에 바로 붙이려면 스크립트 한 줄을 써요." />
       <Tabs items={TABS} value={tab} onChange={(k) => setParams(k === 'site' ? {} : { tab: k }, { replace: true })} />
-      <div className="bc-sec">{tab === 'build' ? <BuildTab /> : tab === 'api' ? <ApiKeysTab /> : <SiteKeysTab />}</div>
+      <div className="bc-sec">{tab === 'build' ? <BuildTab /> : tab === 'api' ? <ApiKeysTab /> : tab === 'a11y' ? <A11yTextsTab /> : <SiteKeysTab />}</div>
+    </>
+  );
+}
+
+/* ───────────── 접근성 문구 (페이지 스크립트 data-a11y="ai" 가 지어 둔 것, 12-03) ───────────── */
+
+type A11yText = { fp: string; kind: string; lang: string; text: string; origin: string | null; path: string | null; html: string | null; model: string | null; created_at: string };
+const A11Y_KINDS = [['all', '전체'], ['title', '페이지 제목'], ['link', '링크'], ['button', '버튼'], ['label', '입력 레이블'], ['iframe', 'iframe'], ['area', '이미지 맵']] as const;
+const KIND_LABEL: Record<string, string> = Object.fromEntries(A11Y_KINDS.slice(1));
+const A11Y_PAGE = 50;
+
+function A11yTextRow({ t, canEdit }: { t: A11yText; canEdit: boolean }) {
+  const qc = useQueryClient();
+  const [edit, setEdit] = useState<string | null>(null);
+  const done = () => qc.invalidateQueries({ queryKey: ['a11yTexts'] });
+  const save = useMutation({
+    mutationFn: (text: string) => api.patch<A11yText>(`/a11y-texts/${t.fp}`, { text }),
+    onSuccess: () => { toast('고쳤어요 — 다음 방문부터 이 문구가 들어가요'); setEdit(null); done(); },
+    onError: toastError,
+  });
+  const remove = useMutation({
+    mutationFn: () => api.delete(`/a11y-texts/${t.fp}`),
+    onSuccess: () => { toast('지웠어요 — 다음 방문 때 다시 지어요'); done(); },
+    onError: toastError,
+  });
+  const where = `${t.origin ?? ''}${t.path ?? ''}`;
+  return (
+    <tr>
+      <td style={{ whiteSpace: 'nowrap' }}>{KIND_LABEL[t.kind] ?? t.kind}<div className="bc-muted">{t.lang}</div></td>
+      <td>
+        {edit === null ? (
+          <>{t.text}{t.model === 'manual' && <span className="bc-muted"> · 직접 고침</span>}</>
+        ) : (
+          <form className="bc-row" style={{ margin: 0 }} onSubmit={(e) => { e.preventDefault(); if (edit.trim()) save.mutate(edit.trim()); }}>
+            <input value={edit} onChange={(e) => setEdit(e.target.value)} maxLength={120} aria-label="문구" autoFocus style={{ minWidth: 220 }} />
+            <button className="bc-btn small primary" type="submit" disabled={!edit.trim() || save.isPending}>저장</button>
+            <button className="bc-btn small" type="button" onClick={() => setEdit(null)}>취소</button>
+          </form>
+        )}
+      </td>
+      <td><code style={{ wordBreak: 'break-all' }}>{t.html || (t.kind === 'title' ? '<title>' : '')}</code></td>
+      <td>{where ? <a href={where} target="_blank" rel="noreferrer" style={{ wordBreak: 'break-all' }}>{t.path || where}</a> : '—'}<div className="bc-muted">{fmtDate(t.created_at)}</div></td>
+      <td style={{ whiteSpace: 'nowrap' }}>{canEdit && edit === null && (
+        <>
+          <button className="bc-btn small" onClick={() => setEdit(t.text)}>고치기</button>{' '}
+          <button className="bc-btn small danger" onClick={async () => { if (await askConfirm('이 문구를 지울까요? 다음 방문 때 AI 가 다시 지어요(AI 분석이 켜져 있으면). 넣고 싶지 않은 문구라면 지우기보다 고치기를 쓰세요.', { ok: '지우기', danger: true })) remove.mutate(); }}>지우기</button>
+        </>
+      )}</td>
+    </tr>
+  );
+}
+
+function A11yTextsTab() {
+  const { me } = useSession();
+  const canEdit = Boolean(me) && me!.account.role !== 'viewer';
+  const [kind, setKind] = useState<(typeof A11Y_KINDS)[number][0]>('all');
+  const [draft, setDraft] = useState('');
+  const [q, setQ] = useState('');
+  const [page, setPage] = useState(0);
+  const params = new URLSearchParams({ limit: String(A11Y_PAGE), offset: String(page * A11Y_PAGE) });
+  if (kind !== 'all') params.set('kind', kind);
+  if (q) params.set('q', q);
+  const list = useQuery({ queryKey: ['a11yTexts', kind, q, page], queryFn: () => api.get<{ items: A11yText[]; total: number }>(`/a11y-texts?${params}`) });
+  const items = list.data?.items ?? [];
+  const total = list.data?.total ?? 0;
+  return (
+    <>
+      <p className="mt-0 bc-muted">페이지 스크립트에 <code>data-a11y="ai"</code> 를 넣은 사이트에서, 이름 없는 링크 · 버튼 · 입력 칸 등에 AI 가 지어 넣은 문구예요. 요소마다 한 번 짓고 다음 방문부터는 여기 있는 문구를 그대로 써요. 고치면 다음 방문부터 고친 문구가 들어가요.</p>
+      <div className="bc-toolbar">
+        <form onSubmit={(e) => { e.preventDefault(); setQ(draft.trim()); setPage(0); }} className="bc-search">
+          <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="문구 · 요소 · 경로로 찾기" aria-label="검색" maxLength={100} />
+          {q && <button type="button" className="bc-btn small" onClick={() => { setDraft(''); setQ(''); setPage(0); }}>지우기</button>}
+        </form>
+        <Tabs items={A11Y_KINDS} value={kind} onChange={(k) => { setKind(k); setPage(0); }} />
+      </div>
+      {list.isLoading && <p className="bc-muted">불러오는 중…</p>}
+      {list.isError && <p className="bc-muted">불러오지 못했어요 — 잠시 뒤 다시 열어 주세요.</p>}
+      {!list.isLoading && !list.isError && !items.length && (
+        <div className="bc-box bc-sec">
+          <b>{q || kind !== 'all' ? '맞는 문구가 없어요' : '아직 지은 문구가 없어요'}</b>
+          {!q && kind === 'all' && <p className="bc-muted" style={{ marginBottom: 0 }}>사이트 키 탭의 스크립트 한 줄에서 <code>data-a11y</code> 를 <code>data-a11y="ai"</code> 로 바꾸고, 설정 › AI 분석을 켜면 방문자가 페이지를 열 때 채워져요.</p>}
+        </div>
+      )}
+      {items.length > 0 && (
+        <>
+          <table className="bc-table bc-sec">
+            <thead><tr><th>종류</th><th>문구</th><th>요소</th><th>페이지</th><th /></tr></thead>
+            <tbody>{items.map((t) => <A11yTextRow key={t.fp} t={t} canEdit={canEdit} />)}</tbody>
+          </table>
+          <div className="bc-row">
+            <span className="bc-muted">{total.toLocaleString()}개 중 {page * A11Y_PAGE + 1}–{page * A11Y_PAGE + items.length}</span>
+            <button className="bc-btn small" disabled={page === 0} onClick={() => setPage(page - 1)}>이전</button>
+            <button className="bc-btn small" disabled={(page + 1) * A11Y_PAGE >= total} onClick={() => setPage(page + 1)}>다음</button>
+          </div>
+        </>
+      )}
     </>
   );
 }
