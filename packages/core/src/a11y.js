@@ -69,7 +69,7 @@ export const RULES = {
   R135E01: { sc: '1.3.5', level: 'AA', severity: 'error', fix: 'manual', title: 'autocomplete 값이 올바르지 않음', suggestion: 'email · tel · given-name 처럼 HTML 표준 값을 쓰세요(브라우저 · 보조 기술이 입력 목적을 압니다).' },
   R135W01: { sc: '1.3.5', level: 'AA', severity: 'warning', fix: 'manual', title: '이메일 · 전화 입력에 autocomplete 가 없음', suggestion: '본인 정보를 받는 칸이면 autocomplete="email" · "tel" 을 넣으세요.' },
   R142E01: { sc: '1.4.2', level: 'A', severity: 'error', fix: 'manual', title: '소리가 자동 재생되는데 멈출 수단이 없음', suggestion: 'autoplay 를 빼거나 muted · controls 를 넣으세요(3초 넘게 소리가 나면 해당).' },
-  R211E01: { sc: '2.1.1', level: 'A', severity: 'error', fix: 'manual', title: '키보드로 갈 수 없는 요소에 onclick', suggestion: '<button> · <a href> 를 쓰거나 tabindex="0" · role · 키보드 처리를 넣으세요.' },
+  R211E01: { sc: '2.1.1', level: 'A', severity: 'error', fix: 'auto', title: '키보드로 갈 수 없는 요소에 onclick', suggestion: '<button> · <a href> 로 바꾸는 것이 가장 좋습니다. 고치기는 tabindex="0" · role · Enter(버튼은 Space 도)로 누르는 onkeydown 을 넣습니다.' },
   R211W01: { sc: '2.1.1', level: 'A', severity: 'warning', fix: 'manual', title: '마우스 이벤트만 있음(키보드 대응 없음)', suggestion: 'onmouseover 에는 onfocus, onmousedown 에는 onkeydown 처럼 키보드로도 같은 동작을 주세요.' },
   R221E01: { sc: '2.2.1', level: 'A', severity: 'error', fix: 'manual', title: 'meta refresh 로 시간이 지나면 새로 고침 · 이동', suggestion: '자동 이동은 서버 리디렉션(0초)으로, 새로 고침은 사용자가 고르게 하세요.' },
   R222E01: { sc: '2.2.2', level: 'A', severity: 'error', fix: 'manual', title: '<marquee> — 움직이는 글을 멈출 수 없음', suggestion: '움직이지 않는 글로 바꾸거나 멈춤 버튼이 있는 방식으로 바꾸세요.' },
@@ -289,7 +289,7 @@ export function auditHtml(src, opts = {}) {
     let aiReq = null;
     if (!extra.fix && extra.ai) {
       const a = extra.ai;
-      const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || '', ...(a.href ? { href: a.href } : {}) };
+      const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || '', ...(a.href ? { href: a.href } : {}), ...(a.name ? { name: a.name } : {}) };
       const key = createHash('sha256').update(JSON.stringify([code, opts.aiLang || '', req])).digest('hex').slice(0, 20);
       const text = opts.suggestions && opts.suggestions.get(key);
       if (text) extra.fix = a.title ? { attr: '<title>', from: null, to: text, edit: a.title(text), source: 'ai' } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: 'ai' };
@@ -325,6 +325,16 @@ export function auditHtml(src, opts = {}) {
     // 글이 짧으면 세 단계까지 올라간다. 문서 끝(#document)을 넘으면 마지막 요소에서 멈춘다(짧은 페이지에서 빈 글이 되던 것)
     for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20 && isEl(p.parentNode); i++) p = p.parentNode;
     return p && isEl(p) ? textOf(p, ctx).slice(0, 300) : '';
+  };
+  /** 2.1.1 onclick 만 있는 요소 — tabindex 0 · role(주소 이동이면 link) · Enter(버튼은 Space 도)로 클릭. 키 처리가 이미 있으면 tabindex · role 만 */
+  const keyFix = (el) => {
+    const role = norm(attr(el, 'role')).split(' ')[0].toLowerCase() || (/location|window\.open|href/.test(attr(el, 'onclick') || '') ? 'link' : 'button');
+    const also = [];
+    if (!has(el, 'role')) also.push({ attr: 'role', to: role });
+    if (!has(el, 'onkeydown') && !has(el, 'onkeyup') && !has(el, 'onkeypress')) {
+      also.push({ attr: 'onkeydown', to: `if(event.target===this&&(event.key==='Enter'${role === 'button' ? "||event.key===' '" : ''})){event.preventDefault();this.click()}` });
+    }
+    return { attr: 'tabindex', from: attr(el, 'tabindex') ?? null, to: '0', also };
   };
   const symCtx = (name, el) => `shows only the symbol "${name}"; around: ${around(el)}`.slice(0, 380);
   const aiAttr = (kind, attrName, el, more = {}) => ({ ai: { kind, attr: attrName, context: around(el), ...more } });
@@ -519,13 +529,18 @@ export function auditHtml(src, opts = {}) {
       const oc = attr(el, 'onchange');
       if (oc !== undefined && (t === 'select' || /submit\s*\(|location|href|navigate/i.test(oc))) report('R322W01', el);
     }
-    if (has(el, 'onclick') && !tabbable(el) && !['label', 'body', 'html', 'option', 'optgroup'].includes(t) && !closest(el, (p) => tabbable(p))) report('R211E01', el);
+    if (has(el, 'onclick') && !tabbable(el) && !['label', 'body', 'html', 'option', 'optgroup'].includes(t) && !closest(el, (p) => tabbable(p))) report('R211E01', el, { fix: keyFix(el) });
     if (((has(el, 'onmouseover') || has(el, 'onmouseenter')) && !has(el, 'onfocus') && !has(el, 'onfocusin'))
       || ((has(el, 'onmousedown') || has(el, 'onmouseup')) && !has(el, 'onclick') && !has(el, 'onkeydown') && !has(el, 'onkeyup') && !has(el, 'onkeypress'))) report('R211W01', el);
     if (isInteractive(el) && closest(el, (p) => (p.tagName === 'a' && has(p, 'href')) || p.tagName === 'button')) report('R412E04', el);
     const isLinkish = (t === 'a' && has(el, 'href')) || role0 === 'link';
     const isButtonish = t === 'button' || role0 === 'button' || (t === 'input' && ['submit', 'button', 'reset'].includes(type));
-    if (isLinkish && !has(el, 'aria-describedby') && GENERIC_LINK.has(plain(nameOf(el, ctx)))) report('R244W01', el, { note: `"${nameOf(el, ctx)}"` });
+    if (isLinkish && !has(el, 'aria-describedby') && GENERIC_LINK.has(plain(nameOf(el, ctx)))) {
+      const n = nameOf(el, ctx);
+      // --ai: 보이는 글로 시작하는 이름(2.5.3, 서버가 지킴). 이미 aria-label · labelledby 가 있으면 덮어쓰지 않는다
+      const own = has(el, 'aria-label') || has(el, 'aria-labelledby');
+      report('R244W01', el, { note: `"${n}"`, ...(own ? {} : aiAttr('link', 'aria-label', el, { href: attr(el, 'href'), name: n, context: `visible text "${n}" does not say the purpose; around: ${around(el)}`.slice(0, 380) })) });
+    }
     if (isLinkish || isButtonish) {
       const label = labelledBy(el, ctx) || norm(attr(el, 'aria-label'));
       const vis = t === 'input' ? norm(attr(el, 'value')) : visText(el);

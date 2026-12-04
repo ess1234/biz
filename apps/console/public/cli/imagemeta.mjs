@@ -8552,7 +8552,7 @@ var RULES = {
   R135E01: { sc: "1.3.5", level: "AA", severity: "error", fix: "manual", title: "autocomplete \uAC12\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC74C", suggestion: "email \xB7 tel \xB7 given-name \uCC98\uB7FC HTML \uD45C\uC900 \uAC12\uC744 \uC4F0\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800 \xB7 \uBCF4\uC870 \uAE30\uC220\uC774 \uC785\uB825 \uBAA9\uC801\uC744 \uC555\uB2C8\uB2E4)." },
   R135W01: { sc: "1.3.5", level: "AA", severity: "warning", fix: "manual", title: "\uC774\uBA54\uC77C \xB7 \uC804\uD654 \uC785\uB825\uC5D0 autocomplete \uAC00 \uC5C6\uC74C", suggestion: '\uBCF8\uC778 \uC815\uBCF4\uB97C \uBC1B\uB294 \uCE78\uC774\uBA74 autocomplete="email" \xB7 "tel" \uC744 \uB123\uC73C\uC138\uC694.' },
   R142E01: { sc: "1.4.2", level: "A", severity: "error", fix: "manual", title: "\uC18C\uB9AC\uAC00 \uC790\uB3D9 \uC7AC\uC0DD\uB418\uB294\uB370 \uBA48\uCD9C \uC218\uB2E8\uC774 \uC5C6\uC74C", suggestion: "autoplay \uB97C \uBE7C\uAC70\uB098 muted \xB7 controls \uB97C \uB123\uC73C\uC138\uC694(3\uCD08 \uB118\uAC8C \uC18C\uB9AC\uAC00 \uB098\uBA74 \uD574\uB2F9)." },
-  R211E01: { sc: "2.1.1", level: "A", severity: "error", fix: "manual", title: "\uD0A4\uBCF4\uB4DC\uB85C \uAC08 \uC218 \uC5C6\uB294 \uC694\uC18C\uC5D0 onclick", suggestion: '<button> \xB7 <a href> \uB97C \uC4F0\uAC70\uB098 tabindex="0" \xB7 role \xB7 \uD0A4\uBCF4\uB4DC \uCC98\uB9AC\uB97C \uB123\uC73C\uC138\uC694.' },
+  R211E01: { sc: "2.1.1", level: "A", severity: "error", fix: "auto", title: "\uD0A4\uBCF4\uB4DC\uB85C \uAC08 \uC218 \uC5C6\uB294 \uC694\uC18C\uC5D0 onclick", suggestion: '<button> \xB7 <a href> \uB85C \uBC14\uAFB8\uB294 \uAC83\uC774 \uAC00\uC7A5 \uC88B\uC2B5\uB2C8\uB2E4. \uACE0\uCE58\uAE30\uB294 tabindex="0" \xB7 role \xB7 Enter(\uBC84\uD2BC\uC740 Space \uB3C4)\uB85C \uB204\uB974\uB294 onkeydown \uC744 \uB123\uC2B5\uB2C8\uB2E4.' },
   R211W01: { sc: "2.1.1", level: "A", severity: "warning", fix: "manual", title: "\uB9C8\uC6B0\uC2A4 \uC774\uBCA4\uD2B8\uB9CC \uC788\uC74C(\uD0A4\uBCF4\uB4DC \uB300\uC751 \uC5C6\uC74C)", suggestion: "onmouseover \uC5D0\uB294 onfocus, onmousedown \uC5D0\uB294 onkeydown \uCC98\uB7FC \uD0A4\uBCF4\uB4DC\uB85C\uB3C4 \uAC19\uC740 \uB3D9\uC791\uC744 \uC8FC\uC138\uC694." },
   R221E01: { sc: "2.2.1", level: "A", severity: "error", fix: "manual", title: "meta refresh \uB85C \uC2DC\uAC04\uC774 \uC9C0\uB098\uBA74 \uC0C8\uB85C \uACE0\uCE68 \xB7 \uC774\uB3D9", suggestion: "\uC790\uB3D9 \uC774\uB3D9\uC740 \uC11C\uBC84 \uB9AC\uB514\uB809\uC158(0\uCD08)\uC73C\uB85C, \uC0C8\uB85C \uACE0\uCE68\uC740 \uC0AC\uC6A9\uC790\uAC00 \uACE0\uB974\uAC8C \uD558\uC138\uC694." },
   R222E01: { sc: "2.2.2", level: "A", severity: "error", fix: "manual", title: "<marquee> \u2014 \uC6C0\uC9C1\uC774\uB294 \uAE00\uC744 \uBA48\uCD9C \uC218 \uC5C6\uC74C", suggestion: "\uC6C0\uC9C1\uC774\uC9C0 \uC54A\uB294 \uAE00\uB85C \uBC14\uAFB8\uAC70\uB098 \uBA48\uCDA4 \uBC84\uD2BC\uC774 \uC788\uB294 \uBC29\uC2DD\uC73C\uB85C \uBC14\uAFB8\uC138\uC694." },
@@ -8828,7 +8828,7 @@ function auditHtml(src, opts = {}) {
     let aiReq = null;
     if (!extra.fix && extra.ai) {
       const a = extra.ai;
-      const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || "", ...a.href ? { href: a.href } : {} };
+      const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || "", ...a.href ? { href: a.href } : {}, ...a.name ? { name: a.name } : {} };
       const key = createHash2("sha256").update(JSON.stringify([code, opts.aiLang || "", req])).digest("hex").slice(0, 20);
       const text = opts.suggestions && opts.suggestions.get(key);
       if (text) extra.fix = a.title ? { attr: "<title>", from: null, to: text, edit: a.title(text), source: "ai" } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: "ai" };
@@ -8872,6 +8872,15 @@ function auditHtml(src, opts = {}) {
     let p = el.parentNode;
     for (let i = 0; i < 3 && p && isEl(p) && textOf(p, ctx).length < 20 && isEl(p.parentNode); i++) p = p.parentNode;
     return p && isEl(p) ? textOf(p, ctx).slice(0, 300) : "";
+  };
+  const keyFix = (el) => {
+    const role = norm(attr(el, "role")).split(" ")[0].toLowerCase() || (/location|window\.open|href/.test(attr(el, "onclick") || "") ? "link" : "button");
+    const also = [];
+    if (!has(el, "role")) also.push({ attr: "role", to: role });
+    if (!has(el, "onkeydown") && !has(el, "onkeyup") && !has(el, "onkeypress")) {
+      also.push({ attr: "onkeydown", to: `if(event.target===this&&(event.key==='Enter'${role === "button" ? "||event.key===' '" : ""})){event.preventDefault();this.click()}` });
+    }
+    return { attr: "tabindex", from: attr(el, "tabindex") ?? null, to: "0", also };
   };
   const symCtx = (name, el) => `shows only the symbol "${name}"; around: ${around(el)}`.slice(0, 380);
   const aiAttr = (kind, attrName, el, more = {}) => ({ ai: { kind, attr: attrName, context: around(el), ...more } });
@@ -9067,12 +9076,16 @@ function auditHtml(src, opts = {}) {
       const oc = attr(el, "onchange");
       if (oc !== void 0 && (t === "select" || /submit\s*\(|location|href|navigate/i.test(oc))) report("R322W01", el);
     }
-    if (has(el, "onclick") && !tabbable(el) && !["label", "body", "html", "option", "optgroup"].includes(t) && !closest(el, (p) => tabbable(p))) report("R211E01", el);
+    if (has(el, "onclick") && !tabbable(el) && !["label", "body", "html", "option", "optgroup"].includes(t) && !closest(el, (p) => tabbable(p))) report("R211E01", el, { fix: keyFix(el) });
     if ((has(el, "onmouseover") || has(el, "onmouseenter")) && !has(el, "onfocus") && !has(el, "onfocusin") || (has(el, "onmousedown") || has(el, "onmouseup")) && !has(el, "onclick") && !has(el, "onkeydown") && !has(el, "onkeyup") && !has(el, "onkeypress")) report("R211W01", el);
     if (isInteractive(el) && closest(el, (p) => p.tagName === "a" && has(p, "href") || p.tagName === "button")) report("R412E04", el);
     const isLinkish = t === "a" && has(el, "href") || role0 === "link";
     const isButtonish = t === "button" || role0 === "button" || t === "input" && ["submit", "button", "reset"].includes(type);
-    if (isLinkish && !has(el, "aria-describedby") && GENERIC_LINK.has(plain(nameOf(el, ctx)))) report("R244W01", el, { note: `"${nameOf(el, ctx)}"` });
+    if (isLinkish && !has(el, "aria-describedby") && GENERIC_LINK.has(plain(nameOf(el, ctx)))) {
+      const n = nameOf(el, ctx);
+      const own = has(el, "aria-label") || has(el, "aria-labelledby");
+      report("R244W01", el, { note: `"${n}"`, ...own ? {} : aiAttr("link", "aria-label", el, { href: attr(el, "href"), name: n, context: `visible text "${n}" does not say the purpose; around: ${around(el)}`.slice(0, 380) }) });
+    }
     if (isLinkish || isButtonish) {
       const label = labelledBy(el, ctx) || norm(attr(el, "aria-label"));
       const vis = t === "input" ? norm(attr(el, "value")) : visText(el);

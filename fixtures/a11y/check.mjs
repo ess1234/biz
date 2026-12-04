@@ -240,10 +240,28 @@ try {
   check('추가 규칙: 0초 리디렉션은 문제 아님', issuesOf(rep, 'redirect.html').length === 0, codes(issuesOf(rep, 'redirect.html')));
   check('추가 규칙: 기준 22개 · AA 표시', new Set(Object.values((await import('../../packages/core/src/a11y.js')).RULES).map((x) => x.sc)).size === 22
     && rep.byCode.R135E01.sc === '1.3.5');
-  check('추가 규칙: 요소 lang 형식만 고칠 수 있음(en_GB), 모르는 값은 손으로', codes(more, 'fixable') === 'R312E01' && more.find((i) => i.status === 'fixable').fix.to === 'en-GB');
+  check('추가 규칙: 고칠 수 있는 것은 onclick 키보드 · 요소 lang 형식(en_GB), 모르는 값은 손으로', codes(more, 'fixable') === 'R211E01,R312E01' && more.find((i) => i.code === 'R312E01' && i.status === 'fixable').fix.to === 'en-GB', codes(more, 'fixable'));
   r = await run(['a11y', 'fix', d, '--no-meta', '--json']);
   const hm = await read(d, 'more.html');
   check('추가 규칙 fix: <p lang="en-GB"> · 다시 돌리면 고칠 것 0', hm.includes('<p lang="en-GB">Colour</p>') && json(await run(['a11y', 'fix', d, '--no-meta', '--json'])).totals.fixed === 0);
+  check('onclick fix: tabindex 0 · role button · Enter/Space onkeydown · <button onclick> 는 그대로',
+    hm.includes(`<div onclick="go()" tabindex="0" role="button" onkeydown="if(event.target===this&amp;&amp;(event.key==='Enter'||event.key===' ')){event.preventDefault();this.click()}">Open</div>`)
+    && hm.includes('<button onclick="go()">Go</button>'), (hm.match(/<div onclick[^>]*>/) || [''])[0]);
+  {   // 고친 onkeydown 이 실제로 Enter 에 클릭하는지 — 속성 값을 함수로 돌려 본다
+    const v = hm.match(/onkeydown="([^"]*)"/)[1].replace(/&amp;/g, '&');
+    let clicks = 0, prevented = 0;
+    const self = { click: () => clicks++ };
+    const fire = (key, target = self) => new Function('event', v).call(self, { key, target, preventDefault: () => prevented++ });
+    fire('Enter'); fire(' '); fire('a'); fire('Enter', {});
+    check('onclick fix: Enter · Space 에 클릭, 다른 키 · 안쪽 요소에서 온 키는 무시', clicks === 2 && prevented === 2, `clicks=${clicks}`);
+  }
+  // "더보기" 링크 --ai: 보이는 글을 name 으로 보내고, aria-describedby · aria-label 이 있는 링크는 묻지 않는다
+  ai.bodies.length = 0;
+  r = await run(['a11y', 'fix', d, '--no-meta', '--api-base', base, '--cache-dir', join(work, 'c-more'), '--ai', '--json']);
+  const sent = ai.bodies.flatMap((b) => b.body.items).filter((i) => i.name === 'Read more');
+  const hm2 = await read(d, 'more.html');
+  check('"더보기" --ai: 보이는 글 name · 목적 없음 안내를 보냄 · 1개만 · aria-label 넣음', sent.length === 1 && sent[0].kind === 'link' && sent[0].href === '/news'
+    && sent[0].context.startsWith('visible text "Read more"') && hm2.includes(`<a href="/news" aria-label="${AI_TEXT.link}">Read more</a>`), JSON.stringify(sent).slice(0, 200));
 
   /* ───────── 설명 서버 장애 · --no-meta · 주소 없음 ───────── */
   d = await fresh('fail');
