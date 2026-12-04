@@ -13,12 +13,15 @@
  *   - DOSSAI 이미지(/i/{id})는 서버 설명으로 alt (+ data-meta-rev — inject 와 같은 표시라 다음 inject 가 rev 를 따라 고친다)
  *   - 단순한 표(rowspan · colspan · headers 없음)의 th 에 scope · 빈 th 는 role=cell
  *   - 0 보다 큰 tabindex → 0 · onclick 만 있는 요소에 tabindex · role · Enter/Space · 마우스 전용 이벤트에 onfocus/onblur
- *   - <html lang> — 값은 사람이 준 것만(--lang). en_US → en-US, kr · korean → ko(KWCAG 7.1.1)
+ *   - <html lang> — --lang 이 있으면 그 값, 없으면 본문 글자로 짐작(추정 — 한글 ko · 가나 ja · 한자 zh · 라틴 en). en_US → en-US, kr · korean → ko(KWCAG 7.1.1)
+ *   - 요소 lang 이 모르는 값이면 글자로 짐작, 안 되면 지움(페이지 언어를 따름) · 허용 안 된 aria 값은 지움(브라우저도 무시)
  *   - 같은 속성 두 번(KWCAG 8.1.1) 뒤엣것 지움 · 잘못된 aria 값 · 없는 id 참조 · aria 이름 오타(거리 2 이하 · 하나뿐) · 빈 iframe title
  *   - 건너뛰기 링크 대상이 없으면 main · h1 의 id 로
  *   2단계 guess — 추측이지만 보이는 것은 그대로(결과에 source: 'guess', 출력에 "(추정)"):
  *   - h1 없음 → 화면에 안 보이는 h1 에 <title> 글 · 건너뛴 제목 단계 aria-level · 역할 오타 · 첫 줄 th 없는 표 columnheader
  *   - 새 창 링크 title · 비밀번호 autocomplete(칸 하나면 current-, 둘 이상이면 new-password)
+ *   - 12-04 검토 뒤: 빈 h1 도 role=none(→ 안 보이는 h1) · 목록 안 li 아닌 요소 role=listitem · 이메일 · 전화 autocomplete ·
+ *     aria-label 앞에 보이는 글(2.5.3) · 막기만 하는 비밀번호 onpaste 지움
  * 문구를 정해야 하는 것(ai: true — 페이지 제목 · 링크 · 버튼 · iframe 이름 · 입력 레이블 · area alt)은 ai 옵션(--ai)일 때만
  *   서버(POST /a11y:suggest)가 지은 글로 채운다: 제목은 <title> 글, iframe 은 title, area 는 alt, 나머지는 aria-label.
  *   같은 요소(태그 · 주변 글 · 언어가 같음)는 사이트 전체에서 한 번만 묻고 .cache/imagemeta.a11y.json 에 둔다.
@@ -68,12 +71,12 @@ export const RULES = {
   R121W01: { sc: '1.2.1', level: 'A', severity: 'warning', fix: 'manual', title: '오디오에 대본이 있는지 확인 필요', suggestion: '말 · 소리 내용을 글로 옮긴 대본을 같은 페이지나 링크로 주세요.' },
   R122W01: { sc: '1.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '비디오에 자막 트랙이 없음', suggestion: '<track kind="captions"> 를 넣거나, 소리가 없는 영상인지 확인하세요.' },
   R131E01: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'auto', title: 'li 가 ul · ol 밖에 있음', suggestion: '목록 항목은 <ul> · <ol> 안에 두세요(아니면 목록으로 읽히지 않습니다).' },
-  R131E02: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: 'ul · ol 바로 아래에 li 가 아닌 요소가 있음', suggestion: '목록 바로 아래에는 <li> 만 두고, 다른 요소는 <li> 안에 넣으세요.' },
+  R131E02: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'guess', title: 'ul · ol 바로 아래에 li 가 아닌 요소가 있음', suggestion: '목록 바로 아래에는 <li> 만 두고, 다른 요소는 <li> 안에 넣으세요.' },
   R131W01: { sc: '1.3.1', level: 'A', severity: 'warning', fix: 'guess', title: '제목 단계를 건너뜀(h2 → h4 등)', suggestion: '제목은 한 단계씩 내려가게 두세요 — 스크린리더 사용자는 제목 단계로 구조를 파악합니다.' },
   R131W02: { ai: true, sc: '1.3.1', level: 'A', severity: 'warning', fix: 'manual', title: '라디오 버튼 묶음에 그룹 이름이 없음', suggestion: '<fieldset> + <legend> 로 묶거나 role="radiogroup" 과 aria-label 을 넣으세요.' },
   R133W01: { sc: '1.3.3', level: 'A', severity: 'warning', fix: 'manual', title: '위치 · 색 · 모양으로만 안내하는 글', suggestion: '"오른쪽 빨간 버튼" 대신 버튼 이름을 함께 쓰세요.' },
   R135E01: { sc: '1.3.5', level: 'AA', severity: 'error', fix: 'auto', title: 'autocomplete 값이 올바르지 않음', suggestion: 'email · tel · given-name 처럼 HTML 표준 값을 쓰세요(브라우저 · 보조 기술이 입력 목적을 압니다).' },
-  R135W01: { sc: '1.3.5', level: 'AA', severity: 'warning', fix: 'manual', title: '이메일 · 전화 입력에 autocomplete 가 없음', suggestion: '본인 정보를 받는 칸이면 autocomplete="email" · "tel" 을 넣으세요.' },
+  R135W01: { sc: '1.3.5', level: 'AA', severity: 'warning', fix: 'guess', title: '이메일 · 전화 입력에 autocomplete 가 없음', suggestion: '본인 정보를 받는 칸이면 autocomplete="email" · "tel" 을 넣으세요.' },
   R142E01: { sc: '1.4.2', level: 'A', severity: 'error', fix: 'manual', title: '소리가 자동 재생되는데 멈출 수단이 없음', suggestion: 'autoplay 를 빼거나 muted · controls 를 넣으세요(3초 넘게 소리가 나면 해당).' },
   R211E01: { sc: '2.1.1', level: 'A', severity: 'error', fix: 'auto', title: '키보드로 갈 수 없는 요소에 onclick', suggestion: '<button> · <a href> 로 바꾸는 것이 가장 좋습니다. 고치기는 tabindex="0" · role · Enter(버튼은 Space 도)로 누르는 onkeydown 을 넣습니다.' },
   R211W01: { sc: '2.1.1', level: 'A', severity: 'warning', fix: 'auto', title: '마우스 이벤트만 있음(키보드 대응 없음)', suggestion: 'onmouseover 에는 onfocus, onmousedown 에는 onkeydown 처럼 키보드로도 같은 동작을 주세요.' },
@@ -83,16 +86,16 @@ export const RULES = {
   R222W01: { sc: '2.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '자동 재생 영상에 멈춤 수단이 없음', suggestion: '5초 넘게 움직이면 멈출 수 있어야 합니다. controls 나 멈춤 버튼을 넣으세요.' },
   R244W01: { sc: '2.4.4', level: 'A', severity: 'warning', fix: 'manual', title: '링크 글이 "더보기" · "여기" 처럼 목적을 알 수 없음', suggestion: '"공지 더보기" 처럼 목적을 넣거나, 같은 문단 · 목록에 목적이 있는지 확인하세요(aria-label 을 쓰면 보이는 글을 앞에 포함).' },
   R246E01: { sc: '2.4.6', level: 'AA', severity: 'error', fix: 'auto', title: '제목(h1~h6)이 비어 있음', suggestion: '제목에 글을 넣거나, 제목이 아니면 h 태그를 빼세요.' },
-  R253E01: { sc: '2.5.3', level: 'A', severity: 'error', fix: 'manual', title: '보이는 글이 접근 가능한 이름에 없음', suggestion: 'aria-label 은 보이는 글로 시작하게 쓰세요 — 음성 입력은 보이는 글로 누릅니다.' },
+  R253E01: { sc: '2.5.3', level: 'A', severity: 'error', fix: 'guess', title: '보이는 글이 접근 가능한 이름에 없음', suggestion: 'aria-label 은 보이는 글로 시작하게 쓰세요 — 음성 입력은 보이는 글로 누릅니다.' },
   R312E01: { sc: '3.1.2', level: 'AA', severity: 'error', fix: 'auto', title: '요소의 lang 값이 올바른 언어 코드가 아님', suggestion: 'BCP 47 형식(en · ko · ja · zh-Hant)으로 쓰세요.' },
   R322W01: { sc: '3.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '값을 고르기만 해도 페이지가 바뀔 수 있음(onchange)', suggestion: '고른 뒤 버튼을 눌러 이동하게 하거나, 바뀐다는 것을 미리 알려 주세요.' },
-  R338E01: { sc: '3.3.8', level: 'AA', severity: 'error', fix: 'manual', title: '비밀번호 칸에 붙여넣기를 막음', suggestion: '비밀번호 관리 도구 · 붙여넣기를 막지 마세요.' },
+  R338E01: { sc: '3.3.8', level: 'AA', severity: 'error', fix: 'guess', title: '비밀번호 칸에 붙여넣기를 막음', suggestion: '비밀번호 관리 도구 · 붙여넣기를 막지 마세요.' },
   R338W01: { sc: '3.3.8', level: 'AA', severity: 'warning', fix: 'guess', title: '비밀번호 칸 autocomplete 가 off 이거나 없음', suggestion: 'current-password · new-password 로 두어 비밀번호 관리 도구가 채우게 하세요(KWCAG 7.3.3). 고치기는 같은 서식의 비밀번호 칸이 하나면 current-password, 둘 이상이면 new-password 로 짐작합니다.' },
   R412E03: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-hidden 안에 포커스 가는 요소가 있음', suggestion: '숨긴 곳의 링크 · 버튼은 tabindex="-1" · inert 로 포커스도 막거나 aria-hidden 을 빼세요.' },
   R412E04: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: '링크 · 버튼 안에 링크 · 버튼이 있음', suggestion: '누를 수 있는 요소는 겹치지 않게 나란히 두세요.' },
   R412E05: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: 'aria-labelledby · describedby 가 없는 id 를 가리킴', suggestion: '가리키는 id 를 가진 요소를 두거나 속성을 고치세요.' },
   R412E06: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: '없는 aria-* 속성(오타 등)', suggestion: 'aria-label · aria-labelledby 처럼 WAI-ARIA 속성 이름을 쓰세요.' },
-  R412E07: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-* 값이 허용된 값이 아님', suggestion: '예: aria-hidden · aria-expanded 는 true · false.' },
+  R412E07: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: 'aria-* 값이 허용된 값이 아님', suggestion: '예: aria-hidden · aria-expanded 는 true · false.' },
   // 12-04 추가 — KWCAG 2.2(KS X OT0003) · 사내 가이드 체크리스트에서. guess = 화면 · 동작은 그대로지만 짐작이 든 고침(보고에 (추정))
   R111W01: { sc: '1.1.1', level: 'A', severity: 'warning', fix: 'auto', title: '링크 안 이미지 alt 가 같은 링크의 글과 겹침', suggestion: '이미지와 글이 한 링크면 이미지는 alt="" 로 — 같은 말을 두 번 읽지 않게(KWCAG 6.4.3).' },
   R246W01: { sc: '2.4.6', level: 'AA', severity: 'warning', fix: 'guess', title: '페이지에 h1 이 없음', suggestion: '본문 맨 앞에 페이지 주제를 h1 로 두세요(KWCAG 6.4.2). 고치기는 화면에 보이지 않는 h1 에 페이지 제목을 넣습니다.' },
@@ -298,6 +301,20 @@ function applyEdits(src, edits) {
   return out;
 }
 
+/** 글자로 언어 짐작(추정) — 한글 → ko · 가나 → ja · 한자 → zh · 베트남어 글자 → vi · 그 밖의 라틴 글자 → en. 글자가 2개 미만이면 null */
+export function guessLang(text) {
+  const t = String(text || '');
+  const n = (re) => (t.match(re) || []).length;
+  const ko = n(/[가-힣]/g), kana = n(/[぀-ヿ]/g), han = n(/[一-鿿]/g), lat = n(/[A-Za-zÀ-ɏẠ-ỹ]/g);
+  const vi = n(/[ăđơưĂĐƠƯẠ-ỹ]/g);
+  const all = ko + kana + han + lat;
+  if (all < 2) return null;
+  if (ko / all >= 0.3) return 'ko';
+  if (kana / all >= 0.1) return 'ja';
+  if (han / all >= 0.3) return 'zh';
+  if (lat / all >= 0.5) return vi >= 2 && vi / lat >= 0.03 ? 'vi' : 'en';
+  return null;
+}
 /** 'en_us' → 'en-US'. 고칠 수 없으면 null, 이미 맞으면 그대로 */
 export function canonicalLang(v) {
   const raw = norm(v).replace(/_/g, '-');
@@ -423,13 +440,18 @@ export function auditHtml(src, opts = {}) {
   if (htmlEl && isDoc) {
     const lang = attr(htmlEl, 'lang');
     const given = opts.lang && canonicalLang(opts.lang);
-    if (!norm(lang)) report('R311E01', htmlEl, given && htmlEl.sourceCodeLocation ? { fix: { attr: 'lang', from: lang ?? null, to: given } } : { note: htmlEl.sourceCodeLocation ? '--lang 을 주면 고칩니다' : '<html> 태그가 원문에 없음' });
+    const bodyEl = kids(htmlEl).find((n) => n.tagName === 'body');
+    const guessed = bodyEl && guessLang(textOf(bodyEl, ctx));
+    if (!norm(lang)) report('R311E01', htmlEl, !htmlEl.sourceCodeLocation ? { note: '<html> 태그가 원문에 없음' }
+      : given ? { fix: { attr: 'lang', from: lang ?? null, to: given } }
+      : guessed ? { fix: { attr: 'lang', from: lang ?? null, to: guessed, source: 'guess' }, note: '본문 글자로 짐작 — 틀리면 --lang 으로' }
+      : { note: '--lang 을 주면 고칩니다' });
     else {
       const c = canonicalLang(lang);
       const syntaxOnly = c && c.toLowerCase() !== norm(lang).toLowerCase();       // en_US · 'en ' → en-US · en (대소문자만 다른 것은 정상)
       const mis = langMistake(lang);
       if (mis) report('R311E02', htmlEl, { fix: { attr: 'lang', from: lang, to: mis }, note: `lang="${lang}" 는 흔한 잘못(KWCAG 7.1.1)` });
-      else if (!c) report('R311E02', htmlEl, { note: `lang="${lang}"` });
+      else if (!c) report('R311E02', htmlEl, given || guessed ? { fix: { attr: 'lang', from: lang, to: given || guessed, ...(given ? {} : { source: 'guess' }) }, note: `lang="${lang}"` } : { note: `lang="${lang}"` });
       else if (syntaxOnly) report('R311E02', htmlEl, { fix: { attr: 'lang', from: lang, to: c } });
     }
     const head = kids(htmlEl).find((n) => n.tagName === 'head');
@@ -446,7 +468,9 @@ export function auditHtml(src, opts = {}) {
     }
     // h1 이 없음(KWCAG 6.4.2) — 화면에 보이지 않는 h1 에 페이지 제목을. 본문(main, 없으면 body) 맨 앞
     const body = kids(htmlEl).find((n) => n.tagName === 'body');
-    const hasH1 = all.some(([n]) => n.tagName === 'h1' || (norm(attr(n, 'role')) === 'heading' && norm(attr(n, 'aria-level')) === '1'));
+    // 빈 h1 · role=none 인 h1 은 h1 으로 치지 않는다(빈 h1 은 R246E01 이 역할을 뺀다)
+    const realH1 = (n) => ['none', 'presentation'].includes(norm(attr(n, 'role')).toLowerCase()) ? false : (labelledBy(n, ctx) || norm(attr(n, 'aria-label')) || textOf(n, ctx));
+    const hasH1 = all.some(([n]) => (n.tagName === 'h1' && realH1(n)) || (norm(attr(n, 'role')) === 'heading' && norm(attr(n, 'aria-level')) === '1'));
     // 0초 리디렉션 페이지는 보이는 본문이 없으니 h1 을 묻지 않음
     const redirect = head && kids(head).some((n) => n.tagName === 'meta' && norm(attr(n, 'http-equiv')).toLowerCase() === 'refresh' && /^\s*0+\s*(;|,|$)/.test(attr(n, 'content') || ''));
     if (body && !hasH1 && !redirect) {
@@ -592,7 +616,7 @@ export function auditHtml(src, opts = {}) {
       } else if (ARIA_ENUM[a.name] && norm(a.value) && !ARIA_ENUM[a.name].includes(norm(a.value).toLowerCase())) {
         const v = norm(a.value).toLowerCase();
         const to = /^(yes|on|1|y)$/.test(v) ? 'true' : /^(no|off|0|n|none)$/.test(v) ? 'false' : null;
-        report('R412E07', el, { note: `${a.name}="${a.value}"`, ...(to && ARIA_ENUM[a.name].includes(to) ? { fix: { attr: a.name, from: a.value, to } } : {}) });
+        report('R412E07', el, { note: `${a.name}="${a.value}"`, fix: to && ARIA_ENUM[a.name].includes(to) ? { attr: a.name, from: a.value, to } : { attr: a.name, from: a.value, to: null, remove: true } });
       }
     }
     for (const a of ['aria-labelledby', 'aria-describedby']) {
@@ -612,7 +636,10 @@ export function auditHtml(src, opts = {}) {
       const lang = attr(el, 'lang');
       const c = canonicalLang(lang), mis = langMistake(lang);
       if (mis) report('R312E01', el, { fix: { attr: 'lang', from: lang, to: mis } });
-      else if (!c) report('R312E01', el, { note: `lang="${lang}"` });
+      else if (!c) {
+        const g = guessLang(textOf(el, ctx));
+        report('R312E01', el, { note: `lang="${lang}"`, fix: g ? { attr: 'lang', from: lang, to: g, source: 'guess' } : { attr: 'lang', from: lang, to: null, remove: true } });
+      }
       else if (c.toLowerCase() !== norm(lang).toLowerCase()) report('R312E01', el, { fix: { attr: 'lang', from: lang, to: c } });
     }
     if (t === 'meta' && norm(attr(el, 'http-equiv')).toLowerCase() === 'refresh') {
@@ -649,15 +676,15 @@ export function auditHtml(src, opts = {}) {
     }
     if ((t === 'ul' || t === 'ol') && !norm(attr(el, 'role'))) {
       const bad = kids(el).find((k) => !['li', 'script', 'template'].includes(k.tagName));
-      if (bad) report('R131E02', bad, { note: `<${bad.tagName}>` });
+      if (bad) report('R131E02', bad, { note: `<${bad.tagName}>`, ...(has(bad, 'role') ? {} : { fix: { attr: 'role', from: null, to: 'listitem' } }) });
     }
     const hm = /^h([1-6])$/.exec(t);
     if (hm) {
       const al = /^\s*([1-6])\s*$/.exec(attr(el, 'aria-level') || '');
       const level = al ? Number(al[1]) : Number(hm[1]);   // aria-level 이 있으면 그 단계로 읽힌다(고친 뒤 다시 잡지 않게)
       const empty = !labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !textOf(el, ctx);
-      // 본문 없는 곳의 제목(KWCAG 6.4.2) — 제목 역할만 뺀다. h1 은 로고 · 사이트 이름 자리일 수 있어 손으로
-      if (empty) report('R246E01', el, level > 1 && !has(el, 'role') ? { fix: { attr: 'role', from: null, to: 'none' } } : {});
+      // 본문 없는 곳의 제목(KWCAG 6.4.2) — 제목 역할만 뺀다(모양 그대로). h1 이면 R246W01 이 안 보이는 h1 을 넣는다
+      if (empty) report('R246E01', el, !has(el, 'role') ? { fix: { attr: 'role', from: null, to: 'none' } } : {});
       else {
         // 건너뛴 단계(h2 → h4) — 태그 · 모양은 그대로 두고 aria-level 만 앞 단계 + 1 로(추정)
         let eff = level;
@@ -683,9 +710,10 @@ export function auditHtml(src, opts = {}) {
         const to = one.length === 1 ? nearest(one[0], [...AC_FIELDS, ...AC_CONTACT]) : null;
         report('R135E01', el, { note: `autocomplete="${ac}"`, fix: to ? { attr: 'autocomplete', from: ac, to } : { attr: 'autocomplete', from: ac, to: null, remove: true } });
       }
-      else if (ac === undefined && t === 'input' && (type === 'email' || type === 'tel')) report('R135W01', el);
+      else if (ac === undefined && t === 'input' && (type === 'email' || type === 'tel')) report('R135W01', el, { fix: { attr: 'autocomplete', from: null, to: type } });
       if (t === 'input' && type === 'password') {
-        if (/return\s+false|preventDefault/.test(attr(el, 'onpaste') || '')) report('R338E01', el);
+        const op = attr(el, 'onpaste') || '';
+        if (/return\s+false|preventDefault/.test(op)) report('R338E01', el, /^\s*(return\s+false|(event|e)\.preventDefault\(\)(\s*;\s*return\s+false)?)\s*;?\s*$/.test(op) ? { fix: { attr: 'onpaste', from: op, to: null, remove: true } } : { note: '다른 코드도 있어 손으로' });
         if (ac === undefined || ['off', '', 'on'].includes(norm(ac).toLowerCase())) {
           // 같은 서식의 비밀번호 칸 수로 짐작 — 하나면 로그인(current-password), 둘 이상이면 가입 · 변경(new-password)
           const form = closest(el, (p) => p.tagName === 'form') || doc;
@@ -721,7 +749,11 @@ export function auditHtml(src, opts = {}) {
     if (isLinkish || isButtonish) {
       const label = labelledBy(el, ctx) || norm(attr(el, 'aria-label'));
       const vis = t === 'input' ? norm(attr(el, 'value')) : visText(el);
-      if (label && vis && /[\p{L}\p{N}]/u.test(vis) && !plain(label).includes(plain(vis))) report('R253E01', el, { note: `보이는 글 "${vis.slice(0, 40)}" · 이름 "${label.slice(0, 40)}"` });
+      if (label && vis && /[\p{L}\p{N}]/u.test(vis) && !plain(label).includes(plain(vis))) {
+        // aria-label 이면 앞에 보이는 글을 붙인다(음성 입력이 보이는 글로 누를 수 있게, 원래 이름도 남김). labelledby 는 손으로
+        const own = !labelledBy(el, ctx) && norm(attr(el, 'aria-label'));
+        report('R253E01', el, { note: `보이는 글 "${vis.slice(0, 40)}" · 이름 "${label.slice(0, 40)}"`, ...(own ? { fix: { attr: 'aria-label', from: attr(el, 'aria-label'), to: `${vis}, ${own}` } } : {}) });
+      }
     }
   }
   for (const group of radios.values()) {

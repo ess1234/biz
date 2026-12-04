@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="kr"><head><meta charset="utf-8"><title>캠프 상점</title></head>
+<body>
+<!-- 페이지 스크립트 12-04 고침 검사 페이지(CLI 1·2단계와 같은 것). 서버 없이 — 메타 API 주소는 닿지 않는 곳 -->
+<a id="skip" href="#content">본문 바로가기</a>
+<main id="main">
+<h2 id="h2">상품</h2>
+<h4 id="h4skip">텐트</h4>
+<h3 id="h3empty"></h3>
+<iframe id="blank" src="about:blank"></iframe>
+<a id="newwin" href="/help" target="_blank">도움말</a> <a id="newwin2" href="/faq" target="_blank">FAQ (새 창)</a>
+<a id="imgtxt" href="/p"><img id="dupalt" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" alt="상품"> 상품</a>
+<div id="badrole" role="buton">x</div> <nav id="aliasrole" role="nav">n</nav> <div id="unkrole" role="foo">f</div>
+<span id="typo" aria-lable="이름">t</span> <button id="yes" aria-expanded="yes">메뉴</button>
+<div id="lis"><li>하나</li><li>둘</li></div>
+<span id="hover" onmouseover="window.tip=1" onmouseout="window.tip=0">팁</span>
+<a id="outer" href="/x"><button id="innerbtn">사기</button></a>
+<form><label>이메일 <input id="ac" type="email" autocomplete="emial"></label><label>비밀번호 <input id="pw" type="password"></label></form>
+<form><label>새 비밀번호 <input id="pw1" type="password" autocomplete="off"></label><label>확인 <input id="pw2" type="password"></label></form>
+<table id="noth"><tr><td>이름</td><td>값</td></tr><tr><td>텐트</td><td>9</td></tr></table>
+<table id="emptyth"><tr><th></th><th>가격</th></tr><tr><th>텐트</th><td>9</td></tr><tr><th id="thempty"></th><td>1</td></tr></table>
+<p id="krlang" lang="korean">한국어</p>
+<!-- 12-04 검토 뒤 더 고침 -->
+<ul id="ul"><li>하나</li><div id="ulbad">둘</div></ul>
+<input id="em" type="email"> <input id="tel" type="tel">
+<a id="mismatch" href="/cart" aria-label="쇼핑백">장바구니</a> <button id="match" aria-label="장바구니 열기">장바구니</button>
+<p id="zz" lang="zz-!!">안녕하세요 여러분</p> <p id="qq" lang="??">x</p>
+<input id="paste" type="password" onpaste="return false"> <input id="paste2" type="password" onpaste="log(); return false">
+<span id="live" aria-live="loud">x</span>
+<div id="offhid" aria-hidden="true" style="position:absolute;left:-9999px"><a id="offlink" href="/a">복제 슬라이드</a></div>
+<div id="onhid" aria-hidden="true"><a id="onlink" href="/b">보이는 배경</a></div>
+</main>
+<script src="/apps/console/public/js/imagemeta-0.1.0.min.js" data-key="pk_test" data-api="http://127.0.0.1:9/t23/v1" data-a11y defer></script>
+<script>
+  setTimeout(function () {   // 나중에 진짜 h1 이 그려지고, 빈 제목에 글이 들어오면 — 넣은 것을 되돌리는지
+    var h = document.createElement('h1'); h.id = 'realh1'; h.textContent = '캠프 상점 홈';
+    document.getElementById('main').insertBefore(h, document.getElementById('main').firstChild);
+    document.getElementById('h3empty').textContent = '침낭';
+  }, 600);
+</script>
+</body></html>

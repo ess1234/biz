@@ -8545,12 +8545,12 @@ var RULES = {
   R121W01: { sc: "1.2.1", level: "A", severity: "warning", fix: "manual", title: "\uC624\uB514\uC624\uC5D0 \uB300\uBCF8\uC774 \uC788\uB294\uC9C0 \uD655\uC778 \uD544\uC694", suggestion: "\uB9D0 \xB7 \uC18C\uB9AC \uB0B4\uC6A9\uC744 \uAE00\uB85C \uC62E\uAE34 \uB300\uBCF8\uC744 \uAC19\uC740 \uD398\uC774\uC9C0\uB098 \uB9C1\uD06C\uB85C \uC8FC\uC138\uC694." },
   R122W01: { sc: "1.2.2", level: "A", severity: "warning", fix: "manual", title: "\uBE44\uB514\uC624\uC5D0 \uC790\uB9C9 \uD2B8\uB799\uC774 \uC5C6\uC74C", suggestion: '<track kind="captions"> \uB97C \uB123\uAC70\uB098, \uC18C\uB9AC\uAC00 \uC5C6\uB294 \uC601\uC0C1\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.' },
   R131E01: { sc: "1.3.1", level: "A", severity: "error", fix: "auto", title: "li \uAC00 ul \xB7 ol \uBC16\uC5D0 \uC788\uC74C", suggestion: "\uBAA9\uB85D \uD56D\uBAA9\uC740 <ul> \xB7 <ol> \uC548\uC5D0 \uB450\uC138\uC694(\uC544\uB2C8\uBA74 \uBAA9\uB85D\uC73C\uB85C \uC77D\uD788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)." },
-  R131E02: { sc: "1.3.1", level: "A", severity: "error", fix: "manual", title: "ul \xB7 ol \uBC14\uB85C \uC544\uB798\uC5D0 li \uAC00 \uC544\uB2CC \uC694\uC18C\uAC00 \uC788\uC74C", suggestion: "\uBAA9\uB85D \uBC14\uB85C \uC544\uB798\uC5D0\uB294 <li> \uB9CC \uB450\uACE0, \uB2E4\uB978 \uC694\uC18C\uB294 <li> \uC548\uC5D0 \uB123\uC73C\uC138\uC694." },
+  R131E02: { sc: "1.3.1", level: "A", severity: "error", fix: "guess", title: "ul \xB7 ol \uBC14\uB85C \uC544\uB798\uC5D0 li \uAC00 \uC544\uB2CC \uC694\uC18C\uAC00 \uC788\uC74C", suggestion: "\uBAA9\uB85D \uBC14\uB85C \uC544\uB798\uC5D0\uB294 <li> \uB9CC \uB450\uACE0, \uB2E4\uB978 \uC694\uC18C\uB294 <li> \uC548\uC5D0 \uB123\uC73C\uC138\uC694." },
   R131W01: { sc: "1.3.1", level: "A", severity: "warning", fix: "guess", title: "\uC81C\uBAA9 \uB2E8\uACC4\uB97C \uAC74\uB108\uB700(h2 \u2192 h4 \uB4F1)", suggestion: "\uC81C\uBAA9\uC740 \uD55C \uB2E8\uACC4\uC529 \uB0B4\uB824\uAC00\uAC8C \uB450\uC138\uC694 \u2014 \uC2A4\uD06C\uB9B0\uB9AC\uB354 \uC0AC\uC6A9\uC790\uB294 \uC81C\uBAA9 \uB2E8\uACC4\uB85C \uAD6C\uC870\uB97C \uD30C\uC545\uD569\uB2C8\uB2E4." },
   R131W02: { ai: true, sc: "1.3.1", level: "A", severity: "warning", fix: "manual", title: "\uB77C\uB514\uC624 \uBC84\uD2BC \uBB36\uC74C\uC5D0 \uADF8\uB8F9 \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: '<fieldset> + <legend> \uB85C \uBB36\uAC70\uB098 role="radiogroup" \uACFC aria-label \uC744 \uB123\uC73C\uC138\uC694.' },
   R133W01: { sc: "1.3.3", level: "A", severity: "warning", fix: "manual", title: "\uC704\uCE58 \xB7 \uC0C9 \xB7 \uBAA8\uC591\uC73C\uB85C\uB9CC \uC548\uB0B4\uD558\uB294 \uAE00", suggestion: '"\uC624\uB978\uCABD \uBE68\uAC04 \uBC84\uD2BC" \uB300\uC2E0 \uBC84\uD2BC \uC774\uB984\uC744 \uD568\uAED8 \uC4F0\uC138\uC694.' },
   R135E01: { sc: "1.3.5", level: "AA", severity: "error", fix: "auto", title: "autocomplete \uAC12\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC74C", suggestion: "email \xB7 tel \xB7 given-name \uCC98\uB7FC HTML \uD45C\uC900 \uAC12\uC744 \uC4F0\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800 \xB7 \uBCF4\uC870 \uAE30\uC220\uC774 \uC785\uB825 \uBAA9\uC801\uC744 \uC555\uB2C8\uB2E4)." },
-  R135W01: { sc: "1.3.5", level: "AA", severity: "warning", fix: "manual", title: "\uC774\uBA54\uC77C \xB7 \uC804\uD654 \uC785\uB825\uC5D0 autocomplete \uAC00 \uC5C6\uC74C", suggestion: '\uBCF8\uC778 \uC815\uBCF4\uB97C \uBC1B\uB294 \uCE78\uC774\uBA74 autocomplete="email" \xB7 "tel" \uC744 \uB123\uC73C\uC138\uC694.' },
+  R135W01: { sc: "1.3.5", level: "AA", severity: "warning", fix: "guess", title: "\uC774\uBA54\uC77C \xB7 \uC804\uD654 \uC785\uB825\uC5D0 autocomplete \uAC00 \uC5C6\uC74C", suggestion: '\uBCF8\uC778 \uC815\uBCF4\uB97C \uBC1B\uB294 \uCE78\uC774\uBA74 autocomplete="email" \xB7 "tel" \uC744 \uB123\uC73C\uC138\uC694.' },
   R142E01: { sc: "1.4.2", level: "A", severity: "error", fix: "manual", title: "\uC18C\uB9AC\uAC00 \uC790\uB3D9 \uC7AC\uC0DD\uB418\uB294\uB370 \uBA48\uCD9C \uC218\uB2E8\uC774 \uC5C6\uC74C", suggestion: "autoplay \uB97C \uBE7C\uAC70\uB098 muted \xB7 controls \uB97C \uB123\uC73C\uC138\uC694(3\uCD08 \uB118\uAC8C \uC18C\uB9AC\uAC00 \uB098\uBA74 \uD574\uB2F9)." },
   R211E01: { sc: "2.1.1", level: "A", severity: "error", fix: "auto", title: "\uD0A4\uBCF4\uB4DC\uB85C \uAC08 \uC218 \uC5C6\uB294 \uC694\uC18C\uC5D0 onclick", suggestion: '<button> \xB7 <a href> \uB85C \uBC14\uAFB8\uB294 \uAC83\uC774 \uAC00\uC7A5 \uC88B\uC2B5\uB2C8\uB2E4. \uACE0\uCE58\uAE30\uB294 tabindex="0" \xB7 role \xB7 Enter(\uBC84\uD2BC\uC740 Space \uB3C4)\uB85C \uB204\uB974\uB294 onkeydown \uC744 \uB123\uC2B5\uB2C8\uB2E4.' },
   R211W01: { sc: "2.1.1", level: "A", severity: "warning", fix: "auto", title: "\uB9C8\uC6B0\uC2A4 \uC774\uBCA4\uD2B8\uB9CC \uC788\uC74C(\uD0A4\uBCF4\uB4DC \uB300\uC751 \uC5C6\uC74C)", suggestion: "onmouseover \uC5D0\uB294 onfocus, onmousedown \uC5D0\uB294 onkeydown \uCC98\uB7FC \uD0A4\uBCF4\uB4DC\uB85C\uB3C4 \uAC19\uC740 \uB3D9\uC791\uC744 \uC8FC\uC138\uC694." },
@@ -8560,16 +8560,16 @@ var RULES = {
   R222W01: { sc: "2.2.2", level: "A", severity: "warning", fix: "manual", title: "\uC790\uB3D9 \uC7AC\uC0DD \uC601\uC0C1\uC5D0 \uBA48\uCDA4 \uC218\uB2E8\uC774 \uC5C6\uC74C", suggestion: "5\uCD08 \uB118\uAC8C \uC6C0\uC9C1\uC774\uBA74 \uBA48\uCD9C \uC218 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4. controls \uB098 \uBA48\uCDA4 \uBC84\uD2BC\uC744 \uB123\uC73C\uC138\uC694." },
   R244W01: { sc: "2.4.4", level: "A", severity: "warning", fix: "manual", title: '\uB9C1\uD06C \uAE00\uC774 "\uB354\uBCF4\uAE30" \xB7 "\uC5EC\uAE30" \uCC98\uB7FC \uBAA9\uC801\uC744 \uC54C \uC218 \uC5C6\uC74C', suggestion: '"\uACF5\uC9C0 \uB354\uBCF4\uAE30" \uCC98\uB7FC \uBAA9\uC801\uC744 \uB123\uAC70\uB098, \uAC19\uC740 \uBB38\uB2E8 \xB7 \uBAA9\uB85D\uC5D0 \uBAA9\uC801\uC774 \uC788\uB294\uC9C0 \uD655\uC778\uD558\uC138\uC694(aria-label \uC744 \uC4F0\uBA74 \uBCF4\uC774\uB294 \uAE00\uC744 \uC55E\uC5D0 \uD3EC\uD568).' },
   R246E01: { sc: "2.4.6", level: "AA", severity: "error", fix: "auto", title: "\uC81C\uBAA9(h1~h6)\uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uC81C\uBAA9\uC5D0 \uAE00\uC744 \uB123\uAC70\uB098, \uC81C\uBAA9\uC774 \uC544\uB2C8\uBA74 h \uD0DC\uADF8\uB97C \uBE7C\uC138\uC694." },
-  R253E01: { sc: "2.5.3", level: "A", severity: "error", fix: "manual", title: "\uBCF4\uC774\uB294 \uAE00\uC774 \uC811\uADFC \uAC00\uB2A5\uD55C \uC774\uB984\uC5D0 \uC5C6\uC74C", suggestion: "aria-label \uC740 \uBCF4\uC774\uB294 \uAE00\uB85C \uC2DC\uC791\uD558\uAC8C \uC4F0\uC138\uC694 \u2014 \uC74C\uC131 \uC785\uB825\uC740 \uBCF4\uC774\uB294 \uAE00\uB85C \uB204\uB985\uB2C8\uB2E4." },
+  R253E01: { sc: "2.5.3", level: "A", severity: "error", fix: "guess", title: "\uBCF4\uC774\uB294 \uAE00\uC774 \uC811\uADFC \uAC00\uB2A5\uD55C \uC774\uB984\uC5D0 \uC5C6\uC74C", suggestion: "aria-label \uC740 \uBCF4\uC774\uB294 \uAE00\uB85C \uC2DC\uC791\uD558\uAC8C \uC4F0\uC138\uC694 \u2014 \uC74C\uC131 \uC785\uB825\uC740 \uBCF4\uC774\uB294 \uAE00\uB85C \uB204\uB985\uB2C8\uB2E4." },
   R312E01: { sc: "3.1.2", level: "AA", severity: "error", fix: "auto", title: "\uC694\uC18C\uC758 lang \uAC12\uC774 \uC62C\uBC14\uB978 \uC5B8\uC5B4 \uCF54\uB4DC\uAC00 \uC544\uB2D8", suggestion: "BCP 47 \uD615\uC2DD(en \xB7 ko \xB7 ja \xB7 zh-Hant)\uC73C\uB85C \uC4F0\uC138\uC694." },
   R322W01: { sc: "3.2.2", level: "A", severity: "warning", fix: "manual", title: "\uAC12\uC744 \uACE0\uB974\uAE30\uB9CC \uD574\uB3C4 \uD398\uC774\uC9C0\uAC00 \uBC14\uB014 \uC218 \uC788\uC74C(onchange)", suggestion: "\uACE0\uB978 \uB4A4 \uBC84\uD2BC\uC744 \uB20C\uB7EC \uC774\uB3D9\uD558\uAC8C \uD558\uAC70\uB098, \uBC14\uB010\uB2E4\uB294 \uAC83\uC744 \uBBF8\uB9AC \uC54C\uB824 \uC8FC\uC138\uC694." },
-  R338E01: { sc: "3.3.8", level: "AA", severity: "error", fix: "manual", title: "\uBE44\uBC00\uBC88\uD638 \uCE78\uC5D0 \uBD99\uC5EC\uB123\uAE30\uB97C \uB9C9\uC74C", suggestion: "\uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC \uB3C4\uAD6C \xB7 \uBD99\uC5EC\uB123\uAE30\uB97C \uB9C9\uC9C0 \uB9C8\uC138\uC694." },
+  R338E01: { sc: "3.3.8", level: "AA", severity: "error", fix: "guess", title: "\uBE44\uBC00\uBC88\uD638 \uCE78\uC5D0 \uBD99\uC5EC\uB123\uAE30\uB97C \uB9C9\uC74C", suggestion: "\uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC \uB3C4\uAD6C \xB7 \uBD99\uC5EC\uB123\uAE30\uB97C \uB9C9\uC9C0 \uB9C8\uC138\uC694." },
   R338W01: { sc: "3.3.8", level: "AA", severity: "warning", fix: "guess", title: "\uBE44\uBC00\uBC88\uD638 \uCE78 autocomplete \uAC00 off \uC774\uAC70\uB098 \uC5C6\uC74C", suggestion: "current-password \xB7 new-password \uB85C \uB450\uC5B4 \uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC \uB3C4\uAD6C\uAC00 \uCC44\uC6B0\uAC8C \uD558\uC138\uC694(KWCAG 7.3.3). \uACE0\uCE58\uAE30\uB294 \uAC19\uC740 \uC11C\uC2DD\uC758 \uBE44\uBC00\uBC88\uD638 \uCE78\uC774 \uD558\uB098\uBA74 current-password, \uB458 \uC774\uC0C1\uC774\uBA74 new-password \uB85C \uC9D0\uC791\uD569\uB2C8\uB2E4." },
   R412E03: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "aria-hidden \uC548\uC5D0 \uD3EC\uCEE4\uC2A4 \uAC00\uB294 \uC694\uC18C\uAC00 \uC788\uC74C", suggestion: '\uC228\uAE34 \uACF3\uC758 \uB9C1\uD06C \xB7 \uBC84\uD2BC\uC740 tabindex="-1" \xB7 inert \uB85C \uD3EC\uCEE4\uC2A4\uB3C4 \uB9C9\uAC70\uB098 aria-hidden \uC744 \uBE7C\uC138\uC694.' },
   R412E04: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "\uB9C1\uD06C \xB7 \uBC84\uD2BC \uC548\uC5D0 \uB9C1\uD06C \xB7 \uBC84\uD2BC\uC774 \uC788\uC74C", suggestion: "\uB204\uB97C \uC218 \uC788\uB294 \uC694\uC18C\uB294 \uACB9\uCE58\uC9C0 \uC54A\uAC8C \uB098\uB780\uD788 \uB450\uC138\uC694." },
   R412E05: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "aria-labelledby \xB7 describedby \uAC00 \uC5C6\uB294 id \uB97C \uAC00\uB9AC\uD0B4", suggestion: "\uAC00\uB9AC\uD0A4\uB294 id \uB97C \uAC00\uC9C4 \uC694\uC18C\uB97C \uB450\uAC70\uB098 \uC18D\uC131\uC744 \uACE0\uCE58\uC138\uC694." },
   R412E06: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "\uC5C6\uB294 aria-* \uC18D\uC131(\uC624\uD0C0 \uB4F1)", suggestion: "aria-label \xB7 aria-labelledby \uCC98\uB7FC WAI-ARIA \uC18D\uC131 \uC774\uB984\uC744 \uC4F0\uC138\uC694." },
-  R412E07: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "aria-* \uAC12\uC774 \uD5C8\uC6A9\uB41C \uAC12\uC774 \uC544\uB2D8", suggestion: "\uC608: aria-hidden \xB7 aria-expanded \uB294 true \xB7 false." },
+  R412E07: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "aria-* \uAC12\uC774 \uD5C8\uC6A9\uB41C \uAC12\uC774 \uC544\uB2D8", suggestion: "\uC608: aria-hidden \xB7 aria-expanded \uB294 true \xB7 false." },
   // 12-04 추가 — KWCAG 2.2(KS X OT0003) · 사내 가이드 체크리스트에서. guess = 화면 · 동작은 그대로지만 짐작이 든 고침(보고에 (추정))
   R111W01: { sc: "1.1.1", level: "A", severity: "warning", fix: "auto", title: "\uB9C1\uD06C \uC548 \uC774\uBBF8\uC9C0 alt \uAC00 \uAC19\uC740 \uB9C1\uD06C\uC758 \uAE00\uACFC \uACB9\uCE68", suggestion: '\uC774\uBBF8\uC9C0\uC640 \uAE00\uC774 \uD55C \uB9C1\uD06C\uBA74 \uC774\uBBF8\uC9C0\uB294 alt="" \uB85C \u2014 \uAC19\uC740 \uB9D0\uC744 \uB450 \uBC88 \uC77D\uC9C0 \uC54A\uAC8C(KWCAG 6.4.3).' },
   R246W01: { sc: "2.4.6", level: "AA", severity: "warning", fix: "guess", title: "\uD398\uC774\uC9C0\uC5D0 h1 \uC774 \uC5C6\uC74C", suggestion: "\uBCF8\uBB38 \uB9E8 \uC55E\uC5D0 \uD398\uC774\uC9C0 \uC8FC\uC81C\uB97C h1 \uB85C \uB450\uC138\uC694(KWCAG 6.4.2). \uACE0\uCE58\uAE30\uB294 \uD654\uBA74\uC5D0 \uBCF4\uC774\uC9C0 \uC54A\uB294 h1 \uC5D0 \uD398\uC774\uC9C0 \uC81C\uBAA9\uC744 \uB123\uC2B5\uB2C8\uB2E4." },
@@ -8827,6 +8827,19 @@ function applyEdits(src, edits) {
   for (const e of sorted) out2 = out2.slice(0, e.start) + e.text + out2.slice(e.end);
   return out2;
 }
+function guessLang(text) {
+  const t = String(text || "");
+  const n = (re) => (t.match(re) || []).length;
+  const ko = n(/[가-힣]/g), kana = n(/[぀-ヿ]/g), han = n(/[一-鿿]/g), lat = n(/[A-Za-zÀ-ɏẠ-ỹ]/g);
+  const vi = n(/[ăđơưĂĐƠƯẠ-ỹ]/g);
+  const all = ko + kana + han + lat;
+  if (all < 2) return null;
+  if (ko / all >= 0.3) return "ko";
+  if (kana / all >= 0.1) return "ja";
+  if (han / all >= 0.3) return "zh";
+  if (lat / all >= 0.5) return vi >= 2 && vi / lat >= 0.03 ? "vi" : "en";
+  return null;
+}
 function canonicalLang(v) {
   const raw = norm(v).replace(/_/g, "-");
   if (!raw) return null;
@@ -8960,13 +8973,15 @@ function auditHtml(src, opts = {}) {
   if (htmlEl && isDoc) {
     const lang = attr(htmlEl, "lang");
     const given = opts.lang && canonicalLang(opts.lang);
-    if (!norm(lang)) report("R311E01", htmlEl, given && htmlEl.sourceCodeLocation ? { fix: { attr: "lang", from: lang ?? null, to: given } } : { note: htmlEl.sourceCodeLocation ? "--lang \uC744 \uC8FC\uBA74 \uACE0\uCE69\uB2C8\uB2E4" : "<html> \uD0DC\uADF8\uAC00 \uC6D0\uBB38\uC5D0 \uC5C6\uC74C" });
+    const bodyEl = kids(htmlEl).find((n) => n.tagName === "body");
+    const guessed = bodyEl && guessLang(textOf(bodyEl, ctx));
+    if (!norm(lang)) report("R311E01", htmlEl, !htmlEl.sourceCodeLocation ? { note: "<html> \uD0DC\uADF8\uAC00 \uC6D0\uBB38\uC5D0 \uC5C6\uC74C" } : given ? { fix: { attr: "lang", from: lang ?? null, to: given } } : guessed ? { fix: { attr: "lang", from: lang ?? null, to: guessed, source: "guess" }, note: "\uBCF8\uBB38 \uAE00\uC790\uB85C \uC9D0\uC791 \u2014 \uD2C0\uB9AC\uBA74 --lang \uC73C\uB85C" } : { note: "--lang \uC744 \uC8FC\uBA74 \uACE0\uCE69\uB2C8\uB2E4" });
     else {
       const c = canonicalLang(lang);
       const syntaxOnly = c && c.toLowerCase() !== norm(lang).toLowerCase();
       const mis = langMistake(lang);
       if (mis) report("R311E02", htmlEl, { fix: { attr: "lang", from: lang, to: mis }, note: `lang="${lang}" \uB294 \uD754\uD55C \uC798\uBABB(KWCAG 7.1.1)` });
-      else if (!c) report("R311E02", htmlEl, { note: `lang="${lang}"` });
+      else if (!c) report("R311E02", htmlEl, given || guessed ? { fix: { attr: "lang", from: lang, to: given || guessed, ...given ? {} : { source: "guess" } }, note: `lang="${lang}"` } : { note: `lang="${lang}"` });
       else if (syntaxOnly) report("R311E02", htmlEl, { fix: { attr: "lang", from: lang, to: c } });
     }
     const head = kids(htmlEl).find((n) => n.tagName === "head");
@@ -8984,7 +8999,8 @@ function auditHtml(src, opts = {}) {
       aiTitle = x.fix && x.fix.to;
     }
     const body = kids(htmlEl).find((n) => n.tagName === "body");
-    const hasH1 = all.some(([n]) => n.tagName === "h1" || norm(attr(n, "role")) === "heading" && norm(attr(n, "aria-level")) === "1");
+    const realH1 = (n) => ["none", "presentation"].includes(norm(attr(n, "role")).toLowerCase()) ? false : labelledBy(n, ctx) || norm(attr(n, "aria-label")) || textOf(n, ctx);
+    const hasH1 = all.some(([n]) => n.tagName === "h1" && realH1(n) || norm(attr(n, "role")) === "heading" && norm(attr(n, "aria-level")) === "1");
     const redirect = head && kids(head).some((n) => n.tagName === "meta" && norm(attr(n, "http-equiv")).toLowerCase() === "refresh" && /^\s*0+\s*(;|,|$)/.test(attr(n, "content") || ""));
     if (body && !hasH1 && !redirect) {
       const main2 = all.find(([n]) => n.tagName === "main" || norm(attr(n, "role")) === "main");
@@ -9115,7 +9131,7 @@ function auditHtml(src, opts = {}) {
       } else if (ARIA_ENUM[a.name] && norm(a.value) && !ARIA_ENUM[a.name].includes(norm(a.value).toLowerCase())) {
         const v = norm(a.value).toLowerCase();
         const to = /^(yes|on|1|y)$/.test(v) ? "true" : /^(no|off|0|n|none)$/.test(v) ? "false" : null;
-        report("R412E07", el, { note: `${a.name}="${a.value}"`, ...to && ARIA_ENUM[a.name].includes(to) ? { fix: { attr: a.name, from: a.value, to } } : {} });
+        report("R412E07", el, { note: `${a.name}="${a.value}"`, fix: to && ARIA_ENUM[a.name].includes(to) ? { attr: a.name, from: a.value, to } : { attr: a.name, from: a.value, to: null, remove: true } });
       }
     }
     for (const a of ["aria-labelledby", "aria-describedby"]) {
@@ -9136,8 +9152,10 @@ function auditHtml(src, opts = {}) {
       const lang = attr(el, "lang");
       const c = canonicalLang(lang), mis = langMistake(lang);
       if (mis) report("R312E01", el, { fix: { attr: "lang", from: lang, to: mis } });
-      else if (!c) report("R312E01", el, { note: `lang="${lang}"` });
-      else if (c.toLowerCase() !== norm(lang).toLowerCase()) report("R312E01", el, { fix: { attr: "lang", from: lang, to: c } });
+      else if (!c) {
+        const g = guessLang(textOf(el, ctx));
+        report("R312E01", el, { note: `lang="${lang}"`, fix: g ? { attr: "lang", from: lang, to: g, source: "guess" } : { attr: "lang", from: lang, to: null, remove: true } });
+      } else if (c.toLowerCase() !== norm(lang).toLowerCase()) report("R312E01", el, { fix: { attr: "lang", from: lang, to: c } });
     }
     if (t === "meta" && norm(attr(el, "http-equiv")).toLowerCase() === "refresh") {
       const m = /^\s*(\d+(?:\.\d+)?)/.exec(attr(el, "content") || "");
@@ -9172,14 +9190,14 @@ function auditHtml(src, opts = {}) {
     }
     if ((t === "ul" || t === "ol") && !norm(attr(el, "role"))) {
       const bad = kids(el).find((k) => !["li", "script", "template"].includes(k.tagName));
-      if (bad) report("R131E02", bad, { note: `<${bad.tagName}>` });
+      if (bad) report("R131E02", bad, { note: `<${bad.tagName}>`, ...has(bad, "role") ? {} : { fix: { attr: "role", from: null, to: "listitem" } } });
     }
     const hm = /^h([1-6])$/.exec(t);
     if (hm) {
       const al = /^\s*([1-6])\s*$/.exec(attr(el, "aria-level") || "");
       const level = al ? Number(al[1]) : Number(hm[1]);
       const empty = !labelledBy(el, ctx) && !norm(attr(el, "aria-label")) && !textOf(el, ctx);
-      if (empty) report("R246E01", el, level > 1 && !has(el, "role") ? { fix: { attr: "role", from: null, to: "none" } } : {});
+      if (empty) report("R246E01", el, !has(el, "role") ? { fix: { attr: "role", from: null, to: "none" } } : {});
       else {
         let eff = level;
         if (prevLevel && level > prevLevel + 1) {
@@ -9208,9 +9226,10 @@ function auditHtml(src, opts = {}) {
         const one = norm(ac).toLowerCase().split(" ");
         const to = one.length === 1 ? nearest(one[0], [...AC_FIELDS, ...AC_CONTACT]) : null;
         report("R135E01", el, { note: `autocomplete="${ac}"`, fix: to ? { attr: "autocomplete", from: ac, to } : { attr: "autocomplete", from: ac, to: null, remove: true } });
-      } else if (ac === void 0 && t === "input" && (type === "email" || type === "tel")) report("R135W01", el);
+      } else if (ac === void 0 && t === "input" && (type === "email" || type === "tel")) report("R135W01", el, { fix: { attr: "autocomplete", from: null, to: type } });
       if (t === "input" && type === "password") {
-        if (/return\s+false|preventDefault/.test(attr(el, "onpaste") || "")) report("R338E01", el);
+        const op = attr(el, "onpaste") || "";
+        if (/return\s+false|preventDefault/.test(op)) report("R338E01", el, /^\s*(return\s+false|(event|e)\.preventDefault\(\)(\s*;\s*return\s+false)?)\s*;?\s*$/.test(op) ? { fix: { attr: "onpaste", from: op, to: null, remove: true } } : { note: "\uB2E4\uB978 \uCF54\uB4DC\uB3C4 \uC788\uC5B4 \uC190\uC73C\uB85C" });
         if (ac === void 0 || ["off", "", "on"].includes(norm(ac).toLowerCase())) {
           const form = closest(el, (p) => p.tagName === "form") || doc;
           const n = [...walk2(form)].filter(([x]) => x.tagName === "input" && (attr(x, "type") || "").toLowerCase() === "password").length;
@@ -9242,7 +9261,10 @@ function auditHtml(src, opts = {}) {
     if (isLinkish || isButtonish) {
       const label = labelledBy(el, ctx) || norm(attr(el, "aria-label"));
       const vis = t === "input" ? norm(attr(el, "value")) : visText(el);
-      if (label && vis && /[\p{L}\p{N}]/u.test(vis) && !plain(label).includes(plain(vis))) report("R253E01", el, { note: `\uBCF4\uC774\uB294 \uAE00 "${vis.slice(0, 40)}" \xB7 \uC774\uB984 "${label.slice(0, 40)}"` });
+      if (label && vis && /[\p{L}\p{N}]/u.test(vis) && !plain(label).includes(plain(vis))) {
+        const own = !labelledBy(el, ctx) && norm(attr(el, "aria-label"));
+        report("R253E01", el, { note: `\uBCF4\uC774\uB294 \uAE00 "${vis.slice(0, 40)}" \xB7 \uC774\uB984 "${label.slice(0, 40)}"`, ...own ? { fix: { attr: "aria-label", from: attr(el, "aria-label"), to: `${vis}, ${own}` } } : {} });
+      }
     }
   }
   for (const group of radios.values()) {

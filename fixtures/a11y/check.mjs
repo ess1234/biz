@@ -70,16 +70,17 @@ try {
   const en = issuesOf(rep, 'index.html');
   check('check en: 찾은 코드', codes(en) === 'R111E01,R111E01,R111E04,R111E06,R131E06,R131E06,R131E06,R131E06,R131E06,R135W01,R241E02,R243E02,R246W01,R311E02,R332W01,R412E01,R412E01,R412E02', codes(en));
   check('check en: 고칠 수 있음 = lang 형식 · 링크 이미지 · 파일 이름 alt · 꾸밈 · 단순 표 th 3 · tabindex · 건너뛰기 링크 · h1 · 역할 오타',
-    codes(en, 'fixable') === 'R111E01,R111E04,R111E06,R131E06,R131E06,R131E06,R241E02,R243E02,R246W01,R311E02,R412E02', codes(en, 'fixable'));
-  check('check en: 추정 고침은 source guess(h1 · 역할 오타)', en.filter((i) => i.fix && i.fix.source === 'guess').map((i) => i.code).sort().join() === 'R246W01,R412E02'
+    codes(en, 'fixable') === 'R111E01,R111E04,R111E06,R131E06,R131E06,R131E06,R135W01,R241E02,R243E02,R246W01,R311E02,R412E02', codes(en, 'fixable'));
+  check('check en: 추정 고침은 source guess(이메일 autocomplete · h1 · 역할 오타)', en.filter((i) => i.fix && i.fix.source === 'guess').map((i) => i.code).sort().join() === 'R135W01,R246W01,R412E02'
     && en.find((i) => i.code === 'R412E02').fix.to === 'button' && en.find((i) => i.code === 'R246W01').fix.to === 'Camp Shop');
-  check('check en: 병합 셀 표 · 로컬 이미지 · 이름 없는 버튼 · iframe · 이메일 autocomplete 는 손으로', codes(en, 'manual') === 'R111E01,R131E06,R131E06,R135W01,R332W01,R412E01,R412E01', codes(en, 'manual'));
+  check('check en: 병합 셀 표 · 로컬 이미지 · 이름 없는 버튼 · iframe 은 손으로', codes(en, 'manual') === 'R111E01,R131E06,R131E06,R332W01,R412E01,R412E01', codes(en, 'manual'));
   check('check en: 사람이 쓴 정상 alt 는 문제 아님', !en.some((i) => i.snippet.includes(B)));
   check('check en: 설명 언어는 페이지 lang(en_US → en)', en.find((i) => i.code === 'R111E04').fix.to === 'Orange mug');
   const ko = issuesOf(rep, 'ko/index.html');
   check('check ko: 빈 title · alt 없음(ko 설명) · 참조되는 중복 id · 빈 링크', codes(ko) === 'R111E01,R242E02,R244E03,R246W01,R412W02' && ko.find((i) => i.code === 'R111E01').fix.to === '주황 머그컵', codes(ko));
   const nl = issuesOf(rep, 'nolang.html');
-  check('check: --lang 없으면 <html lang> 은 손으로(추측하지 않음)', nl.find((i) => i.code === 'R311E01').status === 'manual', codes(nl));
+  const nl1 = nl.find((i) => i.code === 'R311E01');
+  check('check: --lang 없으면 <html lang> 은 본문 글자로 짐작(추정, "Hello" → en)', nl1.status === 'fixable' && nl1.fix.to === 'en' && nl1.fix.source === 'guess', JSON.stringify(nl1));
   check('check: 줄 번호', en.find((i) => i.code === 'R243E02').line === 23, String(en.find((i) => i.code === 'R243E02').line));
   check('API 키는 Authorization: ApiKey 로만 · 출력에 키 없음', [...seen.auth].every((a) => a === `ApiKey ${KEY}`) && !r.out.includes(KEY));
 
@@ -89,14 +90,14 @@ try {
   /* ───────── fix --dry-run ───────── */
   r = await run(['a11y', 'fix', d, '--api-base', base, '--cache-dir', join(work, 'c1'), '--dry-run', '--json']);
   rep = json(r);
-  check('fix --dry-run: 고칠 예정만 · 쓰지 않음', rep.dryRun && rep.totals.fixed === 13 && rep.changedPages === 3 && (await read(d, 'index.html')) === before, `fixed=${rep.totals.fixed} changed=${rep.changedPages}`);
+  check('fix --dry-run: 고칠 예정만 · 쓰지 않음', rep.dryRun && rep.totals.fixed === 15 && rep.changedPages === 3 && (await read(d, 'index.html')) === before, `fixed=${rep.totals.fixed} changed=${rep.changedPages}`);
 
   /* ───────── fix --lang en ───────── */
   d = await fresh('fix');
   const reqBefore = seen.requests;
   r = await run(['a11y', 'fix', d, '--api-base', base, '--cache-dir', join(work, 'c2'), '--lang', 'en', '--json']);
   rep = json(r);
-  check('fix: 종료 0 · 고침 14(nolang 포함) · 바뀐 페이지 3', r.code === 0 && rep.totals.fixed === 14 && rep.changedPages === 3, `fixed=${rep.totals.fixed} changed=${rep.changedPages}`);
+  check('fix: 종료 0 · 고침 15(nolang 포함) · 바뀐 페이지 3', r.code === 0 && rep.totals.fixed === 15 && rep.changedPages === 3, `fixed=${rep.totals.fixed} changed=${rep.changedPages}`);
   check('fix: 설명은 언어별 1회씩 요청(en · ko)', seen.requests - reqBefore === 2, `requests=${seen.requests - reqBefore}`);
   const h = await read(d, 'index.html');
   check('fix: lang en_US → en-US', h.includes('<html lang="en-US">'));
@@ -110,7 +111,7 @@ try {
   check('fix: tabindex 5 → 0', h.includes('<div tabindex="0">focus me</div>'));
   check('fix: 건너뛰기 링크 → 있는 main id · 역할 오타 buton → button · 안 보이는 h1 에 <title>', h.includes('<a href="#main">Skip to content</a>') && h.includes('<div role="button">x</div>')
     && /<main id="main"><h1 style="position:absolute;[^"]*">Camp Shop<\/h1>content<\/main>/.test(h));
-  const undo = (x) => strip(x).replace('href="#main">Skip', 'href="#content">Skip').replace('role="button">x', 'role="buton">x').replace(/<h1 style="[^"]*">Camp Shop<\/h1>/, '');
+  const undo = (x) => strip(x).replace('href="#main">Skip', 'href="#content">Skip').replace('role="button">x', 'role="buton">x').replace(/<h1 style="[^"]*">Camp Shop<\/h1>/, '').replace(' autocomplete="email"', '');
   check('fix: 고친 자리 밖은 한 글자도 안 바뀜(주석 · 공백)', h.includes('<!-- 손대면 안 되는 서식:   공백   그대로 -->') && h.split('\n').length === before.split('\n').length
     && undo(h) === strip(before));
   check('fix: --lang 이 있으면 <html lang> 넣음', (await read(d, 'nolang.html')).includes('<html lang="en">'));
@@ -140,7 +141,7 @@ try {
   check('ai: iframe 은 src 를 href 로 · 주변 글', enBody.body.items.find((i) => i.kind === 'iframe').href === 'https://maps.example.test/embed');
   const ha = await read(d, 'index.html');
   check('ai: 버튼 aria-label · iframe title · 입력 aria-label(이스케이프)', ha.includes('<button aria-label="Close"></button>') && ha.includes('<iframe src="https://maps.example.test/embed" title="Store map"></iframe>')
-    && ha.includes('<input type="email" placeholder="Email" aria-label="Email &quot;address&quot; &lt;x>">'), (ha.match(/<input type="email"[^>]*>/) || [''])[0]);
+    && /<input type="email" placeholder="Email"( autocomplete="email")? aria-label="Email &quot;address&quot; &lt;x>"( autocomplete="email")?>/.test(ha), (ha.match(/<input type="email"[^>]*>/) || [''])[0]);
   const ka = await read(d, 'ko/index.html');
   check('ai ko: 빈 <title> 채움 · 빈 링크 aria-label', ka.includes('<title>캠프 상점</title>') && ka.includes('<a href="/empty" aria-label="빈 곳으로 가는 링크"></a>'));
   check('ai: 사람용 출력에 (AI) 표시', (await run(['a11y', 'fix', await fresh('ai-human'), '--api-base', base, '--cache-dir', join(work, 'c3'), '--ai'])).stdout.includes('(AI)'));
@@ -157,7 +158,7 @@ try {
   r = await run(['a11y', 'fix', d, '--api-base', base, '--cache-dir', join(work, 'c4'), '--lang', 'en', '--ai', '--json']);
   rep = json(r);
   aiMode = 'ok';
-  check('ai 409(AI 꺼짐): 종료 0 · 경고 · AI 문구 0 · 다른 수정은 그대로', r.code === 0 && rep.totals.ai === 0 && /AI_DISABLED/.test(rep.ai.error) && rep.totals.fixed === 14 && r.out.includes('받지 못했습니다'),
+  check('ai 409(AI 꺼짐): 종료 0 · 경고 · AI 문구 0 · 다른 수정은 그대로', r.code === 0 && rep.totals.ai === 0 && /AI_DISABLED/.test(rep.ai.error) && rep.totals.fixed === 15 && r.out.includes('받지 못했습니다'),
     `fixed=${rep.totals.fixed} err=${rep.ai.error}`);
   const nb = ai.bodies.length;
   r = await run(['a11y', 'fix', await fresh('ai-nokey'), '--api-base', base, '--no-cache', '--ai', '--json'], { IMAGEMETA_API_KEY: '' });
@@ -245,7 +246,7 @@ try {
   check('추가 규칙: 0초 리디렉션은 문제 아님', issuesOf(rep, 'redirect.html').length === 0, codes(issuesOf(rep, 'redirect.html')));
   check('추가 규칙: 기준 24개(KWCAG 로 더한 3.2.5 · 4.1.1 포함) · AA 표시', new Set(Object.values((await import('../../packages/core/src/a11y.js')).RULES).map((x) => x.sc)).size === 24
     && rep.byCode.R135E01.sc === '1.3.5');
-  check('추가 규칙: 고칠 수 있는 것 12 · 모르는 lang 값은 손으로', codes(more, 'fixable') === 'R131E01,R131W01,R135E01,R211E01,R211W01,R246E01,R312E01,R338W01,R412E04,R412E05,R412E06,R412E07' && more.find((i) => i.code === 'R312E01' && i.status === 'fixable').fix.to === 'en-GB', codes(more, 'fixable'));
+  check('추가 규칙: 고칠 수 있는 것 16 · 모르는 lang 값은 글자로 짐작하거나 지움', codes(more, 'fixable') === 'R131E01,R131E02,R131W01,R135E01,R211E01,R211W01,R246E01,R253E01,R312E01,R312E01,R338E01,R338W01,R412E04,R412E05,R412E06,R412E07' && more.find((i) => i.code === 'R312E01' && i.status === 'fixable').fix.to === 'en-GB', codes(more, 'fixable'));
   r = await run(['a11y', 'fix', d, '--no-meta', '--json']);
   const hm = await read(d, 'more.html');
   check('추가 규칙 fix: <p lang="en-GB"> · 다시 돌리면 고칠 것 0', hm.includes('<p lang="en-GB">Colour</p>') && json(await run(['a11y', 'fix', d, '--no-meta', '--json'])).totals.fixed === 0);
@@ -311,6 +312,20 @@ try {
       (m.match(/<span onmouseover[^>]*>|<input type="password"[^>]*>|<a href="\/hidden"[^>]*>/g) || []).join(' '));
   }
 
+  {   // 12-04 검토 뒤 더 고침(more.html — 위에서 fix 함)
+    const m = await read(join(work, 'more'), 'more.html');
+    check('검토 고침: ul 안 div → role=listitem · aria-label 앞에 보이는 글 · 모르는 lang 은 지움 · 막기만 하는 onpaste 지움',
+      m.includes('<div role="listitem">bad</div>') && m.includes('<a href="/cart" aria-label="Cart, Shopping bag">Cart</a>') && m.includes('<p>x</p>')
+      && !m.includes('onpaste'), (m.match(/<div role="listitem">[^<]*|<a href="\/cart"[^>]*>|<p[^>]*>x|onpaste="[^"]*"/g) || []).join(' '));
+  }
+  d = await fresh('h1empty');
+  await writeFile(join(d, 'h1e.html'), '<!doctype html><html><head><title>Tienda</title></head><body><h1></h1><p lang="??">안녕하세요 반가워요</p><span aria-live="loud">x</span><p>Hola, bienvenidos a la tienda</p></body></html>');
+  r = await run(['a11y', 'fix', d, '--no-meta', '--json']);
+  const he = await read(d, 'h1e.html');
+  check('검토 고침: 빈 h1 → role=none + 안 보이는 h1(<title>) · 요소 lang ?? → 글자로 ko · 틀린 aria 값 지움 · <html lang> 짐작',
+    he.includes('<h1 role="none"></h1>') && /<body><h1 style="[^"]*">Tienda<\/h1>/.test(he) && he.includes('<p lang="ko">') && he.includes('<span>x</span>') && /<html lang="(en|ko)">/.test(he), he);
+  check('검토 고침: 다시 돌리면 고칠 것 0', json(await run(['a11y', 'fix', d, '--no-meta', '--json'])).totals.fixed === 0);
+
   /* ───────── 설명 서버 장애 · --no-meta · 주소 없음 ───────── */
   d = await fresh('fail');
   fail500 = true;
@@ -318,7 +333,7 @@ try {
   fail500 = false;
   rep = json(r);
   const hf = await read(d, 'index.html');
-  check('서버 500: 종료 0 · 경고 · 설명 없이 고칠 것만(lang · 꾸밈 · scope 3 · tabindex · 건너뛰기 · 역할 · h1 2)', r.code === 0 && rep.meta.error && rep.totals.fixed === 10 && r.out.includes('받지 못했습니다')
+  check('서버 500: 종료 0 · 경고 · 설명 없이 고칠 것만(lang · 꾸밈 · scope 3 · tabindex · 건너뛰기 · 역할 · h1 2 · 이메일 · nolang 짐작)', r.code === 0 && rep.meta.error && rep.totals.fixed === 12 && r.out.includes('받지 못했습니다')
     && !tag(hf, A).includes('alt=') && hf.includes('<html lang="en-US">'), `fixed=${rep.totals.fixed}`);
   check('서버 500: 출력에 키 없음', !r.out.includes(KEY));
 

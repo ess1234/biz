@@ -6,8 +6,8 @@ import { createServer } from 'node:http';
 const port = Number(process.argv[2] || 5198);
 const KEY = 'pk_' + 'a'.repeat(24);
 const ALLOWED = ['http://localhost:5199', 'http://127.0.0.1:5199'];
-const TEXT = { ko: { title: '테스트 페이지', link: '장바구니 보기', button: '닫기', iframe: '매장 위치 지도', label: '이메일 주소', area: '본사 위치' },
-  en: { title: 'Test page', link: 'View cart', button: 'Close', iframe: 'Store map', label: 'Email address', area: 'Head office' } };
+const TEXT = { ko: { title: '테스트 페이지', link: '장바구니 보기', button: '닫기', iframe: '매장 위치 지도', label: '이메일 주소', area: '본사 위치', image: '재활용 표시' },
+  en: { title: 'Test page', link: 'View cart', button: 'Close', iframe: 'Store map', label: 'Email address', area: 'Head office', image: 'Recycled badge' } };
 let log = [];
 const store = new Map();
 
@@ -44,7 +44,7 @@ createServer((req, res) => {
     let generated = 0;
     const items = body.items.map((it, i) => {
       const fp = fpOf(body.lang, body.page.path, it);
-      if (!store.has(fp)) { store.set(fp, it.name === '더보기' ? '더보기 공지사항' : it.name === '+' ? '수량 늘리기' : it.name === '−' ? '수량 줄이기' : base[it.kind]); generated++; }
+      if (!store.has(fp)) { store.set(fp, it.name === '더보기' ? '더보기 공지사항' : it.name === '구매' ? (it.href === '/buy/tent' ? '구매 텐트' : '구매 침낭') : it.name === '+' ? '수량 늘리기' : it.name === '−' ? '수량 줄이기' : base[it.kind]); generated++; }
       return { i, text: store.get(fp) };
     });
     entry.generated = generated;

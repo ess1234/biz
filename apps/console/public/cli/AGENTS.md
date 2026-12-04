@@ -97,10 +97,13 @@ node imagemeta.mjs inject dist
 ```html
 <script src="https://biz.dossai.app/js/imagemeta-0.1.0.min.js" data-key="pk_…" data-lang="ko" data-api="https://biz.dossai.app/t23/v1" data-a11y defer></script>
 ```
-`data-a11y` 가 있으면 방문자 브라우저에서 AI 없이 접근성도 고칩니다(꾸밈 이미지 `alt=""` · 0 보다 큰 `tabindex` → 0 · 단순한 표 `th scope` · `lang` 형식(`<html>` · 요소 모두),
-`<html lang>` 이 없으면 `data-lang` 값 · `onclick` 만 있는 div · span 을 키보드로 쓰게 `tabindex="0"` · `role` · Enter/Space). 고친 요소에 `data-a11y-fix` 가 붙습니다.
+`data-a11y` 가 있으면 방문자 브라우저에서 AI 없이 접근성도 고칩니다 — 6번 CLI `a11y fix` 와 같은 기준(화면 모양 · 동작은 그대로)입니다.
+꾸밈 이미지 `alt=""` · 0 보다 큰 `tabindex` → 0 · 단순한 표 `th scope` · `lang` 형식(`kr` → `ko` 포함, `<html lang>` 이 없으면 `data-lang` 값) ·
+`onclick` 만 있는 div · span 을 키보드로(`tabindex="0"` · `role` · Enter/Space) · 마우스 전용 이벤트에 onfocus/onblur · 잘못 쓴 aria · role · 빈 iframe 제목 ·
+추정으로 안 보이는 h1(`<title>` 글, 나중에 진짜 h1 이 그려지면 뺌) · 건너뛴 제목 단계 `aria-level` · 새 창 링크 `title` · 비밀번호 `autocomplete`.
+고친 요소에 `data-a11y-fix` 가 붙습니다. 접근성 코드는 `data-a11y` 가 있을 때만 같은 곳에서 따로 받습니다(`imagemeta-0.1.0.a11y.min.js`, SRI 고정 — CSP 를 쓰면 같은 출처라 따로 열 것 없음).
 (`addEventListener` 로 단 클릭은 스크립트가 알 수 없어 고치지 않습니다 — `<button>` 으로 바꾸세요.)
-`data-a11y="ai"` 로 쓰면 문구도 채웁니다(빈 페이지 제목 · 이름 없거나 ×, » 같은 기호뿐인 링크 · 버튼 · iframe 제목 · 입력 레이블 · "더보기" · "자세히" 처럼 목적이 없는 링크 — 보이는 글로 시작하는 이름, 예: "더보기 공지사항").
+`data-a11y="ai"` 로 쓰면 문구도 채웁니다(빈 페이지 제목 · 이름 없거나 ×, » 같은 기호뿐인 링크 · 버튼 · iframe 제목 · 입력 레이블 · "더보기" · "자세히" 처럼 목적이 없는 링크 · 같은 글인데 목적지가 다른 링크 — 보이는 글로 시작하는 이름, 예: "더보기 공지사항" · 아이콘 그림 · 라디오 묶음 이름).
 DOSSAI 가 요소마다 한 번 지어 저장하고, 다음 방문부터는 저장된 문구만 받아 씁니다(방문마다 AI 를 부르지 않음. 받은 문구는 엣지 10분 · 방문자 브라우저 6시간 기억해 방문마다 서버도 부르지 않음). 워크스페이스 AI 분석이 켜져 있어야 하고,
 요소 태그 · 주변 글 300자 · 페이지 제목 · h1 · 설명을 DOSSAI 서버로 보내므로 **사용자에게 먼저 묻고** 넣으세요. 로그인한 사람 정보가 보이는 곳은
 `data-a11y-skip` 을 붙인 요소로 감싸면 보내지 않습니다. 빌드가 있는 사이트라면 6번(빌드 결과 고치기)이 더 확실합니다 — 검색엔진 · 검사기도 고친 HTML 을 봅니다.
@@ -134,11 +137,14 @@ node imagemeta.mjs a11y fix dist                   # 고침
   그 밖에 `kr` · `korean` → `ko` · 같은 속성 두 번이면 뒤엣것 지움 · 잘못된 aria 값(`yes` → `true`) · 없는 id 참조 지움 · aria 이름 오타(`aria-lable`) ·
   빈 iframe `title="빈 프레임"` · 마우스 전용 이벤트에 onfocus/onblur · 링크 글과 같은 이미지 alt → `alt=""` · 건너뛰기 링크 대상 · 빈 th · li 묶음 `role="list"`.
 - **추정으로 고치는 것(보고에 `(추정)`)**: h1 이 없으면 화면에 안 보이는 h1 에 `<title>` 글 · 건너뛴 제목 단계 `aria-level` · 역할 오타(`role="buton"`) ·
-  첫 줄이 th 아닌 표 `columnheader` · 새 창 링크 `title="새 창"` · 비밀번호 `autocomplete`(칸 하나면 current-, 둘 이상이면 new-password).
+  첫 줄이 th 아닌 표 `columnheader` · 새 창 링크 `title="새 창"` · 비밀번호 `autocomplete`(칸 하나면 current-, 둘 이상이면 new-password) ·
+  이메일 · 전화 칸 `autocomplete` · 목록 안 li 아닌 요소 `role="listitem"` · aria-label 앞에 보이는 글(`aria-label="장바구니, 쇼핑백"`) ·
+  막기만 하는 비밀번호 `onpaste` 지움 · 모르는 요소 lang 은 글자로 짐작(안 되면 지움) · 빈 h1 `role="none"` + 안 보이는 h1.
   보이는 것은 바뀌지 않지만 짐작이므로, `--dry-run` 결과에서 `(추정)` 줄은 사용자에게 보여 주세요.
 - 경고(W)는 사람이 판단할 것입니다 — 예: R133W01 "오른쪽 버튼" 같은 글, R244W01 "더보기" 링크(같은 문단에 목적이 있으면 괜찮음).
   aria-label 을 넣을 때는 **보이는 글로 시작하게** 쓰세요(예: 보이는 글 "더보기" → `aria-label="더보기 — 공지사항"`). 아니면 R253E01 이 됩니다.
-- `<html lang>` 이 없으면(R311E01) **페이지 언어를 사용자에게 물어보고** `--lang en` 처럼 주세요. 짐작해서 넣지 마세요.
+- `<html lang>` 이 없으면(R311E01) 본문 글자로 짐작해 넣습니다(추정 — 한글 ko · 가나 ja · 한자 zh · 그 밖의 라틴 글자는 en, 그래서 스페인어 · 프랑스어 페이지도 en).
+  **페이지 언어를 사용자에게 물어보고** `--lang es` 처럼 주는 것이 가장 정확합니다.
 - **`--ai` 를 붙이면** 페이지 제목 · 빈 링크 · 버튼 이름 · 기호뿐인 이름(×, », ☰) · iframe title · 입력 레이블 · "더보기" 링크(보이는 글로 시작, 예 "더보기 공지사항") ·
   아이콘 svg · object 이름 · 라디오 묶음 이름 · 같은 글인데 목적지가 다른 링크 문구를 DOSSAI 가 지어 넣습니다
   (보고에 `(AI)`). API 키가 있어야 하고, 워크스페이스 AI 분석이 켜져 있어야 합니다. 페이지 글 일부를 DOSSAI 서버로 보내므로
