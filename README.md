@@ -59,6 +59,17 @@ IMAGEMETA_API_KEY=<읽기 API 키> npx imagemeta inject out --api-base https://<
 
 ## 접근성 진단 · 수정 — `imagemeta a11y` (WCAG 2.2, 12-02)
 
+흐름 한눈에(12-04):
+
+| | CLI — 빌드 때 HTML 을 고침 | 페이지 스크립트 — 방문자 브라우저에서 고침 |
+|---|---|---|
+| 언제 | 빌드 스크립트에 `inject` · `a11y fix` 를 넣으면 빌드마다 | 방문자가 페이지를 열 때마다 |
+| 이미지 대체 텍스트 | DOSSAI 이미지(`/i/{id}`)만 분석해 둔 설명으로 alt | 같음 — 방문 때 메타 API 로 받아 alt |
+| AI 없는 고침 | 1단계(답이 하나) · 2단계(추정) — 화면 모양 · 동작은 그대로 | 같은 고침을 브라우저가(서버 안 부름 · 저장 안 함), 화면이 바뀌면 다시 맞춤 |
+| AI 문구 | `--ai` 일 때만, `/a11y:suggest`(저장 안 함) → `.cache/imagemeta.a11y.json` 에 남아 다음 빌드는 안 물음 | `data-a11y="ai"` 일 때, 첫 방문자 브라우저가 `/a11y:texts` 로 묻고 서버가 요소마다 한 번 지어 `a11y_texts` 에 저장 |
+| 다음 사용자 | 고친 HTML 이 배포됨 | AI 를 부르지 않고 저장된 문구를 받음(엣지 10분 · 브라우저 6시간), 콘솔에서 고치면 그 문구로 |
+| 누가 보나 | 모두(스크린리더 · 검색엔진 · 검사기) | 브라우저 사용자 — HTML 원문을 읽는 크롤러 · 검사기는 못 볼 수 있음 |
+
 ```bash
 imagemeta a11y check dist                 # 찾기만(쓰지 않음)
 imagemeta a11y fix dist --lang en --dry-run
@@ -73,7 +84,7 @@ imagemeta a11y fix dist --lang en         # 정해진 것만 고침 → 그다�
 - 기호뿐인 이름(12-03): 글자 · 숫자가 없는 링크 이름(», → — R244E01 오류) · 버튼 이름(×, ☰, + — R412W03 경고, `role=button|link` 요소 · input submit · reset 값 포함). 'X' 같은 글자 하나 · aria-label 이 있으면 잡지 않음.
 - `fix --ai`(2단계): 페이지 제목(R242) · 빈 링크(R244E03) · 기호뿐인 이름(R244E01 · R412W03) · 버튼 · iframe 이름(R412E01) · 입력 레이블(R332) · area alt(R111E02) 문구를 dos `POST /a11y:suggest` 가 짓는다(페이지당 묶음 40개, 페이지 제목 · h1 · 글 1,500자와 요소 태그 · 주변 글을 보냄). 넣는 자리: `<title>` 글 · iframe `title` · area `alt` · 나머지 `aria-label`. 같은 요소(코드 · 태그 · 주변 글 · 언어)는 사이트 전체에서 한 번만 묻고 `.cache/imagemeta.a11y.json` 에 둔다(내용 해시라 기한 없음). API 키(assets:write) · 워크스페이스 AI 분석 켜짐이 필요하고, 못 받으면 경고만(받은 것까지 씀). 원가는 usage `analyses_usd` — 고객용 지표 · 한도는 아직 없음(새 지표는 DB 제약 변경 필요). 실측(12-03, dos/scripts/biz_a11y_ai_scenario.py 13/13) 2쪽 · 문구 8 · 약 1.2원(페이지당 약 0.6원).
 - 페이지 스크립트 `data-a11y`(12-03): 같은 auto 수정(꾸밈 이미지 `alt=""` · tabindex>0 → 0 · 단순한 표 th scope · lang 형식(html · 요소, 요소 lang 은 12-03 원문 규칙 R312E01 과 같음), lang 없으면 직접 적은 `data-lang`)을 방문자 브라우저 DOM 에 한다. 나중에 붙는 요소도 MutationObserver 로. 고친 요소에 `data-a11y-fix`. 꾸밈 이미지는 메타 alt 를 넣지 않는다. 문구(AI)는 안 함 · 원문 HTML 을 읽는 검사기 · 크롤러는 못 봄. 넣지 않으면 예전과 같음(콘솔 스니펫에는 기본으로 넣음). 검사 페이지 `fixtures/pagescript-a11y/`(브라우저로 열어 봄).
-- 페이지 스크립트 `data-a11y="ai"`(12-03): 문구가 필요한 요소(빈 제목 · 이름 없거나 기호뿐인 링크 · 버튼 · iframe · 입력 레이블 · area)를 dos `POST /a11y:texts?key=pk_…`(text/plain JSON — 사전 요청 없음)로 묻는다. 서버는 사이트 키 + 허용 출처만 받고, 요소 지문(종류 · 언어 · 시작 태그 · 기호 이름 · href, 제목은 경로 · h1)을 스스로 만들어 `a11y_texts`(biz_0010)에서 찾고 없는 것만 한 번 짓는다 — 다음 방문은 읽기만. 주변 글은 지문에 넣지 않는다(방문마다 바뀌는 글이 AI 를 다시 부르지 않게). 보내는 것: 시작 태그(value · style · 상태 aria 뺌) · 주변 글 300자 · 경로 · 제목 · h1 · 설명(본문 전체는 안 보냄), `data-a11y-skip` 안은 요소도 주변 글도 안 보냄. 원가 상한: 워크스페이스 월 `T23_A11Y_TEXTS_MONTH`(기본 2,000개) · 요청당 40개 · IP 분당 600. 검사: `fixtures/pagescript-a11y/ai.html` + `node fake-api.mjs`(가짜 서버 5198), dos `tests/t23/test_a11y_texts.py`.
+- 페이지 스크립트 `data-a11y="ai"`(12-03): 문구가 필요한 요소(빈 제목 · 이름 없거나 기호뿐인 링크 · 버튼 · iframe · 입력 레이블 · area, 12-04 부터 아이콘 svg · object · embed 는 kind `image`)를 dos `POST /a11y:texts?key=pk_…`(text/plain JSON — 사전 요청 없음)로 묻는다. 서버는 사이트 키 + 허용 출처만 받고, 요소 지문(종류 · 언어 · 시작 태그 · 기호 이름 · href, 제목은 경로 · h1)을 스스로 만들어 `a11y_texts`(biz_0010, kind `image` 는 biz_0012 — 없으면 그 묶음 저장이 통째로 실패)에서 찾고 없는 것만 한 번 짓는다 — 다음 방문은 읽기만. 주변 글은 지문에 넣지 않는다(방문마다 바뀌는 글이 AI 를 다시 부르지 않게). 보내는 것: 시작 태그(value · style · 상태 aria 뺌) · 주변 글 300자 · 경로 · 제목 · h1 · 설명(본문 전체는 안 보냄), `data-a11y-skip` 안은 요소도 주변 글도 안 보냄. 원가 상한: 워크스페이스 월 `T23_A11Y_TEXTS_MONTH`(기본 2,000개) · 요청당 40개 · IP 분당 600. 검사: `fixtures/pagescript-a11y/ai.html` + `node fake-api.mjs`(가짜 서버 5198), dos `tests/t23/test_a11y_texts.py`.
 - 고침 넓힘 · 모듈 분리(12-04): CLI `fix` 는 화면 모양 · 동작을 바꾸지 않는 것은 고친다(성공 기준 24개 · 코드 59개, KWCAG 2.2 추가 항목 포함) — 1단계(답이 하나: onclick 만 있는 div · span 키보드 · kr → ko · 같은 속성 두 번 · 잘못된 aria 값 · aria 이름 오타 · 빈 iframe title · 마우스 전용 이벤트에 onfocus/onblur 등)와 2단계(추정, 보고에 `(추정)`: 안 보이는 h1 · 건너뛴 제목 단계 aria-level · 역할 오타 · 새 창 링크 title · 비밀번호 · 이메일 · 전화 autocomplete · `<html lang>` 글자로 짐작 등). `--ai` 에 "더보기" 링크(보이는 글로 시작) · 아이콘 svg · object · 라디오 묶음 이름 · 같은 글 다른 목적지 링크 추가. 페이지 스크립트는 같은 1·2단계를 `packages/pagescript/src/a11y.js`(따로 받는 모듈)에서 한다 — 화면이 바뀌면 되돌리거나 다시 맞춤(진짜 h1 이 그려지면 넣은 h1 을 뺌 · 제목 단계는 매번 다시), 없는 id 참조는 지우지 않음. 차이는 a11y.js 머리 주석 · `../doc/biz-dev-15-a11y.html`.
 - 방문마다 드는 비용 줄이기(12-03): 페이지 스크립트는 ① 받은 문구를 localStorage `imagemeta.a11y` 에 6시간 ② `GET /a11y:texts?key=&o=<출처>&q=<지문 재료 JSON, 주변 글 없음>` 로 먼저 읽기 — 모두 있으면 dos 가 `public, s-maxage=600` 이라 엣지가 캐시(출처는 주소에: Vercel 엣지가 Vary: Origin 을 키로 보장 안 함) ③ `missing` 만 POST(주변 글 포함, 짓기). AI 꺼짐 · 상한(`ai_off` · `limit`)이면 1시간 묻지 않음. dos 는 못 지은 요소를 `model=skip` 행으로 7일 기억(방문마다 AI 재호출 방지, 콘솔 목록엔 안 보임), 워크스페이스 월 요청 상한 `T23_A11Y_REQUESTS_MONTH`(기본 100,000, usage `a11y_requests` — biz_0011). 검사: `fixtures/pagescript-a11y/ai.html` + `fake-api.mjs`(GET 지원).
 - CI 에서 `--ai` 를 쓰면 빌드마다 새 환경이라 캐시가 사라져 매번 다시 묻는다 — 안내(AGENTS.md 6번 · /cli)는 `.cache/imagemeta.a11y.json` 커밋(권장, `.gitignore` 예외) 또는 CI 캐시(actions/cache 예)를 권한다.
