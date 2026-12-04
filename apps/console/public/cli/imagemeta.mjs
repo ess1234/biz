@@ -8521,11 +8521,11 @@ var RULES = {
   R111E03: { sc: "1.1.1", level: "A", severity: "error", fix: "meta", title: "input[type=image] \uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC74C", suggestion: '\uBC84\uD2BC \uB3D9\uC791(\uC608: "\uAC80\uC0C9")\uC744 alt \uB85C \uB123\uC73C\uC138\uC694.' },
   R111E04: { sc: "1.1.1", level: "A", severity: "error", fix: "meta", title: "\uB9C1\uD06C \xB7 \uBC84\uD2BC \uC548 \uC774\uBBF8\uC9C0\uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC5B4 \uC774\uB984\uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uC774\uBBF8\uC9C0 alt \uC5D0 \uB9C1\uD06C \uBAA9\uC801(\uC774\uB3D9\uD560 \uACF3)\uC744 \uB123\uC73C\uC138\uC694." },
   R111E06: { sc: "1.1.1", level: "A", severity: "error", fix: "meta", title: "\uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uD30C\uC77C \uC774\uB984\uC774\uAC70\uB098 \uC758\uBBF8 \uC5C6\uB294 \uB2E8\uC5B4\uC784", suggestion: '"\uC774\uBBF8\uC9C0" \xB7 "photo" \xB7 \uD30C\uC77C \uC774\uB984 \uB300\uC2E0 \uC774\uBBF8\uC9C0\uAC00 \uC804\uD558\uB294 \uB0B4\uC6A9\uC744 \uC4F0\uC138\uC694.' },
-  R131E05: { sc: "1.3.1", level: "A", severity: "error", fix: "manual", title: "\uB370\uC774\uD130 \uD45C\uC5D0 th \uC140\uC774 \uC5C6\uC74C", suggestion: '\uBA38\uB9AC\uAE00 \uC140\uC744 <th> \uB85C \uB9CC\uB4E4\uAC70\uB098, \uBC30\uCE58\uC6A9 \uD45C\uB77C\uBA74 role="presentation" \uC744 \uB123\uC73C\uC138\uC694.' },
+  R131E05: { sc: "1.3.1", level: "A", severity: "error", fix: "guess", title: "\uB370\uC774\uD130 \uD45C\uC5D0 th \uC140\uC774 \uC5C6\uC74C", suggestion: '\uBA38\uB9AC\uAE00 \uC140\uC744 <th> \uB85C \uB9CC\uB4E4\uAC70\uB098, \uBC30\uCE58\uC6A9 \uD45C\uB77C\uBA74 role="presentation" \uC744 \uB123\uC73C\uC138\uC694.' },
   R131E06: { sc: "1.3.1", level: "A", severity: "error", fix: "auto", title: "th \uC5D0 scope \uAC00 \uC5C6\uC74C", suggestion: '\uC5F4 \uBA38\uB9AC\uAE00\uC740 scope="col", \uD589 \uBA38\uB9AC\uAE00\uC740 scope="row".' },
   R131E07: { sc: "1.3.1", level: "A", severity: "error", fix: "auto", title: "th \uC758 scope \uAC12\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC74C", suggestion: "scope \uB294 col \xB7 row \xB7 colgroup \xB7 rowgroup \uC911 \uD558\uB098." },
-  R131E08: { sc: "1.3.1", level: "A", severity: "error", fix: "manual", title: "th \uAC00 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uBA38\uB9AC\uAE00 \uC140\uC5D0 \uADF8 \uC5F4 \xB7 \uD589\uC744 \uC124\uBA85\uD558\uB294 \uAE00\uC744 \uB123\uC73C\uC138\uC694." },
-  R241E02: { sc: "2.4.1", level: "A", severity: "error", fix: "manual", title: "\uAC74\uB108\uB6F0\uAE30 \uB9C1\uD06C\uC758 \uB300\uC0C1\uC774 \uC5C6\uC74C", suggestion: 'href="#main" \uC774\uB77C\uBA74 \uBCF8\uBB38 \uC694\uC18C\uC5D0 id="main" \uC744 \uB123\uC73C\uC138\uC694.' },
+  R131E08: { sc: "1.3.1", level: "A", severity: "error", fix: "auto", title: "th \uAC00 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uBA38\uB9AC\uAE00 \uC140\uC5D0 \uADF8 \uC5F4 \xB7 \uD589\uC744 \uC124\uBA85\uD558\uB294 \uAE00\uC744 \uB123\uC73C\uC138\uC694." },
+  R241E02: { sc: "2.4.1", level: "A", severity: "error", fix: "auto", title: "\uAC74\uB108\uB6F0\uAE30 \uB9C1\uD06C\uC758 \uB300\uC0C1\uC774 \uC5C6\uC74C", suggestion: 'href="#main" \uC774\uB77C\uBA74 \uBCF8\uBB38 \uC694\uC18C\uC5D0 id="main" \uC744 \uB123\uC73C\uC138\uC694.' },
   R242E01: { ai: true, sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "\uD398\uC774\uC9C0\uC5D0 <title> \uC774 \uC5C6\uC74C", suggestion: "<head> \uC5D0 \uD398\uC774\uC9C0 \uB0B4\uC6A9\uC744 \uC54C\uB824 \uC8FC\uB294 <title> \uC744 \uB123\uC73C\uC138\uC694." },
   R242E02: { ai: true, sc: "2.4.2", level: "A", severity: "error", fix: "manual", title: "<title> \uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "<title> \uC5D0 \uD398\uC774\uC9C0 \uC774\uB984\uC744 \uB123\uC73C\uC138\uC694." },
   R243E02: { sc: "2.4.3", level: "A", severity: "error", fix: "auto", title: "0 \uBCF4\uB2E4 \uD070 tabindex \uB85C \uD3EC\uCEE4\uC2A4 \uC21C\uC11C\uAC00 \uBC14\uB01C", suggestion: 'tabindex="0" \uC73C\uB85C \uB450\uACE0 \uC21C\uC11C\uB294 \uBB38\uC11C \uC21C\uC11C\uB85C \uB9DE\uCD94\uC138\uC694.' },
@@ -8536,40 +8536,47 @@ var RULES = {
   R332E01: { ai: true, sc: "3.3.2", level: "A", severity: "error", fix: "manual", title: "\uC785\uB825 \uD544\uB4DC\uC5D0 \uB808\uC774\uBE14\uC774 \uC5C6\uC74C", suggestion: "<label for> \uB85C \uC787\uAC70\uB098 aria-label \uC744 \uB123\uC73C\uC138\uC694." },
   R332W01: { ai: true, sc: "3.3.2", level: "A", severity: "warning", fix: "manual", title: "\uC785\uB825 \uD544\uB4DC \uC774\uB984\uC774 placeholder \uBFD0\uC784", suggestion: "placeholder \uB294 \uC785\uB825\uD558\uBA74 \uC0AC\uB77C\uC9D1\uB2C8\uB2E4. \uBCF4\uC774\uB294 <label> \uC744 \uD568\uAED8 \uB450\uC138\uC694." },
   R412E01: { ai: true, sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "\uBC84\uD2BC \xB7 iframe \uC5D0 \uC811\uADFC \uAC00\uB2A5\uD55C \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: "\uBC84\uD2BC\uC740 \uAE00\uC774\uB098 aria-label, iframe \uC740 title \uC744 \uB123\uC73C\uC138\uC694." },
-  R412E02: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "role \uAC12\uC774 ARIA \uC5ED\uD560\uC774 \uC544\uB2D8", suggestion: "WAI-ARIA \uC5ED\uD560 \uC774\uB984\uC73C\uB85C \uACE0\uCE58\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800\uB294 \uBAA8\uB974\uB294 \uC5ED\uD560\uC744 \uBB34\uC2DC\uD569\uB2C8\uB2E4)." },
+  R412E02: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "role \uAC12\uC774 ARIA \uC5ED\uD560\uC774 \uC544\uB2D8", suggestion: "WAI-ARIA \uC5ED\uD560 \uC774\uB984\uC73C\uB85C \uACE0\uCE58\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800\uB294 \uBAA8\uB974\uB294 \uC5ED\uD560\uC744 \uBB34\uC2DC\uD569\uB2C8\uB2E4)." },
   R412W03: { ai: true, sc: "4.1.2", level: "A", severity: "warning", fix: "manual", title: "\uBC84\uD2BC \uC774\uB984\uC774 \uAE30\uD638\uBFD0\uC784(\xD7, \u2630, + \uB4F1)", suggestion: '"\xD7" \uB294 "\uACF1\uD558\uAE30"\uCC98\uB7FC \uC77D\uD799\uB2C8\uB2E4. aria-label="\uB2EB\uAE30" \uCC98\uB7FC \uB3D9\uC791\uC744 \uC54C\uB824 \uC8FC\uC138\uC694.' },
   R412W02: { sc: "4.1.2", level: "A", severity: "warning", fix: "manual", title: "\uB808\uC774\uBE14 \xB7 ARIA \uAC00 \uCC38\uC870\uD558\uB294 id \uAC00 \uC911\uBCF5\uB428", suggestion: "id \uB97C \uD558\uB098\uB9CC \uC4F0\uC138\uC694 \u2014 \uC911\uBCF5\uC774\uBA74 \uCCAB \uBC88\uC9F8 \uC694\uC18C\uB9CC \uC774\uB984\uC73C\uB85C \uC4F0\uC785\uB2C8\uB2E4." },
   // ── 12-03 추가: HTML 원문만으로 판정되는 것 ──
-  R111E07: { sc: "1.1.1", level: "A", severity: "error", fix: "manual", title: 'role="img" \uC778 svg \xB7 \uC694\uC18C\uC5D0 \uC774\uB984\uC774 \uC5C6\uC74C', suggestion: 'aria-label \uC774\uB098 <title> \uB85C \uADF8\uB9BC\uC774 \uC804\uD558\uB294 \uB0B4\uC6A9\uC744 \uB123\uC73C\uC138\uC694. \uAFB8\uBC08\uC774\uBA74 aria-hidden="true".' },
-  R111E08: { sc: "1.1.1", level: "A", severity: "error", fix: "manual", title: "object \xB7 embed \uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC74C", suggestion: "object \uC548\uC5D0 \uB300\uCCB4 \uAE00\uC744 \uB123\uAC70\uB098 aria-label \xB7 title \uB85C \uB0B4\uC6A9\uC744 \uC54C\uB824 \uC8FC\uC138\uC694." },
+  R111E07: { ai: true, sc: "1.1.1", level: "A", severity: "error", fix: "manual", title: 'role="img" \uC778 svg \xB7 \uC694\uC18C\uC5D0 \uC774\uB984\uC774 \uC5C6\uC74C', suggestion: 'aria-label \uC774\uB098 <title> \uB85C \uADF8\uB9BC\uC774 \uC804\uD558\uB294 \uB0B4\uC6A9\uC744 \uB123\uC73C\uC138\uC694. \uAFB8\uBC08\uC774\uBA74 aria-hidden="true".' },
+  R111E08: { ai: true, sc: "1.1.1", level: "A", severity: "error", fix: "manual", title: "object \xB7 embed \uC5D0 \uB300\uCCB4 \uD14D\uC2A4\uD2B8\uAC00 \uC5C6\uC74C", suggestion: "object \uC548\uC5D0 \uB300\uCCB4 \uAE00\uC744 \uB123\uAC70\uB098 aria-label \xB7 title \uB85C \uB0B4\uC6A9\uC744 \uC54C\uB824 \uC8FC\uC138\uC694." },
   R121W01: { sc: "1.2.1", level: "A", severity: "warning", fix: "manual", title: "\uC624\uB514\uC624\uC5D0 \uB300\uBCF8\uC774 \uC788\uB294\uC9C0 \uD655\uC778 \uD544\uC694", suggestion: "\uB9D0 \xB7 \uC18C\uB9AC \uB0B4\uC6A9\uC744 \uAE00\uB85C \uC62E\uAE34 \uB300\uBCF8\uC744 \uAC19\uC740 \uD398\uC774\uC9C0\uB098 \uB9C1\uD06C\uB85C \uC8FC\uC138\uC694." },
   R122W01: { sc: "1.2.2", level: "A", severity: "warning", fix: "manual", title: "\uBE44\uB514\uC624\uC5D0 \uC790\uB9C9 \uD2B8\uB799\uC774 \uC5C6\uC74C", suggestion: '<track kind="captions"> \uB97C \uB123\uAC70\uB098, \uC18C\uB9AC\uAC00 \uC5C6\uB294 \uC601\uC0C1\uC778\uC9C0 \uD655\uC778\uD558\uC138\uC694.' },
-  R131E01: { sc: "1.3.1", level: "A", severity: "error", fix: "manual", title: "li \uAC00 ul \xB7 ol \uBC16\uC5D0 \uC788\uC74C", suggestion: "\uBAA9\uB85D \uD56D\uBAA9\uC740 <ul> \xB7 <ol> \uC548\uC5D0 \uB450\uC138\uC694(\uC544\uB2C8\uBA74 \uBAA9\uB85D\uC73C\uB85C \uC77D\uD788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)." },
+  R131E01: { sc: "1.3.1", level: "A", severity: "error", fix: "auto", title: "li \uAC00 ul \xB7 ol \uBC16\uC5D0 \uC788\uC74C", suggestion: "\uBAA9\uB85D \uD56D\uBAA9\uC740 <ul> \xB7 <ol> \uC548\uC5D0 \uB450\uC138\uC694(\uC544\uB2C8\uBA74 \uBAA9\uB85D\uC73C\uB85C \uC77D\uD788\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4)." },
   R131E02: { sc: "1.3.1", level: "A", severity: "error", fix: "manual", title: "ul \xB7 ol \uBC14\uB85C \uC544\uB798\uC5D0 li \uAC00 \uC544\uB2CC \uC694\uC18C\uAC00 \uC788\uC74C", suggestion: "\uBAA9\uB85D \uBC14\uB85C \uC544\uB798\uC5D0\uB294 <li> \uB9CC \uB450\uACE0, \uB2E4\uB978 \uC694\uC18C\uB294 <li> \uC548\uC5D0 \uB123\uC73C\uC138\uC694." },
-  R131W01: { sc: "1.3.1", level: "A", severity: "warning", fix: "manual", title: "\uC81C\uBAA9 \uB2E8\uACC4\uB97C \uAC74\uB108\uB700(h2 \u2192 h4 \uB4F1)", suggestion: "\uC81C\uBAA9\uC740 \uD55C \uB2E8\uACC4\uC529 \uB0B4\uB824\uAC00\uAC8C \uB450\uC138\uC694 \u2014 \uC2A4\uD06C\uB9B0\uB9AC\uB354 \uC0AC\uC6A9\uC790\uB294 \uC81C\uBAA9 \uB2E8\uACC4\uB85C \uAD6C\uC870\uB97C \uD30C\uC545\uD569\uB2C8\uB2E4." },
-  R131W02: { sc: "1.3.1", level: "A", severity: "warning", fix: "manual", title: "\uB77C\uB514\uC624 \uBC84\uD2BC \uBB36\uC74C\uC5D0 \uADF8\uB8F9 \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: '<fieldset> + <legend> \uB85C \uBB36\uAC70\uB098 role="radiogroup" \uACFC aria-label \uC744 \uB123\uC73C\uC138\uC694.' },
+  R131W01: { sc: "1.3.1", level: "A", severity: "warning", fix: "guess", title: "\uC81C\uBAA9 \uB2E8\uACC4\uB97C \uAC74\uB108\uB700(h2 \u2192 h4 \uB4F1)", suggestion: "\uC81C\uBAA9\uC740 \uD55C \uB2E8\uACC4\uC529 \uB0B4\uB824\uAC00\uAC8C \uB450\uC138\uC694 \u2014 \uC2A4\uD06C\uB9B0\uB9AC\uB354 \uC0AC\uC6A9\uC790\uB294 \uC81C\uBAA9 \uB2E8\uACC4\uB85C \uAD6C\uC870\uB97C \uD30C\uC545\uD569\uB2C8\uB2E4." },
+  R131W02: { ai: true, sc: "1.3.1", level: "A", severity: "warning", fix: "manual", title: "\uB77C\uB514\uC624 \uBC84\uD2BC \uBB36\uC74C\uC5D0 \uADF8\uB8F9 \uC774\uB984\uC774 \uC5C6\uC74C", suggestion: '<fieldset> + <legend> \uB85C \uBB36\uAC70\uB098 role="radiogroup" \uACFC aria-label \uC744 \uB123\uC73C\uC138\uC694.' },
   R133W01: { sc: "1.3.3", level: "A", severity: "warning", fix: "manual", title: "\uC704\uCE58 \xB7 \uC0C9 \xB7 \uBAA8\uC591\uC73C\uB85C\uB9CC \uC548\uB0B4\uD558\uB294 \uAE00", suggestion: '"\uC624\uB978\uCABD \uBE68\uAC04 \uBC84\uD2BC" \uB300\uC2E0 \uBC84\uD2BC \uC774\uB984\uC744 \uD568\uAED8 \uC4F0\uC138\uC694.' },
-  R135E01: { sc: "1.3.5", level: "AA", severity: "error", fix: "manual", title: "autocomplete \uAC12\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC74C", suggestion: "email \xB7 tel \xB7 given-name \uCC98\uB7FC HTML \uD45C\uC900 \uAC12\uC744 \uC4F0\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800 \xB7 \uBCF4\uC870 \uAE30\uC220\uC774 \uC785\uB825 \uBAA9\uC801\uC744 \uC555\uB2C8\uB2E4)." },
+  R135E01: { sc: "1.3.5", level: "AA", severity: "error", fix: "auto", title: "autocomplete \uAC12\uC774 \uC62C\uBC14\uB974\uC9C0 \uC54A\uC74C", suggestion: "email \xB7 tel \xB7 given-name \uCC98\uB7FC HTML \uD45C\uC900 \uAC12\uC744 \uC4F0\uC138\uC694(\uBE0C\uB77C\uC6B0\uC800 \xB7 \uBCF4\uC870 \uAE30\uC220\uC774 \uC785\uB825 \uBAA9\uC801\uC744 \uC555\uB2C8\uB2E4)." },
   R135W01: { sc: "1.3.5", level: "AA", severity: "warning", fix: "manual", title: "\uC774\uBA54\uC77C \xB7 \uC804\uD654 \uC785\uB825\uC5D0 autocomplete \uAC00 \uC5C6\uC74C", suggestion: '\uBCF8\uC778 \uC815\uBCF4\uB97C \uBC1B\uB294 \uCE78\uC774\uBA74 autocomplete="email" \xB7 "tel" \uC744 \uB123\uC73C\uC138\uC694.' },
   R142E01: { sc: "1.4.2", level: "A", severity: "error", fix: "manual", title: "\uC18C\uB9AC\uAC00 \uC790\uB3D9 \uC7AC\uC0DD\uB418\uB294\uB370 \uBA48\uCD9C \uC218\uB2E8\uC774 \uC5C6\uC74C", suggestion: "autoplay \uB97C \uBE7C\uAC70\uB098 muted \xB7 controls \uB97C \uB123\uC73C\uC138\uC694(3\uCD08 \uB118\uAC8C \uC18C\uB9AC\uAC00 \uB098\uBA74 \uD574\uB2F9)." },
   R211E01: { sc: "2.1.1", level: "A", severity: "error", fix: "auto", title: "\uD0A4\uBCF4\uB4DC\uB85C \uAC08 \uC218 \uC5C6\uB294 \uC694\uC18C\uC5D0 onclick", suggestion: '<button> \xB7 <a href> \uB85C \uBC14\uAFB8\uB294 \uAC83\uC774 \uAC00\uC7A5 \uC88B\uC2B5\uB2C8\uB2E4. \uACE0\uCE58\uAE30\uB294 tabindex="0" \xB7 role \xB7 Enter(\uBC84\uD2BC\uC740 Space \uB3C4)\uB85C \uB204\uB974\uB294 onkeydown \uC744 \uB123\uC2B5\uB2C8\uB2E4.' },
-  R211W01: { sc: "2.1.1", level: "A", severity: "warning", fix: "manual", title: "\uB9C8\uC6B0\uC2A4 \uC774\uBCA4\uD2B8\uB9CC \uC788\uC74C(\uD0A4\uBCF4\uB4DC \uB300\uC751 \uC5C6\uC74C)", suggestion: "onmouseover \uC5D0\uB294 onfocus, onmousedown \uC5D0\uB294 onkeydown \uCC98\uB7FC \uD0A4\uBCF4\uB4DC\uB85C\uB3C4 \uAC19\uC740 \uB3D9\uC791\uC744 \uC8FC\uC138\uC694." },
+  R211W01: { sc: "2.1.1", level: "A", severity: "warning", fix: "auto", title: "\uB9C8\uC6B0\uC2A4 \uC774\uBCA4\uD2B8\uB9CC \uC788\uC74C(\uD0A4\uBCF4\uB4DC \uB300\uC751 \uC5C6\uC74C)", suggestion: "onmouseover \uC5D0\uB294 onfocus, onmousedown \uC5D0\uB294 onkeydown \uCC98\uB7FC \uD0A4\uBCF4\uB4DC\uB85C\uB3C4 \uAC19\uC740 \uB3D9\uC791\uC744 \uC8FC\uC138\uC694." },
   R221E01: { sc: "2.2.1", level: "A", severity: "error", fix: "manual", title: "meta refresh \uB85C \uC2DC\uAC04\uC774 \uC9C0\uB098\uBA74 \uC0C8\uB85C \uACE0\uCE68 \xB7 \uC774\uB3D9", suggestion: "\uC790\uB3D9 \uC774\uB3D9\uC740 \uC11C\uBC84 \uB9AC\uB514\uB809\uC158(0\uCD08)\uC73C\uB85C, \uC0C8\uB85C \uACE0\uCE68\uC740 \uC0AC\uC6A9\uC790\uAC00 \uACE0\uB974\uAC8C \uD558\uC138\uC694." },
   R222E01: { sc: "2.2.2", level: "A", severity: "error", fix: "manual", title: "<marquee> \u2014 \uC6C0\uC9C1\uC774\uB294 \uAE00\uC744 \uBA48\uCD9C \uC218 \uC5C6\uC74C", suggestion: "\uC6C0\uC9C1\uC774\uC9C0 \uC54A\uB294 \uAE00\uB85C \uBC14\uAFB8\uAC70\uB098 \uBA48\uCDA4 \uBC84\uD2BC\uC774 \uC788\uB294 \uBC29\uC2DD\uC73C\uB85C \uBC14\uAFB8\uC138\uC694." },
   R222E02: { sc: "2.2.2", level: "A", severity: "error", fix: "manual", title: "<blink> \u2014 \uAE5C\uBE61\uC774\uB294 \uAE00", suggestion: "\uAE5C\uBE61\uC784\uC744 \uC5C6\uC560\uC138\uC694." },
   R222W01: { sc: "2.2.2", level: "A", severity: "warning", fix: "manual", title: "\uC790\uB3D9 \uC7AC\uC0DD \uC601\uC0C1\uC5D0 \uBA48\uCDA4 \uC218\uB2E8\uC774 \uC5C6\uC74C", suggestion: "5\uCD08 \uB118\uAC8C \uC6C0\uC9C1\uC774\uBA74 \uBA48\uCD9C \uC218 \uC788\uC5B4\uC57C \uD569\uB2C8\uB2E4. controls \uB098 \uBA48\uCDA4 \uBC84\uD2BC\uC744 \uB123\uC73C\uC138\uC694." },
   R244W01: { sc: "2.4.4", level: "A", severity: "warning", fix: "manual", title: '\uB9C1\uD06C \uAE00\uC774 "\uB354\uBCF4\uAE30" \xB7 "\uC5EC\uAE30" \uCC98\uB7FC \uBAA9\uC801\uC744 \uC54C \uC218 \uC5C6\uC74C', suggestion: '"\uACF5\uC9C0 \uB354\uBCF4\uAE30" \uCC98\uB7FC \uBAA9\uC801\uC744 \uB123\uAC70\uB098, \uAC19\uC740 \uBB38\uB2E8 \xB7 \uBAA9\uB85D\uC5D0 \uBAA9\uC801\uC774 \uC788\uB294\uC9C0 \uD655\uC778\uD558\uC138\uC694(aria-label \uC744 \uC4F0\uBA74 \uBCF4\uC774\uB294 \uAE00\uC744 \uC55E\uC5D0 \uD3EC\uD568).' },
-  R246E01: { sc: "2.4.6", level: "AA", severity: "error", fix: "manual", title: "\uC81C\uBAA9(h1~h6)\uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uC81C\uBAA9\uC5D0 \uAE00\uC744 \uB123\uAC70\uB098, \uC81C\uBAA9\uC774 \uC544\uB2C8\uBA74 h \uD0DC\uADF8\uB97C \uBE7C\uC138\uC694." },
+  R246E01: { sc: "2.4.6", level: "AA", severity: "error", fix: "auto", title: "\uC81C\uBAA9(h1~h6)\uC774 \uBE44\uC5B4 \uC788\uC74C", suggestion: "\uC81C\uBAA9\uC5D0 \uAE00\uC744 \uB123\uAC70\uB098, \uC81C\uBAA9\uC774 \uC544\uB2C8\uBA74 h \uD0DC\uADF8\uB97C \uBE7C\uC138\uC694." },
   R253E01: { sc: "2.5.3", level: "A", severity: "error", fix: "manual", title: "\uBCF4\uC774\uB294 \uAE00\uC774 \uC811\uADFC \uAC00\uB2A5\uD55C \uC774\uB984\uC5D0 \uC5C6\uC74C", suggestion: "aria-label \uC740 \uBCF4\uC774\uB294 \uAE00\uB85C \uC2DC\uC791\uD558\uAC8C \uC4F0\uC138\uC694 \u2014 \uC74C\uC131 \uC785\uB825\uC740 \uBCF4\uC774\uB294 \uAE00\uB85C \uB204\uB985\uB2C8\uB2E4." },
   R312E01: { sc: "3.1.2", level: "AA", severity: "error", fix: "auto", title: "\uC694\uC18C\uC758 lang \uAC12\uC774 \uC62C\uBC14\uB978 \uC5B8\uC5B4 \uCF54\uB4DC\uAC00 \uC544\uB2D8", suggestion: "BCP 47 \uD615\uC2DD(en \xB7 ko \xB7 ja \xB7 zh-Hant)\uC73C\uB85C \uC4F0\uC138\uC694." },
   R322W01: { sc: "3.2.2", level: "A", severity: "warning", fix: "manual", title: "\uAC12\uC744 \uACE0\uB974\uAE30\uB9CC \uD574\uB3C4 \uD398\uC774\uC9C0\uAC00 \uBC14\uB014 \uC218 \uC788\uC74C(onchange)", suggestion: "\uACE0\uB978 \uB4A4 \uBC84\uD2BC\uC744 \uB20C\uB7EC \uC774\uB3D9\uD558\uAC8C \uD558\uAC70\uB098, \uBC14\uB010\uB2E4\uB294 \uAC83\uC744 \uBBF8\uB9AC \uC54C\uB824 \uC8FC\uC138\uC694." },
   R338E01: { sc: "3.3.8", level: "AA", severity: "error", fix: "manual", title: "\uBE44\uBC00\uBC88\uD638 \uCE78\uC5D0 \uBD99\uC5EC\uB123\uAE30\uB97C \uB9C9\uC74C", suggestion: "\uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC \uB3C4\uAD6C \xB7 \uBD99\uC5EC\uB123\uAE30\uB97C \uB9C9\uC9C0 \uB9C8\uC138\uC694." },
-  R338W01: { sc: "3.3.8", level: "AA", severity: "warning", fix: "manual", title: '\uBE44\uBC00\uBC88\uD638 \uCE78\uC774 autocomplete="off"', suggestion: "current-password \xB7 new-password \uB85C \uB450\uC5B4 \uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC \uB3C4\uAD6C\uAC00 \uCC44\uC6B0\uAC8C \uD558\uC138\uC694." },
+  R338W01: { sc: "3.3.8", level: "AA", severity: "warning", fix: "guess", title: "\uBE44\uBC00\uBC88\uD638 \uCE78 autocomplete \uAC00 off \uC774\uAC70\uB098 \uC5C6\uC74C", suggestion: "current-password \xB7 new-password \uB85C \uB450\uC5B4 \uBE44\uBC00\uBC88\uD638 \uAD00\uB9AC \uB3C4\uAD6C\uAC00 \uCC44\uC6B0\uAC8C \uD558\uC138\uC694(KWCAG 7.3.3). \uACE0\uCE58\uAE30\uB294 \uAC19\uC740 \uC11C\uC2DD\uC758 \uBE44\uBC00\uBC88\uD638 \uCE78\uC774 \uD558\uB098\uBA74 current-password, \uB458 \uC774\uC0C1\uC774\uBA74 new-password \uB85C \uC9D0\uC791\uD569\uB2C8\uB2E4." },
   R412E03: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "aria-hidden \uC548\uC5D0 \uD3EC\uCEE4\uC2A4 \uAC00\uB294 \uC694\uC18C\uAC00 \uC788\uC74C", suggestion: '\uC228\uAE34 \uACF3\uC758 \uB9C1\uD06C \xB7 \uBC84\uD2BC\uC740 tabindex="-1" \xB7 inert \uB85C \uD3EC\uCEE4\uC2A4\uB3C4 \uB9C9\uAC70\uB098 aria-hidden \uC744 \uBE7C\uC138\uC694.' },
-  R412E04: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "\uB9C1\uD06C \xB7 \uBC84\uD2BC \uC548\uC5D0 \uB9C1\uD06C \xB7 \uBC84\uD2BC\uC774 \uC788\uC74C", suggestion: "\uB204\uB97C \uC218 \uC788\uB294 \uC694\uC18C\uB294 \uACB9\uCE58\uC9C0 \uC54A\uAC8C \uB098\uB780\uD788 \uB450\uC138\uC694." },
-  R412E05: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "aria-labelledby \xB7 describedby \uAC00 \uC5C6\uB294 id \uB97C \uAC00\uB9AC\uD0B4", suggestion: "\uAC00\uB9AC\uD0A4\uB294 id \uB97C \uAC00\uC9C4 \uC694\uC18C\uB97C \uB450\uAC70\uB098 \uC18D\uC131\uC744 \uACE0\uCE58\uC138\uC694." },
-  R412E06: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "\uC5C6\uB294 aria-* \uC18D\uC131(\uC624\uD0C0 \uB4F1)", suggestion: "aria-label \xB7 aria-labelledby \uCC98\uB7FC WAI-ARIA \uC18D\uC131 \uC774\uB984\uC744 \uC4F0\uC138\uC694." },
-  R412E07: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "aria-* \uAC12\uC774 \uD5C8\uC6A9\uB41C \uAC12\uC774 \uC544\uB2D8", suggestion: "\uC608: aria-hidden \xB7 aria-expanded \uB294 true \xB7 false." }
+  R412E04: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "\uB9C1\uD06C \xB7 \uBC84\uD2BC \uC548\uC5D0 \uB9C1\uD06C \xB7 \uBC84\uD2BC\uC774 \uC788\uC74C", suggestion: "\uB204\uB97C \uC218 \uC788\uB294 \uC694\uC18C\uB294 \uACB9\uCE58\uC9C0 \uC54A\uAC8C \uB098\uB780\uD788 \uB450\uC138\uC694." },
+  R412E05: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "aria-labelledby \xB7 describedby \uAC00 \uC5C6\uB294 id \uB97C \uAC00\uB9AC\uD0B4", suggestion: "\uAC00\uB9AC\uD0A4\uB294 id \uB97C \uAC00\uC9C4 \uC694\uC18C\uB97C \uB450\uAC70\uB098 \uC18D\uC131\uC744 \uACE0\uCE58\uC138\uC694." },
+  R412E06: { sc: "4.1.2", level: "A", severity: "error", fix: "auto", title: "\uC5C6\uB294 aria-* \uC18D\uC131(\uC624\uD0C0 \uB4F1)", suggestion: "aria-label \xB7 aria-labelledby \uCC98\uB7FC WAI-ARIA \uC18D\uC131 \uC774\uB984\uC744 \uC4F0\uC138\uC694." },
+  R412E07: { sc: "4.1.2", level: "A", severity: "error", fix: "manual", title: "aria-* \uAC12\uC774 \uD5C8\uC6A9\uB41C \uAC12\uC774 \uC544\uB2D8", suggestion: "\uC608: aria-hidden \xB7 aria-expanded \uB294 true \xB7 false." },
+  // 12-04 추가 — KWCAG 2.2(KS X OT0003) · 사내 가이드 체크리스트에서. guess = 화면 · 동작은 그대로지만 짐작이 든 고침(보고에 (추정))
+  R111W01: { sc: "1.1.1", level: "A", severity: "warning", fix: "auto", title: "\uB9C1\uD06C \uC548 \uC774\uBBF8\uC9C0 alt \uAC00 \uAC19\uC740 \uB9C1\uD06C\uC758 \uAE00\uACFC \uACB9\uCE68", suggestion: '\uC774\uBBF8\uC9C0\uC640 \uAE00\uC774 \uD55C \uB9C1\uD06C\uBA74 \uC774\uBBF8\uC9C0\uB294 alt="" \uB85C \u2014 \uAC19\uC740 \uB9D0\uC744 \uB450 \uBC88 \uC77D\uC9C0 \uC54A\uAC8C(KWCAG 6.4.3).' },
+  R246W01: { sc: "2.4.6", level: "AA", severity: "warning", fix: "guess", title: "\uD398\uC774\uC9C0\uC5D0 h1 \uC774 \uC5C6\uC74C", suggestion: "\uBCF8\uBB38 \uB9E8 \uC55E\uC5D0 \uD398\uC774\uC9C0 \uC8FC\uC81C\uB97C h1 \uB85C \uB450\uC138\uC694(KWCAG 6.4.2). \uACE0\uCE58\uAE30\uB294 \uD654\uBA74\uC5D0 \uBCF4\uC774\uC9C0 \uC54A\uB294 h1 \uC5D0 \uD398\uC774\uC9C0 \uC81C\uBAA9\uC744 \uB123\uC2B5\uB2C8\uB2E4." },
+  R244W02: { ai: true, sc: "2.4.4", level: "A", severity: "warning", fix: "manual", title: "\uAC19\uC740 \uAE00\uC758 \uB9C1\uD06C\uAC00 \uC11C\uB85C \uB2E4\uB978 \uACF3\uC73C\uB85C \uAC10", suggestion: "\uB9C1\uD06C\uB9C8\uB2E4 \uBAA9\uC801\uC774 \uB4DC\uB7EC\uB098\uAC8C \uC4F0\uC138\uC694(KWCAG 6.4.3 \u2014 \uBAA9\uB85D\uC758 \uB9C1\uD06C\uAC00 \uBAA8\uB450 \uAC19\uC740 \uAE00\uC774 \uB418\uC9C0 \uC54A\uAC8C). --ai \uB294 \uBCF4\uC774\uB294 \uAE00\uB85C \uC2DC\uC791\uD558\uB294 \uC774\uB984\uC744 \uB123\uC2B5\uB2C8\uB2E4." },
+  R325W01: { sc: "3.2.5", level: "AAA", severity: "warning", fix: "guess", title: "\uC0C8 \uCC3D\uC73C\uB85C \uC5F4\uB9AC\uB294 \uB9C1\uD06C\uC5D0 \uC548\uB0B4\uAC00 \uC5C6\uC74C", suggestion: 'target="_blank" \uB9C1\uD06C\uC5D0 "\uC0C8 \uCC3D" \uC548\uB0B4\uB97C \uB123\uC73C\uC138\uC694(KWCAG 7.2.1). \uACE0\uCE58\uAE30\uB294 title="\uC0C8 \uCC3D" \uC744 \uB123\uC2B5\uB2C8\uB2E4.' },
+  R411E01: { sc: "4.1.1", level: "A", severity: "error", fix: "auto", title: "\uD55C \uC694\uC18C\uC5D0 \uAC19\uC740 \uC18D\uC131\uC744 \uB450 \uBC88 \uC500", suggestion: "\uC18D\uC131\uC740 \uD55C \uBC88\uB9CC \u2014 \uBE0C\uB77C\uC6B0\uC800\uB294 \uC55E\uC758 \uAC83\uB9CC \uC501\uB2C8\uB2E4(KWCAG 8.1.1). \uACE0\uCE58\uAE30\uB294 \uB4A4\uC758 \uAC83\uC744 \uC9C0\uC6C1\uB2C8\uB2E4." },
+  R411E02: { sc: "4.1.1", level: "A", severity: "error", fix: "manual", title: "id \uAC00 \uC911\uBCF5\uB428", suggestion: "\uD55C \uBB38\uC11C\uC5D0\uC11C id \uB294 \uD558\uB098\uB9CC(KWCAG 8.1.1). CSS \xB7 \uC2A4\uD06C\uB9BD\uD2B8\uAC00 \uC4F0\uB294 id \uC77C \uC218 \uC788\uC5B4 \uACE0\uCE58\uC9C0 \uC54A\uC2B5\uB2C8\uB2E4." }
 };
 var ARIA_ROLES = new Set("alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox comment complementary contentinfo definition deletion dialog directory document emphasis feed figure form generic grid gridcell group heading image img insertion link list listbox listitem log main mark marquee math menu menubar menuitem menuitemcheckbox menuitemradio meter navigation none note option paragraph presentation progressbar radio radiogroup region row rowgroup rowheader scrollbar search searchbox separator slider spinbutton status strong subscript suggestion superscript switch tab table tablist tabpanel term textbox time timer toolbar tooltip tree treegrid treeitem".split(" "));
 var isRole = (t) => ARIA_ROLES.has(t) || /^doc-[a-z]+$/.test(t) || /^graphics-(document|object|symbol)$/.test(t);
@@ -8761,6 +8768,59 @@ function setAttrEdit(src, el, name, value) {
   const trail = src[pos] === "/" ? " " : "";
   return { start: pos, end: pos, text: `${lead}${name}="${esc(value)}"${trail}` };
 }
+function removeAttrEdit(src, el, name) {
+  const loc = el.sourceCodeLocation;
+  const a = loc && loc.attrs && loc.attrs[name];
+  if (!a) return null;
+  let start = a.startOffset;
+  while (start > 0 && /[ \t\r\n]/.test(src[start - 1])) start--;
+  return { start, end: a.endOffset, text: "" };
+}
+function renameAttrEdit(src, el, from, to) {
+  const loc = el.sourceCodeLocation;
+  const a = loc && loc.attrs && loc.attrs[from];
+  return a ? { start: a.startOffset, end: a.endOffset, text: `${to}="${esc(attr(el, from) ?? "")}"` } : null;
+}
+function duplicateAttrs(src, el) {
+  const loc = el.sourceCodeLocation;
+  const tag = loc && (loc.startTag || loc);
+  if (!tag) return [];
+  const raw = src.slice(tag.startOffset, tag.endOffset);
+  const re = /\s([^\s"'>\/=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
+  const seen = /* @__PURE__ */ new Set(), out2 = [];
+  re.lastIndex = Math.max(0, raw.search(/[\s/>]/));
+  for (let m; m = re.exec(raw); ) {
+    const n = m[1].toLowerCase();
+    if (seen.has(n)) out2.push({ name: n, start: tag.startOffset + m.index, end: tag.startOffset + m.index + m[0].length });
+    else seen.add(n);
+  }
+  return out2;
+}
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+function nearest(word, list2, max = 2) {
+  let best = null, bd = max + 1, tie = false;
+  for (const w of list2) {
+    const d = lev(word, w);
+    if (d < bd) {
+      best = w;
+      bd = d;
+      tie = false;
+    } else if (d === bd) tie = true;
+  }
+  return best && bd <= max && !tie ? best : null;
+}
+var LANG_MISTAKE = { kr: "ko", korean: "ko", jp: "ja", japanese: "ja", cn: "zh", chinese: "zh", english: "en", vn: "vi", vietnamese: "vi", spanish: "es" };
+var langMistake = (v) => LANG_MISTAKE[norm(v).toLowerCase()] || null;
+var ROLE_ALIAS = { nav: "navigation", btn: "button", header: "banner", footer: "contentinfo", aside: "complementary", section: "region", tabs: "tablist", modal: "dialog", popup: "dialog", anchor: "link" };
+var WORDS = { ko: ["\uBE48 \uD504\uB808\uC784", "\uC0C8 \uCC3D"], ja: ["\u7A7A\u306E\u30D5\u30EC\u30FC\u30E0", "\u65B0\u3057\u3044\u30A6\u30A3\u30F3\u30C9\u30A6"], zh: ["\u7A7A\u6846\u67B6", "\u65B0\u7A97\u53E3"], en: ["Empty frame", "Opens in a new window"] };
+var wordsOf = (lang) => WORDS[norm(lang).toLowerCase().split(/[-_]/)[0]] || WORDS.en;
+var NEW_WINDOW = /새\s?창|새\s?탭|new (window|tab)|新しい(ウィンドウ|タブ)|新窗口|新視窗|nueva (ventana|pestaña)|cửa sổ mới|tab mới/i;
+var SR_ONLY = "position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0";
 function applyEdits(src, edits) {
   const sorted = edits.map((e, i) => ({ ...e, i })).sort((a, b) => b.start - a.start || b.i - a.i);
   let out2 = src;
@@ -8820,6 +8880,13 @@ function auditHtml(src, opts = {}) {
       ctx.labelsFor.get(f).push(el);
     }
   }
+  const done = /* @__PURE__ */ new Set();
+  const push = (target, x, e) => {
+    const k = e.start === e.end ? `${e.start}|${x.attr}` : `${e.start}-${e.end}`;
+    if (done.has(k)) return;
+    done.add(k);
+    edits.push(e);
+  };
   const report = (code, el, extra = {}) => {
     const loc = el && el.sourceCodeLocation;
     const tag = loc ? src.slice(loc.startOffset, (loc.startTag || loc).endOffset) : "";
@@ -8831,18 +8898,22 @@ function auditHtml(src, opts = {}) {
       const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || "", ...a.href ? { href: a.href } : {}, ...a.name ? { name: a.name } : {} };
       const key = createHash2("sha256").update(JSON.stringify([code, opts.aiLang || "", req])).digest("hex").slice(0, 20);
       const text = opts.suggestions && opts.suggestions.get(key);
-      if (text) extra.fix = a.title ? { attr: "<title>", from: null, to: text, edit: a.title(text), source: "ai" } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: "ai" };
+      if (text) extra.fix = a.title ? { attr: "<title>", from: null, to: text, edit: a.title(text), source: "ai" } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: "ai", also: a.also };
       else aiReq = { key, ...req };
     }
     if (extra.fix) {
-      const e = extra.fix.edit || setAttrEdit(src, el, extra.fix.attr, extra.fix.to);
+      const f = extra.fix;
+      const one = (x, target) => x.edit || (x.remove ? removeAttrEdit(src, target, x.attr) : x.renameFrom ? renameAttrEdit(src, target, x.renameFrom, x.attr) : setAttrEdit(src, target, x.attr, x.to));
+      const e = one(f, el);
       if (e) {
         status = opts.fix ? "fixed" : "fixable";
+        if (f.source === void 0 && RULES[code].fix === "guess") f.source = "guess";
         if (opts.fix) {
-          edits.push(e);
-          for (const more of extra.fix.also || []) {
-            const e2 = setAttrEdit(src, el, more.attr, more.to);
-            if (e2) edits.push(e2);
+          push(el, f, e);
+          for (const more of f.also || []) {
+            const t2 = more.el || el;
+            const e2 = one(more, t2);
+            if (e2) push(t2, more, e2);
           }
         }
       } else delete extra.fix;
@@ -8856,7 +8927,7 @@ function auditHtml(src, opts = {}) {
       col: loc ? loc.startCol : null,
       snippet: tag.length > 160 ? tag.slice(0, 157) + "\u2026" : tag,
       status,
-      ...fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.to, ...fix.source ? { source: fix.source } : {} } } : {},
+      ...fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.remove ? null : fix.to, ...fix.source ? { source: fix.source } : {} } } : {},
       ...note ? { note } : {},
       ...aiReq ? { aiRequest: aiReq } : {}
     });
@@ -8893,18 +8964,38 @@ function auditHtml(src, opts = {}) {
     else {
       const c = canonicalLang(lang);
       const syntaxOnly = c && c.toLowerCase() !== norm(lang).toLowerCase();
-      if (!c) report("R311E02", htmlEl, { note: `lang="${lang}"` });
+      const mis = langMistake(lang);
+      if (mis) report("R311E02", htmlEl, { fix: { attr: "lang", from: lang, to: mis }, note: `lang="${lang}" \uB294 \uD754\uD55C \uC798\uBABB(KWCAG 7.1.1)` });
+      else if (!c) report("R311E02", htmlEl, { note: `lang="${lang}"` });
       else if (syntaxOnly) report("R311E02", htmlEl, { fix: { attr: "lang", from: lang, to: c } });
     }
     const head = kids(htmlEl).find((n) => n.tagName === "head");
     const title = head && kids(head).find((n) => n.tagName === "title");
     const headTag = head && head.sourceCodeLocation && head.sourceCodeLocation.startTag;
-    if (!title) report("R242E01", headTag ? head : htmlEl, headTag ? { ai: { kind: "title", title: (t) => ({ start: headTag.endOffset, end: headTag.endOffset, text: `<title>${esc(t)}</title>` }) } } : {});
-    else if (!norm(title.childNodes.map((n) => n.value || "").join(""))) {
+    let aiTitle = null;
+    if (!title) {
+      const x = headTag ? { ai: { kind: "title", title: (t) => ({ start: headTag.endOffset, end: headTag.endOffset, text: `<title>${esc(t)}</title>` }) } } : {};
+      report("R242E01", headTag ? head : htmlEl, x);
+      aiTitle = x.fix && x.fix.to;
+    } else if (!norm(title.childNodes.map((n) => n.value || "").join(""))) {
       const tl = title.sourceCodeLocation;
-      report("R242E02", title, tl && tl.startTag && tl.endTag ? { ai: { kind: "title", title: (t) => ({ start: tl.startTag.endOffset, end: tl.endTag.startOffset, text: esc(t) }) } } : {});
+      const x = tl && tl.startTag && tl.endTag ? { ai: { kind: "title", title: (t) => ({ start: tl.startTag.endOffset, end: tl.endTag.startOffset, text: esc(t) }) } } : {};
+      report("R242E02", title, x);
+      aiTitle = x.fix && x.fix.to;
+    }
+    const body = kids(htmlEl).find((n) => n.tagName === "body");
+    const hasH1 = all.some(([n]) => n.tagName === "h1" || norm(attr(n, "role")) === "heading" && norm(attr(n, "aria-level")) === "1");
+    const redirect = head && kids(head).some((n) => n.tagName === "meta" && norm(attr(n, "http-equiv")).toLowerCase() === "refresh" && /^\s*0+\s*(;|,|$)/.test(attr(n, "content") || ""));
+    if (body && !hasH1 && !redirect) {
+      const main2 = all.find(([n]) => n.tagName === "main" || norm(attr(n, "role")) === "main");
+      const host = main2 ? main2[0] : body;
+      const at = host.sourceCodeLocation && host.sourceCodeLocation.startTag;
+      const tt = title && norm(title.childNodes.map((n) => n.value || "").join("")) || aiTitle;
+      report("R246W01", host, at && tt ? { fix: { attr: "<h1>", from: null, to: tt, edit: { start: at.endOffset, end: at.endOffset, text: `<h1 style="${SR_ONLY}">${esc(tt)}</h1>` } } } : { note: tt ? "" : "\uD398\uC774\uC9C0 \uC81C\uBAA9(<title>)\uC774 \uC5C6\uC5B4 \uB123\uC744 \uAE00\uC774 \uC5C6\uC74C" });
     }
   }
+  const rawLang = htmlEl && attr(htmlEl, "lang") || opts.lang || opts.aiLang || "en";
+  const pageLang = langMistake(rawLang) || rawLang;
   for (const [el, hidden] of all) {
     const t = el.tagName;
     if (t === "img") {
@@ -8918,6 +9009,10 @@ function auditHtml(src, opts = {}) {
         else report(hostEmpty ? "R111E04" : "R111E01", el, { fix: metaAltFix(el, null) });
       } else if (!norm(alt) && hostEmpty) report("R111E04", el, { fix: metaAltFix(el, alt) });
       else if (norm(alt) && !hidden && (BAD_ALT.test(norm(alt)) || FILE_ALT.test(norm(alt)))) report("R111E06", el, { fix: metaAltFix(el, alt), note: `alt="${alt}"` });
+      else if (norm(alt) && !hidden && host && host.tagName === "a") {
+        const rest = plain(textOf(host, ctx, el)), pa = plain(alt);
+        if (rest && pa && (rest.includes(pa) || pa.includes(rest))) report("R111W01", el, { fix: { attr: "alt", from: alt, to: "" }, note: `alt="${alt}"` });
+      }
       continue;
     }
     if (hidden) continue;
@@ -8930,12 +9025,19 @@ function auditHtml(src, opts = {}) {
       const rows = tableRows(el);
       const ths = rows.flatMap((r, ri) => r.cells.map((c, ci) => ({ c, ri, ci })).filter((x) => x.c.tagName === "th"));
       if (!ths.length) {
-        if (rows.length >= 2 && Math.max(...rows.map((r) => r.cells.length)) >= 2) report("R131E05", el);
+        if (rows.length >= 2 && Math.max(...rows.map((r) => r.cells.length)) >= 2) {
+          const merged = rows.some((r) => r.cells.some((c) => Number(attr(c, "rowspan") || 1) > 1 || Number(attr(c, "colspan") || 1) > 1));
+          const first = rows[0].cells;
+          report("R131E05", el, merged || first.some((c) => has(c, "role")) ? { note: "\uBCD1\uD569 \uC140\uC774 \uC788\uAC70\uB098 \uC5ED\uD560\uC774 \uC774\uBBF8 \uC788\uC74C \u2014 \uC190\uC73C\uB85C" } : { fix: { attr: "role", from: null, to: "columnheader", edit: setAttrEdit(src, first[0], "role", "columnheader"), also: first.slice(1).map((c) => ({ el: c, attr: "role", to: "columnheader" })) }, note: "\uCCAB \uC904\uC744 \uC5F4 \uBA38\uB9AC\uAE00\uB85C" });
+        }
         continue;
       }
       const complex = rows.some((r) => r.cells.some((c) => Number(attr(c, "rowspan") || 1) > 1 || Number(attr(c, "colspan") || 1) > 1 || has(c, "headers")));
       for (const { c, ri, ci } of ths) {
-        if (!(ri === 0 && ci === 0) && !textOf(c, ctx) && !norm(attr(c, "aria-label")) && !norm(attr(c, "abbr"))) report("R131E08", c);
+        if (!(ri === 0 && ci === 0) && !textOf(c, ctx) && !norm(attr(c, "aria-label")) && !norm(attr(c, "abbr"))) {
+          report("R131E08", c, has(c, "role") ? {} : { fix: { attr: "role", from: null, to: "cell" }, note: "\uBE48 \uBA38\uB9AC\uAE00 \u2192 \uBCF4\uD1B5 \uCE78" });
+          continue;
+        }
         const scope = attr(c, "scope");
         const valid = ["col", "row", "colgroup", "rowgroup"].includes(norm(scope).toLowerCase());
         if (valid) continue;
@@ -8950,7 +9052,15 @@ function auditHtml(src, opts = {}) {
       else if (symbolOnly(name)) report("R244E01", el, { note: `\uC774\uB984 "${name}"`, ...aiAttr("link", "aria-label", el, { href, context: symCtx(name, el) }) });
       if (href.length > 1 && href[0] === "#" && SKIP_TEXT.test(name)) {
         const target = decodeURIComponent(href.slice(1));
-        if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === "a" && attr(n, "name") === target)) report("R241E02", el, { note: `\uB300\uC0C1 #${target} \uC5C6\uC74C` });
+        if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === "a" && attr(n, "name") === target)) {
+          const dest = (all.find(([n]) => n.tagName === "main" || norm(attr(n, "role")) === "main") || all.find(([n]) => n.tagName === "h1") || [])[0];
+          const did = dest && norm(attr(dest, "id"));
+          report("R241E02", el, !dest ? { note: `\uB300\uC0C1 #${target} \uC5C6\uC74C \xB7 \uBCF8\uBB38(main \xB7 h1)\uB3C4 \uC5C6\uC74C` } : did ? { fix: { attr: "href", from: href, to: `#${did}` }, note: `\uB300\uC0C1 #${target} \uC5C6\uC74C \u2192 #${did}` } : { fix: { attr: "id", from: null, to: target, edit: setAttrEdit(src, dest, "id", target) }, note: `<${dest.tagName}> \uC5D0 id="${target}"` });
+        }
+      }
+      const tg = norm(attr(el, "target")).toLowerCase();
+      if (tg && !["_self", "_parent", "_top"].includes(tg) && !NEW_WINDOW.test(`${name} ${attr(el, "title") || ""}`)) {
+        report("R325W01", el, has(el, "title") ? { note: `title \uC740 \uC788\uC9C0\uB9CC \uC0C8 \uCC3D \uC548\uB0B4\uAC00 \uC5C6\uC74C` } : { fix: { attr: "title", from: null, to: wordsOf(pageLang)[1] } });
       }
     } else if (t === "button" || t === "input" && ["button", "submit", "reset"].includes((attr(el, "type") || "").toLowerCase())) {
       const type = (attr(el, "type") || "").toLowerCase();
@@ -8963,7 +9073,11 @@ function auditHtml(src, opts = {}) {
       if (!name && !kids(el).some((k) => k.tagName === "img")) report(isLink ? "R244E03" : "R412E01", el, aiAttr(isLink ? "link" : "button", "aria-label", el));
       else if (symbolOnly(name)) report(isLink ? "R244E01" : "R412W03", el, { note: `\uC774\uB984 "${name}"`, ...aiAttr(isLink ? "link" : "button", "aria-label", el, { context: symCtx(name, el) }) });
     } else if (t === "iframe") {
-      if (!norm(attr(el, "title")) && !norm(attr(el, "aria-label")) && !labelledBy(el, ctx) && attr(el, "tabindex") !== "-1") report("R412E01", el, { note: "iframe title", ...aiAttr("iframe", "title", el, { href: attr(el, "src") }) });
+      if (!norm(attr(el, "title")) && !norm(attr(el, "aria-label")) && !labelledBy(el, ctx) && attr(el, "tabindex") !== "-1") {
+        const srcv = norm(attr(el, "src")).toLowerCase();
+        if ((!srcv || srcv === "about:blank") && !has(el, "srcdoc")) report("R412E01", el, { note: "iframe title \xB7 \uBE48 \uD504\uB808\uC784", fix: { attr: "title", from: attr(el, "title") ?? null, to: wordsOf(pageLang)[0] } });
+        else report("R412E01", el, { note: "iframe title", ...aiAttr("iframe", "title", el, { href: attr(el, "src") }) });
+      }
     }
     if (t === "input" && !NO_LABEL_INPUT.has((attr(el, "type") || "text").toLowerCase()) || t === "select" || t === "textarea") {
       const { name, placeholderOnly } = controlName(el, ctx);
@@ -8974,7 +9088,10 @@ function auditHtml(src, opts = {}) {
     const role = attr(el, "role");
     if (role !== void 0 && norm(role)) {
       const bad = norm(role).toLowerCase().split(" ").filter((x) => !isRole(x));
-      if (bad.length === norm(role).split(" ").length) report("R412E02", el, { note: `role="${role}"` });
+      if (bad.length === norm(role).split(" ").length) {
+        const w = bad[0], fixTo = ROLE_ALIAS[w] || nearest(w, [...ARIA_ROLES]);
+        report("R412E02", el, { note: `role="${role}"`, fix: fixTo ? { attr: "role", from: role, to: fixTo, source: "guess" } : { attr: "role", from: role, to: null, remove: true } });
+      }
     }
   }
   const visText = (node) => {
@@ -8992,13 +9109,21 @@ function auditHtml(src, opts = {}) {
     const t = el.tagName;
     for (const a of el.attrs || []) {
       if (!a.name.startsWith("aria-")) continue;
-      if (!ARIA_ATTRS.has(a.name)) report("R412E06", el, { note: a.name });
-      else if (ARIA_ENUM[a.name] && norm(a.value) && !ARIA_ENUM[a.name].includes(norm(a.value).toLowerCase())) report("R412E07", el, { note: `${a.name}="${a.value}"` });
+      if (!ARIA_ATTRS.has(a.name)) {
+        const to = nearest(a.name, [...ARIA_ATTRS]);
+        report("R412E06", el, { note: a.name, fix: to && !has(el, to) ? { attr: to, from: a.name, to: a.value, renameFrom: a.name } : { attr: a.name, from: a.value, to: null, remove: true } });
+      } else if (ARIA_ENUM[a.name] && norm(a.value) && !ARIA_ENUM[a.name].includes(norm(a.value).toLowerCase())) {
+        const v = norm(a.value).toLowerCase();
+        const to = /^(yes|on|1|y)$/.test(v) ? "true" : /^(no|off|0|n|none)$/.test(v) ? "false" : null;
+        report("R412E07", el, { note: `${a.name}="${a.value}"`, ...to && ARIA_ENUM[a.name].includes(to) ? { fix: { attr: a.name, from: a.value, to } } : {} });
+      }
     }
     for (const a of ["aria-labelledby", "aria-describedby"]) {
-      const miss = norm(attr(el, a)).split(" ").filter((x) => x && !ctx.ids.has(x));
-      if (miss.length) report("R412E05", el, { note: `${a} \u2192 #${miss.join(" #")} \uC5C6\uC74C` });
+      const ids = norm(attr(el, a)).split(" ").filter(Boolean);
+      const miss = ids.filter((x) => !ctx.ids.has(x));
+      if (miss.length) report("R412E05", el, { note: `${a} \u2192 #${miss.join(" #")} \uC5C6\uC74C`, fix: miss.length === ids.length ? { attr: a, from: attr(el, a), to: null, remove: true } : { attr: a, from: attr(el, a), to: ids.filter((x) => ctx.ids.has(x)).join(" ") } });
     }
+    for (const d of duplicateAttrs(src, el)) report("R411E01", el, { note: d.name, fix: { attr: d.name, from: null, to: null, remove: true, edit: { start: d.start, end: d.end, text: "" } } });
     if (attr(el, "aria-hidden") === "true" && !has(el, "hidden") && !has(el, "inert") && !closest(el, (p) => attr(p, "aria-hidden") === "true" || has(p, "hidden") || has(p, "inert"))) {
       const blocked = (n) => {
         for (let p = n; p && p !== el; p = p.parentNode) if (has(p, "hidden") || has(p, "inert")) return true;
@@ -9009,8 +9134,9 @@ function auditHtml(src, opts = {}) {
     }
     if (t !== "html" && has(el, "lang") && norm(attr(el, "lang"))) {
       const lang = attr(el, "lang");
-      const c = canonicalLang(lang);
-      if (!c) report("R312E01", el, { note: `lang="${lang}"` });
+      const c = canonicalLang(lang), mis = langMistake(lang);
+      if (mis) report("R312E01", el, { fix: { attr: "lang", from: lang, to: mis } });
+      else if (!c) report("R312E01", el, { note: `lang="${lang}"` });
       else if (c.toLowerCase() !== norm(lang).toLowerCase()) report("R312E01", el, { fix: { attr: "lang", from: lang, to: c } });
     }
     if (t === "meta" && norm(attr(el, "http-equiv")).toLowerCase() === "refresh") {
@@ -9034,12 +9160,15 @@ function auditHtml(src, opts = {}) {
     const role0 = norm(attr(el, "role")).toLowerCase().split(" ")[0];
     if (t === "svg" && (role0 === "img" || role0.startsWith("graphics-")) || t !== "img" && t !== "svg" && role0 === "img") {
       const svgTitle = t === "svg" ? kids(el).find((k) => k.tagName === "title") : null;
-      if (!labelledBy(el, ctx) && !norm(attr(el, "aria-label")) && !(svgTitle && textOf(svgTitle, ctx)) && !norm(attr(el, "title"))) report("R111E07", el);
+      if (!labelledBy(el, ctx) && !norm(attr(el, "aria-label")) && !(svgTitle && textOf(svgTitle, ctx)) && !norm(attr(el, "title"))) report("R111E07", el, aiAttr("image", "aria-label", el));
     }
-    if ((t === "object" && !textOf(el, ctx) || t === "embed") && !labelledBy(el, ctx) && !norm(attr(el, "aria-label")) && !norm(attr(el, "title"))) report("R111E08", el);
+    if ((t === "object" && !textOf(el, ctx) || t === "embed") && !labelledBy(el, ctx) && !norm(attr(el, "aria-label")) && !norm(attr(el, "title"))) report("R111E08", el, aiAttr("image", t === "embed" ? "title" : "aria-label", el, { href: attr(el, "data") || attr(el, "src") }));
     if (t === "li" && !has(el, "role")) {
       const p = el.parentNode;
-      if (!(isEl(p) && (["ul", "ol", "menu"].includes(p.tagName) || ["list", "listbox", "menu", "group", "tree"].includes(norm(attr(p, "role")).toLowerCase())))) report("R131E01", el);
+      if (!(isEl(p) && (["ul", "ol", "menu"].includes(p.tagName) || ["list", "listbox", "menu", "group", "tree"].includes(norm(attr(p, "role")).toLowerCase())))) {
+        const ok = isEl(p) && !has(p, "role") && !["body", "html", "table", "tr"].includes(p.tagName) && kids(p).every((k) => ["li", "script", "template"].includes(k.tagName));
+        report("R131E01", el, ok ? { fix: { attr: "role", from: null, to: "list", edit: setAttrEdit(src, p, "role", "list") } } : {});
+      }
     }
     if ((t === "ul" || t === "ol") && !norm(attr(el, "role"))) {
       const bad = kids(el).find((k) => !["li", "script", "template"].includes(k.tagName));
@@ -9047,10 +9176,18 @@ function auditHtml(src, opts = {}) {
     }
     const hm = /^h([1-6])$/.exec(t);
     if (hm) {
-      const level = Number(hm[1]);
-      if (!labelledBy(el, ctx) && !norm(attr(el, "aria-label")) && !textOf(el, ctx)) report("R246E01", el);
-      if (prevLevel && level > prevLevel + 1) report("R131W01", el, { note: `h${prevLevel} \u2192 h${level}` });
-      prevLevel = level;
+      const al = /^\s*([1-6])\s*$/.exec(attr(el, "aria-level") || "");
+      const level = al ? Number(al[1]) : Number(hm[1]);
+      const empty = !labelledBy(el, ctx) && !norm(attr(el, "aria-label")) && !textOf(el, ctx);
+      if (empty) report("R246E01", el, level > 1 && !has(el, "role") ? { fix: { attr: "role", from: null, to: "none" } } : {});
+      else {
+        let eff = level;
+        if (prevLevel && level > prevLevel + 1) {
+          eff = prevLevel + 1;
+          report("R131W01", el, { note: `h${prevLevel} \u2192 h${level}`, ...has(el, "aria-level") ? {} : { fix: { attr: "aria-level", from: null, to: String(eff) } } });
+        }
+        prevLevel = eff;
+      }
     }
     const type = (attr(el, "type") || "").toLowerCase();
     if (t === "input" && type === "radio" && attr(el, "name")) {
@@ -9067,18 +9204,34 @@ function auditHtml(src, opts = {}) {
     }
     if (["input", "select", "textarea"].includes(t) && type !== "hidden") {
       const ac = attr(el, "autocomplete");
-      if (ac !== void 0 && !validAutocomplete(ac)) report("R135E01", el, { note: `autocomplete="${ac}"` });
-      else if (ac === void 0 && t === "input" && (type === "email" || type === "tel")) report("R135W01", el);
+      if (ac !== void 0 && !validAutocomplete(ac)) {
+        const one = norm(ac).toLowerCase().split(" ");
+        const to = one.length === 1 ? nearest(one[0], [...AC_FIELDS, ...AC_CONTACT]) : null;
+        report("R135E01", el, { note: `autocomplete="${ac}"`, fix: to ? { attr: "autocomplete", from: ac, to } : { attr: "autocomplete", from: ac, to: null, remove: true } });
+      } else if (ac === void 0 && t === "input" && (type === "email" || type === "tel")) report("R135W01", el);
       if (t === "input" && type === "password") {
         if (/return\s+false|preventDefault/.test(attr(el, "onpaste") || "")) report("R338E01", el);
-        if (norm(ac).toLowerCase() === "off") report("R338W01", el);
+        if (ac === void 0 || ["off", "", "on"].includes(norm(ac).toLowerCase())) {
+          const form = closest(el, (p) => p.tagName === "form") || doc;
+          const n = [...walk2(form)].filter(([x]) => x.tagName === "input" && (attr(x, "type") || "").toLowerCase() === "password").length;
+          report("R338W01", el, { note: ac === void 0 ? "autocomplete \uC5C6\uC74C" : `autocomplete="${ac}"`, fix: { attr: "autocomplete", from: ac ?? null, to: n >= 2 ? "new-password" : "current-password" } });
+        }
       }
       const oc = attr(el, "onchange");
       if (oc !== void 0 && (t === "select" || /submit\s*\(|location|href|navigate/i.test(oc))) report("R322W01", el);
     }
     if (has(el, "onclick") && !tabbable(el) && !["label", "body", "html", "option", "optgroup"].includes(t) && !closest(el, (p) => tabbable(p))) report("R211E01", el, { fix: keyFix(el) });
-    if ((has(el, "onmouseover") || has(el, "onmouseenter")) && !has(el, "onfocus") && !has(el, "onfocusin") || (has(el, "onmousedown") || has(el, "onmouseup")) && !has(el, "onclick") && !has(el, "onkeydown") && !has(el, "onkeyup") && !has(el, "onkeypress")) report("R211W01", el);
-    if (isInteractive(el) && closest(el, (p) => p.tagName === "a" && has(p, "href") || p.tagName === "button")) report("R412E04", el);
+    if ((has(el, "onmouseover") || has(el, "onmouseenter")) && !has(el, "onfocus") && !has(el, "onfocusin")) {
+      const out3 = attr(el, "onmouseout") ?? attr(el, "onmouseleave");
+      const also = [];
+      if (out3 !== void 0 && !has(el, "onblur") && !has(el, "onfocusout")) also.push({ attr: "onblur", to: out3 });
+      if (!tabbable(el) && !closest(el, (p) => tabbable(p))) also.push({ attr: "tabindex", to: "0" });
+      report("R211W01", el, { fix: { attr: "onfocus", from: null, to: attr(el, "onmouseover") ?? attr(el, "onmouseenter"), also } });
+    } else if ((has(el, "onmousedown") || has(el, "onmouseup")) && !has(el, "onclick") && !has(el, "onkeydown") && !has(el, "onkeyup") && !has(el, "onkeypress")) report("R211W01", el, { note: "mousedown \xB7 mouseup \uB9CC \u2014 \uC190\uC73C\uB85C" });
+    if (isInteractive(el) && closest(el, (p) => p.tagName === "a" && has(p, "href") || p.tagName === "button")) {
+      const inner = (t === "a" || t === "button") && !has(el, "role") && !has(el, "tabindex");
+      report("R412E04", el, inner ? { fix: { attr: "tabindex", from: null, to: "-1", also: [{ attr: "role", to: "none" }] } } : {});
+    }
     const isLinkish = t === "a" && has(el, "href") || role0 === "link";
     const isButtonish = t === "button" || role0 === "button" || t === "input" && ["submit", "button", "reset"].includes(type);
     if (isLinkish && !has(el, "aria-describedby") && GENERIC_LINK.has(plain(nameOf(el, ctx)))) {
@@ -9095,14 +9248,43 @@ function auditHtml(src, opts = {}) {
   for (const group of radios.values()) {
     if (group.length < 2) continue;
     const named = (r) => closest(r, (p) => p.tagName === "fieldset" || ["radiogroup", "group"].includes(norm(attr(p, "role")).toLowerCase()));
-    if (group.some((r) => !named(r))) report("R131W02", group.find((r) => !named(r)), { note: `name="${attr(group[0], "name")}" ${group.length}\uAC1C` });
+    if (group.some((r) => !named(r))) {
+      const anc = [];
+      for (let p = group[0].parentNode; p && isEl(p); p = p.parentNode) anc.push(p);
+      const box = anc.find((p) => group.every((r) => closest(r, (q) => q === p)));
+      const ok = box && !["form", "body", "html"].includes(box.tagName) && !has(box, "role") && !has(box, "aria-label");
+      const opts2 = group.map((r) => controlName(r, ctx).name).filter(Boolean).slice(0, 8).join(" / ");
+      report("R131W02", ok ? box : group.find((r) => !named(r)), {
+        note: `name="${attr(group[0], "name")}" ${group.length}\uAC1C`,
+        ...ok ? { ai: { kind: "label", attr: "aria-label", context: `name of a group of radio buttons (${opts2}); around: ${around(box)}`.slice(0, 380), also: [{ attr: "role", to: "radiogroup" }] } } : {}
+      });
+    }
   }
   const refs = /* @__PURE__ */ new Set();
   for (const [el] of all) {
     for (const a of ["aria-labelledby", "aria-describedby", "aria-controls", "aria-owns", "aria-activedescendant", "aria-details", "aria-errormessage"]) norm(attr(el, a)).split(" ").filter(Boolean).forEach((x) => refs.add(x));
     if (el.tagName === "label" && attr(el, "for")) refs.add(attr(el, "for"));
   }
-  for (const [id, els] of ctx.ids) if (els.length > 1 && refs.has(id)) report("R412W02", els[1], { note: `id="${id}" ${els.length}\uAC1C` });
+  for (const [id, els] of ctx.ids) {
+    if (els.length > 1 && refs.has(id)) report("R412W02", els[1], { note: `id="${id}" ${els.length}\uAC1C` });
+    else if (els.length > 1) report("R411E02", els[1], { note: `id="${id}" ${els.length}\uAC1C` });
+  }
+  const byText = /* @__PURE__ */ new Map();
+  for (const [el, hidden] of all) {
+    if (hidden || el.tagName !== "a" || !has(el, "href") || has(el, "aria-label") || has(el, "aria-labelledby") || has(el, "aria-describedby")) continue;
+    const n = nameOf(el, ctx), k = plain(n);
+    if (!k || symbolOnly(n) || GENERIC_LINK.has(k)) continue;
+    if (!byText.has(k)) byText.set(k, []);
+    byText.get(k).push(el);
+  }
+  for (const els of byText.values()) {
+    const hrefs = new Set(els.map((e) => norm(attr(e, "href")).replace(/\/$/, "")));
+    if (hrefs.size < 2) continue;
+    for (const el of els) {
+      const n = nameOf(el, ctx);
+      report("R244W02", el, { note: `"${n}" ${els.length}\uAC1C \xB7 \uBAA9\uC801\uC9C0 ${hrefs.size}\uACF3`, ...aiAttr("link", "aria-label", el, { href: attr(el, "href"), name: n, context: `visible text "${n}" is shared by ${els.length} links to different places; around: ${around(el)}`.slice(0, 380) }) });
+    }
+  }
   issues.sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.col ?? 0) - (b.col ?? 0));
   const html = edits.length ? applyEdits(src, edits) : src;
   const out2 = { issues, html, changed: html !== src };
@@ -9504,7 +9686,7 @@ async function a11yCmd(o, args, apiBase, apiKey) {
   out(o, r, (x) => `[imagemeta] ${x.standard} \xB7 \uD398\uC774\uC9C0 ${x.pages} \xB7 \uBB38\uC81C ${x.totals.issues}(\uC624\uB958 ${x.totals.errors} \xB7 \uACBD\uACE0 ${x.totals.warnings}) \xB7 ${x.mode === "fix" ? `\uACE0\uCE68 ${x.totals.fixed}${x.dryRun ? "(dry-run, \uC548 \uC500)" : ""}` : `\uACE0\uCE60 \uC218 \uC788\uC74C ${x.totals.fixable}`} \xB7 \uC190\uC73C\uB85C ${x.totals.manual} \xB7 \uB0A8\uC740 \uC624\uB958 ${x.remainingErrors}` + (x.mode === "fix" ? ` \xB7 \uBC14\uB010 \uD398\uC774\uC9C0 ${x.changedPages}${x.totals.ai ? ` \xB7 \uADF8\uC911 AI \uBB38\uAD6C ${x.totals.ai}` : ""}` : "") + aiLine(x.ai) + Object.entries(x.byCode).map(([c, b]) => `
   ${c} ${b.sc} ${b.title}  ${b.count}\uAC74${b.fixed ? ` \xB7 \uACE0\uCE68 ${b.fixed}` : ""}${b.fixable ? ` \xB7 \uACE0\uCE60 \uC218 \uC788\uC74C ${b.fixable}` : ""}`).join("") + x.files.map((f) => `
 ${f.file}` + f.issues.map((i) => `
-  ${i.line ?? "-"}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.attr}="${i.fix.to}"${i.fix.source === "ai" ? " (AI)" : ""}` : ""}${i.note ? `  (${i.note})` : ""}  ${i.snippet}`).join("")).join(""));
+  ${i.line ?? "-"}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.to === null ? `${i.fix.attr} \uC9C0\uC6C0` : `${i.fix.attr}="${i.fix.to}"`}${i.fix.source === "ai" ? " (AI)" : i.fix.source === "guess" ? " (\uCD94\uC815)" : ""}` : ""}${i.note ? `  (${i.note})` : ""}  ${i.snippet}`).join("")).join(""));
   return o.strict && r.remainingErrors ? 1 : 0;
 }
 process.exitCode = await main();

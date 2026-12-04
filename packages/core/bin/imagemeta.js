@@ -177,7 +177,7 @@ async function a11yCmd(o, args, apiBase, apiKey) {
     + ` · ${x.mode === 'fix' ? `고침 ${x.totals.fixed}${x.dryRun ? '(dry-run, 안 씀)' : ''}` : `고칠 수 있음 ${x.totals.fixable}`} · 손으로 ${x.totals.manual} · 남은 오류 ${x.remainingErrors}`
     + (x.mode === 'fix' ? ` · 바뀐 페이지 ${x.changedPages}${x.totals.ai ? ` · 그중 AI 문구 ${x.totals.ai}` : ''}` : '') + aiLine(x.ai)
     + Object.entries(x.byCode).map(([c, b]) => `\n  ${c} ${b.sc} ${b.title}  ${b.count}건${b.fixed ? ` · 고침 ${b.fixed}` : ''}${b.fixable ? ` · 고칠 수 있음 ${b.fixable}` : ''}`).join('')
-    + x.files.map((f) => `\n${f.file}` + f.issues.map((i) => `\n  ${i.line ?? '-'}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.attr}="${i.fix.to}"${i.fix.source === 'ai' ? ' (AI)' : ''}` : ''}${i.note ? `  (${i.note})` : ''}  ${i.snippet}`).join('')).join(''));
+    + x.files.map((f) => `\n${f.file}` + f.issues.map((i) => `\n  ${i.line ?? '-'}  ${i.code}  ${STATUS[i.status]}${i.fix ? `  ${i.fix.to === null ? `${i.fix.attr} 지움` : `${i.fix.attr}="${i.fix.to}"`}${i.fix.source === 'ai' ? ' (AI)' : i.fix.source === 'guess' ? ' (추정)' : ''}` : ''}${i.note ? `  (${i.note})` : ''}  ${i.snippet}`).join('')).join(''));
   return o.strict && r.remainingErrors ? 1 : 0;
 }
 

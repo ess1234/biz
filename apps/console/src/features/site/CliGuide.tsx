@@ -77,11 +77,11 @@ export function CliGuidePage() {
 
         <section className="bs-sec">
           <h2>접근성 점검 · 수정 (WCAG 2.2)</h2>
-          <p className="bs-lead">같은 CLI 로 빌드 결과를 WCAG 2.2 기준으로 점검하고(성공 기준 22개 · 규칙 51개 — 대체 텍스트 · 표 · 목록 · 제목 · 폼 · 자동 재생 · 키보드 · ARIA 등), 답이 하나로 정해지는 것은 바로 고칩니다. 연동 전이어도, API 키가 없어도 됩니다. AI 개발 도구에게는 이렇게 말하세요.</p>
+          <p className="bs-lead">같은 CLI 로 빌드 결과를 WCAG 2.2 기준으로 점검하고(KWCAG 2.2 추가 항목 포함, 성공 기준 24개 · 규칙 59개 — 대체 텍스트 · 표 · 목록 · 제목 · 폼 · 자동 재생 · 키보드 · ARIA 등), 화면 모양 · 동작을 바꾸지 않는 것은 바로 고칩니다. 연동 전이어도, API 키가 없어도 됩니다. AI 개발 도구에게는 이렇게 말하세요.</p>
           <Code>{A11Y_PROMPT}</Code>
           <div className="bs-cards two" style={{ marginTop: 16 }}>
-            <div className="bs-card"><h3>바로 고치는 것</h3><p>꾸밈 이미지의 빈 alt · {SITE_BRAND} 이미지 설명 alt · 표 머리글 scope · 순서를 흐트러뜨리는 tabindex · 페이지 언어(lang) 형식 · 키보드로 못 누르는 onclick 요소</p></div>
-            <div className="bs-card"><h3>문구까지 채우는 것 (--ai)</h3><p>페이지 제목 · 이름 없는 링크와 버튼 · ×, » 같은 기호뿐인 이름 · &quot;더보기&quot; 같은 링크 · 입력 레이블 · iframe 제목 — {SITE_BRAND} 가 페이지 내용을 보고 문구를 지어 넣습니다. 미리 보기로 확인한 뒤 쓰고, 같은 요소는 사이트 전체에서 한 번만 짓습니다</p></div>
+            <div className="bs-card"><h3>바로 고치는 것</h3><p>꾸밈 이미지의 빈 alt · {SITE_BRAND} 이미지 설명 alt · 표 머리글 scope · 순서를 흐트러뜨리는 tabindex · 페이지 언어(lang) 형식 · 키보드로 못 누르는 onclick 요소 · 잘못 쓴 ARIA · 중복 속성 · 빈 iframe 제목. 추정으로(보고에 &quot;추정&quot;): 안 보이는 h1 · 제목 단계 · 새 창 안내 · 비밀번호 자동 완성</p></div>
+            <div className="bs-card"><h3>문구까지 채우는 것 (--ai)</h3><p>페이지 제목 · 이름 없는 링크와 버튼 · ×, » 같은 기호뿐인 이름 · &quot;더보기&quot; 같은 링크 · 입력 레이블 · iframe 제목 · 아이콘 그림 이름 — {SITE_BRAND} 가 페이지 내용을 보고 문구를 지어 넣습니다. 미리 보기로 확인한 뒤 쓰고, 같은 요소는 사이트 전체에서 한 번만 짓습니다</p></div>
           </div>
           <p className="bs-small">--ai 는 API 키와 설정 › AI 분석이 켜져 있어야 하고, 페이지 글 일부를 {SITE_BRAND} 서버로 보냅니다. 지은 문구는 <code>.cache/imagemeta.a11y.json</code> 에 남아 다음 빌드에서 다시 묻지 않으니, CI 에서 빌드한다면 이 파일을 커밋하거나 CI 캐시에 넣으세요(없으면 빌드마다 다시 묻습니다). 빌드가 없는 정적 페이지라면 페이지 스크립트 한 줄에 <code>data-a11y</code> 를 넣어 방문자 브라우저에서 바로 고치는 것들만 고칠 수도 있고, <code>data-a11y="ai"</code> 면 문구까지 채웁니다(요소마다 한 번 지어 저장 — 방문마다 AI 를 부르지 않음). HTML 원문을 점검합니다. 명도 대비 · 터치 영역 크기 · 포커스 표시처럼 화면을 그려야 알 수 있는 항목은 아직 점검하지 않습니다.</p>
         </section>

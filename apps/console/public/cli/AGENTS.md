@@ -116,7 +116,7 @@ SPA 였다면 "JS 를 실행하지 않는 크롤러는 alt 를 못 읽는다"는
 
 ### 6. 접근성 점검 · 수정 (WCAG 2.2)
 
-빌드 결과 HTML 을 WCAG 2.2 기준으로 점검하고, 답이 하나로 정해지는 것만 고칩니다.
+빌드 결과 HTML 을 WCAG 2.2(+ KWCAG 2.2 추가 항목) 기준으로 점검하고, 화면 모양 · 동작을 바꾸지 않는 것만 고칩니다.
 API 키가 없어도 됩니다(키가 있으면 DOSSAI 이미지의 설명으로 alt 까지 채웁니다).
 
 ```bash
@@ -125,15 +125,22 @@ node imagemeta.mjs a11y check dist                 # 찾기만 — 파일을 쓰
 node imagemeta.mjs a11y fix dist --dry-run         # 고칠 곳만 보여 줌
 node imagemeta.mjs a11y fix dist                   # 고침
 ```
-- 점검하는 것(성공 기준 22개 · 코드 51개): 대체 텍스트(img · svg · object · area) · 자막 · 대본 · 표 · 목록 · 제목 단계 · 라디오 묶음 ·
+- 점검하는 것(성공 기준 24개 · 코드 59개): 대체 텍스트(img · svg · object · area) · 자막 · 대본 · 표 · 목록 · 제목 단계 · 라디오 묶음 ·
   위치 · 색으로만 하는 안내 · autocomplete · 자동 재생 소리 · onclick 만 있는 요소 · meta refresh · marquee · 링크 글 · 빈 제목 ·
-  보이는 글과 이름 일치 · 요소 lang · onchange 이동 · 비밀번호 붙여넣기 막기 · aria-hidden 안 포커스 · 겹친 링크 · 버튼 · aria 속성 이름 · 값.
+  보이는 글과 이름 일치 · 요소 lang · onchange 이동 · 비밀번호 붙여넣기 막기 · aria-hidden 안 포커스 · 겹친 링크 · 버튼 · aria 속성 이름 · 값 ·
+  h1 없음 · 같은 글 다른 목적지 링크 · 새 창 안내 · 같은 속성 두 번 · 중복 id(KWCAG 8.1.1).
 - 고치는 것: 꾸밈 이미지 `alt=""` · DOSSAI 이미지 설명 alt · 단순한 표 `<th scope>` · 0 보다 큰 `tabindex` → 0 · `lang` 형식(`en_US` → `en-US`, 요소 lang 포함) ·
   `onclick` 만 있는 div · span(R211E01) → `tabindex="0"` · `role` · Enter(버튼은 Space 도)로 누르는 `onkeydown`. 가장 좋은 것은 `<button>` 으로 바꾸는 것이니, 소스를 고칠 수 있으면 그렇게 하라고 알려 주세요.
+  그 밖에 `kr` · `korean` → `ko` · 같은 속성 두 번이면 뒤엣것 지움 · 잘못된 aria 값(`yes` → `true`) · 없는 id 참조 지움 · aria 이름 오타(`aria-lable`) ·
+  빈 iframe `title="빈 프레임"` · 마우스 전용 이벤트에 onfocus/onblur · 링크 글과 같은 이미지 alt → `alt=""` · 건너뛰기 링크 대상 · 빈 th · li 묶음 `role="list"`.
+- **추정으로 고치는 것(보고에 `(추정)`)**: h1 이 없으면 화면에 안 보이는 h1 에 `<title>` 글 · 건너뛴 제목 단계 `aria-level` · 역할 오타(`role="buton"`) ·
+  첫 줄이 th 아닌 표 `columnheader` · 새 창 링크 `title="새 창"` · 비밀번호 `autocomplete`(칸 하나면 current-, 둘 이상이면 new-password).
+  보이는 것은 바뀌지 않지만 짐작이므로, `--dry-run` 결과에서 `(추정)` 줄은 사용자에게 보여 주세요.
 - 경고(W)는 사람이 판단할 것입니다 — 예: R133W01 "오른쪽 버튼" 같은 글, R244W01 "더보기" 링크(같은 문단에 목적이 있으면 괜찮음).
   aria-label 을 넣을 때는 **보이는 글로 시작하게** 쓰세요(예: 보이는 글 "더보기" → `aria-label="더보기 — 공지사항"`). 아니면 R253E01 이 됩니다.
 - `<html lang>` 이 없으면(R311E01) **페이지 언어를 사용자에게 물어보고** `--lang en` 처럼 주세요. 짐작해서 넣지 마세요.
-- **`--ai` 를 붙이면** 페이지 제목 · 빈 링크 · 버튼 이름 · 기호뿐인 이름(×, », ☰) · iframe title · 입력 레이블 · "더보기" 링크(보이는 글로 시작, 예 "더보기 공지사항") 문구를 DOSSAI 가 지어 넣습니다
+- **`--ai` 를 붙이면** 페이지 제목 · 빈 링크 · 버튼 이름 · 기호뿐인 이름(×, », ☰) · iframe title · 입력 레이블 · "더보기" 링크(보이는 글로 시작, 예 "더보기 공지사항") ·
+  아이콘 svg · object 이름 · 라디오 묶음 이름 · 같은 글인데 목적지가 다른 링크 문구를 DOSSAI 가 지어 넣습니다
   (보고에 `(AI)`). API 키가 있어야 하고, 워크스페이스 AI 분석이 켜져 있어야 합니다. 페이지 글 일부를 DOSSAI 서버로 보내므로
   **사용자에게 먼저 묻고** 붙이세요. 먼저 `--dry-run --ai` 로 지은 문구를 보여 주고, 사용자가 괜찮다고 하면 쓰세요.
   ```bash

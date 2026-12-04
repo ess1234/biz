@@ -46,7 +46,7 @@ export function IntegrationsPage() {
 /* ───────────── 접근성 문구 (페이지 스크립트 data-a11y="ai" 가 지어 둔 것, 12-03) ───────────── */
 
 type A11yText = { fp: string; kind: string; lang: string; text: string; origin: string | null; path: string | null; html: string | null; model: string | null; created_at: string };
-const A11Y_KINDS = [['all', '전체'], ['title', '페이지 제목'], ['link', '링크'], ['button', '버튼'], ['label', '입력 레이블'], ['iframe', 'iframe'], ['area', '이미지 맵']] as const;
+const A11Y_KINDS = [['all', '전체'], ['title', '페이지 제목'], ['link', '링크'], ['button', '버튼'], ['label', '입력 레이블'], ['iframe', 'iframe'], ['area', '이미지 맵'], ['image', '아이콘 · 그림']] as const;
 const KIND_LABEL: Record<string, string> = Object.fromEntries(A11Y_KINDS.slice(1));
 const A11Y_PAGE = 50;
 

@@ -1,5 +1,5 @@
 /**
- * 접근성 진단 · 수정 (WCAG 2.2) — 빌드 결과 HTML 을 정적으로 본다. 빌드 도구와 상관없이 결과 폴더만.
+ * 접근성 진단 · 수정 (WCAG 2.2 + KWCAG 2.2 추가 항목) — 빌드 결과 HTML 을 정적으로 본다. 빌드 도구와 상관없이 결과 폴더만.
  *
  *   import { auditHtml, a11yDir } from '@imagemeta/core/a11y'
  *   const r = await a11yDir('dist', { fix: true, apiBase, apiKey })   // 결과 폴더 전체
@@ -7,12 +7,18 @@
  *
  * 코드 체계는 'R{성공 기준}{E|W}{번호}' — R111E01 = 1.1.1 오류 1번.
  *
- * 고치는 것은 결과가 하나로 정해지는 것만(fix: 'auto' | 'meta'):
- *   - 꾸밈 이미지(role=presentation|none · aria-hidden)에 alt=""
+ * 고치는 것은 화면 모양 · 동작을 바꾸지 않는 것만. 세 갈래:
+ *   1단계 auto | meta — 결과가 하나로 정해짐:
+ *   - 꾸밈 이미지(role=presentation|none · aria-hidden)에 alt="" · 링크 안 이미지 alt 가 링크 글과 같으면 alt=""
  *   - DOSSAI 이미지(/i/{id})는 서버 설명으로 alt (+ data-meta-rev — inject 와 같은 표시라 다음 inject 가 rev 를 따라 고친다)
- *   - 단순한 표(rowspan · colspan · headers 없음)의 th 에 scope
- *   - 0 보다 큰 tabindex → 0
- *   - <html lang> — 값은 사람이 준 것만(--lang). 추측하지 않는다. en_US 같은 형식 오류는 en-US 로
+ *   - 단순한 표(rowspan · colspan · headers 없음)의 th 에 scope · 빈 th 는 role=cell
+ *   - 0 보다 큰 tabindex → 0 · onclick 만 있는 요소에 tabindex · role · Enter/Space · 마우스 전용 이벤트에 onfocus/onblur
+ *   - <html lang> — 값은 사람이 준 것만(--lang). en_US → en-US, kr · korean → ko(KWCAG 7.1.1)
+ *   - 같은 속성 두 번(KWCAG 8.1.1) 뒤엣것 지움 · 잘못된 aria 값 · 없는 id 참조 · aria 이름 오타(거리 2 이하 · 하나뿐) · 빈 iframe title
+ *   - 건너뛰기 링크 대상이 없으면 main · h1 의 id 로
+ *   2단계 guess — 추측이지만 보이는 것은 그대로(결과에 source: 'guess', 출력에 "(추정)"):
+ *   - h1 없음 → 화면에 안 보이는 h1 에 <title> 글 · 건너뛴 제목 단계 aria-level · 역할 오타 · 첫 줄 th 없는 표 columnheader
+ *   - 새 창 링크 title · 비밀번호 autocomplete(칸 하나면 current-, 둘 이상이면 new-password)
  * 문구를 정해야 하는 것(ai: true — 페이지 제목 · 링크 · 버튼 · iframe 이름 · 입력 레이블 · area alt)은 ai 옵션(--ai)일 때만
  *   서버(POST /a11y:suggest)가 지은 글로 채운다: 제목은 <title> 글, iframe 은 title, area 는 alt, 나머지는 aria-label.
  *   같은 요소(태그 · 주변 글 · 언어가 같음)는 사이트 전체에서 한 번만 묻고 .cache/imagemeta.a11y.json 에 둔다.
@@ -31,18 +37,18 @@ import { createClient, extractIds } from './index.js';
 import { htmlLang, walkHtml } from './inject.js';
 
 // ── 규칙 목록 ─────────────────────────────────────────────────────────────
-// fix: auto = 늘 고칠 수 있음 · meta = DOSSAI 이미지 설명이 있을 때만 · manual = 사람(또는 2단계 AI)이 정해야 함
+// fix: auto = 늘 고칠 수 있음 · meta = DOSSAI 이미지 설명이 있을 때만 · guess = 추정(보이는 것은 안 바꿈) · manual = 사람(또는 ai: true 면 AI)이 정해야 함
 export const RULES = {
   R111E01: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: '이미지에 alt 속성이 없음', suggestion: '내용을 전하는 이미지는 그 내용을, 꾸밈 이미지는 alt="" 를 넣으세요.' },
   R111E02: { ai: true, sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: '이미지 맵 area 에 대체 텍스트가 없음', suggestion: '<area> 에 링크 목적을 alt 로 넣으세요.' },
   R111E03: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: 'input[type=image] 에 대체 텍스트가 없음', suggestion: '버튼 동작(예: "검색")을 alt 로 넣으세요.' },
   R111E04: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: '링크 · 버튼 안 이미지에 대체 텍스트가 없어 이름이 비어 있음', suggestion: '이미지 alt 에 링크 목적(이동할 곳)을 넣으세요.' },
   R111E06: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'meta', title: '대체 텍스트가 파일 이름이거나 의미 없는 단어임', suggestion: '"이미지" · "photo" · 파일 이름 대신 이미지가 전하는 내용을 쓰세요.' },
-  R131E05: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: '데이터 표에 th 셀이 없음', suggestion: '머리글 셀을 <th> 로 만들거나, 배치용 표라면 role="presentation" 을 넣으세요.' },
+  R131E05: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'guess', title: '데이터 표에 th 셀이 없음', suggestion: '머리글 셀을 <th> 로 만들거나, 배치용 표라면 role="presentation" 을 넣으세요.' },
   R131E06: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'auto', title: 'th 에 scope 가 없음', suggestion: '열 머리글은 scope="col", 행 머리글은 scope="row".' },
   R131E07: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'auto', title: 'th 의 scope 값이 올바르지 않음', suggestion: 'scope 는 col · row · colgroup · rowgroup 중 하나.' },
-  R131E08: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: 'th 가 비어 있음', suggestion: '머리글 셀에 그 열 · 행을 설명하는 글을 넣으세요.' },
-  R241E02: { sc: '2.4.1', level: 'A', severity: 'error', fix: 'manual', title: '건너뛰기 링크의 대상이 없음', suggestion: 'href="#main" 이라면 본문 요소에 id="main" 을 넣으세요.' },
+  R131E08: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'auto', title: 'th 가 비어 있음', suggestion: '머리글 셀에 그 열 · 행을 설명하는 글을 넣으세요.' },
+  R241E02: { sc: '2.4.1', level: 'A', severity: 'error', fix: 'auto', title: '건너뛰기 링크의 대상이 없음', suggestion: 'href="#main" 이라면 본문 요소에 id="main" 을 넣으세요.' },
   R242E01: { ai: true, sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '페이지에 <title> 이 없음', suggestion: '<head> 에 페이지 내용을 알려 주는 <title> 을 넣으세요.' },
   R242E02: { ai: true, sc: '2.4.2', level: 'A', severity: 'error', fix: 'manual', title: '<title> 이 비어 있음', suggestion: '<title> 에 페이지 이름을 넣으세요.' },
   R243E02: { sc: '2.4.3', level: 'A', severity: 'error', fix: 'auto', title: '0 보다 큰 tabindex 로 포커스 순서가 바뀜', suggestion: 'tabindex="0" 으로 두고 순서는 문서 순서로 맞추세요.' },
@@ -53,40 +59,47 @@ export const RULES = {
   R332E01: { ai: true, sc: '3.3.2', level: 'A', severity: 'error', fix: 'manual', title: '입력 필드에 레이블이 없음', suggestion: '<label for> 로 잇거나 aria-label 을 넣으세요.' },
   R332W01: { ai: true, sc: '3.3.2', level: 'A', severity: 'warning', fix: 'manual', title: '입력 필드 이름이 placeholder 뿐임', suggestion: 'placeholder 는 입력하면 사라집니다. 보이는 <label> 을 함께 두세요.' },
   R412E01: { ai: true, sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '버튼 · iframe 에 접근 가능한 이름이 없음', suggestion: '버튼은 글이나 aria-label, iframe 은 title 을 넣으세요.' },
-  R412E02: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'role 값이 ARIA 역할이 아님', suggestion: 'WAI-ARIA 역할 이름으로 고치세요(브라우저는 모르는 역할을 무시합니다).' },
+  R412E02: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: 'role 값이 ARIA 역할이 아님', suggestion: 'WAI-ARIA 역할 이름으로 고치세요(브라우저는 모르는 역할을 무시합니다).' },
   R412W03: { ai: true, sc: '4.1.2', level: 'A', severity: 'warning', fix: 'manual', title: '버튼 이름이 기호뿐임(×, ☰, + 등)', suggestion: '"×" 는 "곱하기"처럼 읽힙니다. aria-label="닫기" 처럼 동작을 알려 주세요.' },
   R412W02: { sc: '4.1.2', level: 'A', severity: 'warning', fix: 'manual', title: '레이블 · ARIA 가 참조하는 id 가 중복됨', suggestion: 'id 를 하나만 쓰세요 — 중복이면 첫 번째 요소만 이름으로 쓰입니다.' },
   // ── 12-03 추가: HTML 원문만으로 판정되는 것 ──
-  R111E07: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: 'role="img" 인 svg · 요소에 이름이 없음', suggestion: 'aria-label 이나 <title> 로 그림이 전하는 내용을 넣으세요. 꾸밈이면 aria-hidden="true".' },
-  R111E08: { sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: 'object · embed 에 대체 텍스트가 없음', suggestion: 'object 안에 대체 글을 넣거나 aria-label · title 로 내용을 알려 주세요.' },
+  R111E07: { ai: true, sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: 'role="img" 인 svg · 요소에 이름이 없음', suggestion: 'aria-label 이나 <title> 로 그림이 전하는 내용을 넣으세요. 꾸밈이면 aria-hidden="true".' },
+  R111E08: { ai: true, sc: '1.1.1', level: 'A', severity: 'error', fix: 'manual', title: 'object · embed 에 대체 텍스트가 없음', suggestion: 'object 안에 대체 글을 넣거나 aria-label · title 로 내용을 알려 주세요.' },
   R121W01: { sc: '1.2.1', level: 'A', severity: 'warning', fix: 'manual', title: '오디오에 대본이 있는지 확인 필요', suggestion: '말 · 소리 내용을 글로 옮긴 대본을 같은 페이지나 링크로 주세요.' },
   R122W01: { sc: '1.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '비디오에 자막 트랙이 없음', suggestion: '<track kind="captions"> 를 넣거나, 소리가 없는 영상인지 확인하세요.' },
-  R131E01: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: 'li 가 ul · ol 밖에 있음', suggestion: '목록 항목은 <ul> · <ol> 안에 두세요(아니면 목록으로 읽히지 않습니다).' },
+  R131E01: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'auto', title: 'li 가 ul · ol 밖에 있음', suggestion: '목록 항목은 <ul> · <ol> 안에 두세요(아니면 목록으로 읽히지 않습니다).' },
   R131E02: { sc: '1.3.1', level: 'A', severity: 'error', fix: 'manual', title: 'ul · ol 바로 아래에 li 가 아닌 요소가 있음', suggestion: '목록 바로 아래에는 <li> 만 두고, 다른 요소는 <li> 안에 넣으세요.' },
-  R131W01: { sc: '1.3.1', level: 'A', severity: 'warning', fix: 'manual', title: '제목 단계를 건너뜀(h2 → h4 등)', suggestion: '제목은 한 단계씩 내려가게 두세요 — 스크린리더 사용자는 제목 단계로 구조를 파악합니다.' },
-  R131W02: { sc: '1.3.1', level: 'A', severity: 'warning', fix: 'manual', title: '라디오 버튼 묶음에 그룹 이름이 없음', suggestion: '<fieldset> + <legend> 로 묶거나 role="radiogroup" 과 aria-label 을 넣으세요.' },
+  R131W01: { sc: '1.3.1', level: 'A', severity: 'warning', fix: 'guess', title: '제목 단계를 건너뜀(h2 → h4 등)', suggestion: '제목은 한 단계씩 내려가게 두세요 — 스크린리더 사용자는 제목 단계로 구조를 파악합니다.' },
+  R131W02: { ai: true, sc: '1.3.1', level: 'A', severity: 'warning', fix: 'manual', title: '라디오 버튼 묶음에 그룹 이름이 없음', suggestion: '<fieldset> + <legend> 로 묶거나 role="radiogroup" 과 aria-label 을 넣으세요.' },
   R133W01: { sc: '1.3.3', level: 'A', severity: 'warning', fix: 'manual', title: '위치 · 색 · 모양으로만 안내하는 글', suggestion: '"오른쪽 빨간 버튼" 대신 버튼 이름을 함께 쓰세요.' },
-  R135E01: { sc: '1.3.5', level: 'AA', severity: 'error', fix: 'manual', title: 'autocomplete 값이 올바르지 않음', suggestion: 'email · tel · given-name 처럼 HTML 표준 값을 쓰세요(브라우저 · 보조 기술이 입력 목적을 압니다).' },
+  R135E01: { sc: '1.3.5', level: 'AA', severity: 'error', fix: 'auto', title: 'autocomplete 값이 올바르지 않음', suggestion: 'email · tel · given-name 처럼 HTML 표준 값을 쓰세요(브라우저 · 보조 기술이 입력 목적을 압니다).' },
   R135W01: { sc: '1.3.5', level: 'AA', severity: 'warning', fix: 'manual', title: '이메일 · 전화 입력에 autocomplete 가 없음', suggestion: '본인 정보를 받는 칸이면 autocomplete="email" · "tel" 을 넣으세요.' },
   R142E01: { sc: '1.4.2', level: 'A', severity: 'error', fix: 'manual', title: '소리가 자동 재생되는데 멈출 수단이 없음', suggestion: 'autoplay 를 빼거나 muted · controls 를 넣으세요(3초 넘게 소리가 나면 해당).' },
   R211E01: { sc: '2.1.1', level: 'A', severity: 'error', fix: 'auto', title: '키보드로 갈 수 없는 요소에 onclick', suggestion: '<button> · <a href> 로 바꾸는 것이 가장 좋습니다. 고치기는 tabindex="0" · role · Enter(버튼은 Space 도)로 누르는 onkeydown 을 넣습니다.' },
-  R211W01: { sc: '2.1.1', level: 'A', severity: 'warning', fix: 'manual', title: '마우스 이벤트만 있음(키보드 대응 없음)', suggestion: 'onmouseover 에는 onfocus, onmousedown 에는 onkeydown 처럼 키보드로도 같은 동작을 주세요.' },
+  R211W01: { sc: '2.1.1', level: 'A', severity: 'warning', fix: 'auto', title: '마우스 이벤트만 있음(키보드 대응 없음)', suggestion: 'onmouseover 에는 onfocus, onmousedown 에는 onkeydown 처럼 키보드로도 같은 동작을 주세요.' },
   R221E01: { sc: '2.2.1', level: 'A', severity: 'error', fix: 'manual', title: 'meta refresh 로 시간이 지나면 새로 고침 · 이동', suggestion: '자동 이동은 서버 리디렉션(0초)으로, 새로 고침은 사용자가 고르게 하세요.' },
   R222E01: { sc: '2.2.2', level: 'A', severity: 'error', fix: 'manual', title: '<marquee> — 움직이는 글을 멈출 수 없음', suggestion: '움직이지 않는 글로 바꾸거나 멈춤 버튼이 있는 방식으로 바꾸세요.' },
   R222E02: { sc: '2.2.2', level: 'A', severity: 'error', fix: 'manual', title: '<blink> — 깜빡이는 글', suggestion: '깜빡임을 없애세요.' },
   R222W01: { sc: '2.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '자동 재생 영상에 멈춤 수단이 없음', suggestion: '5초 넘게 움직이면 멈출 수 있어야 합니다. controls 나 멈춤 버튼을 넣으세요.' },
   R244W01: { sc: '2.4.4', level: 'A', severity: 'warning', fix: 'manual', title: '링크 글이 "더보기" · "여기" 처럼 목적을 알 수 없음', suggestion: '"공지 더보기" 처럼 목적을 넣거나, 같은 문단 · 목록에 목적이 있는지 확인하세요(aria-label 을 쓰면 보이는 글을 앞에 포함).' },
-  R246E01: { sc: '2.4.6', level: 'AA', severity: 'error', fix: 'manual', title: '제목(h1~h6)이 비어 있음', suggestion: '제목에 글을 넣거나, 제목이 아니면 h 태그를 빼세요.' },
+  R246E01: { sc: '2.4.6', level: 'AA', severity: 'error', fix: 'auto', title: '제목(h1~h6)이 비어 있음', suggestion: '제목에 글을 넣거나, 제목이 아니면 h 태그를 빼세요.' },
   R253E01: { sc: '2.5.3', level: 'A', severity: 'error', fix: 'manual', title: '보이는 글이 접근 가능한 이름에 없음', suggestion: 'aria-label 은 보이는 글로 시작하게 쓰세요 — 음성 입력은 보이는 글로 누릅니다.' },
   R312E01: { sc: '3.1.2', level: 'AA', severity: 'error', fix: 'auto', title: '요소의 lang 값이 올바른 언어 코드가 아님', suggestion: 'BCP 47 형식(en · ko · ja · zh-Hant)으로 쓰세요.' },
   R322W01: { sc: '3.2.2', level: 'A', severity: 'warning', fix: 'manual', title: '값을 고르기만 해도 페이지가 바뀔 수 있음(onchange)', suggestion: '고른 뒤 버튼을 눌러 이동하게 하거나, 바뀐다는 것을 미리 알려 주세요.' },
   R338E01: { sc: '3.3.8', level: 'AA', severity: 'error', fix: 'manual', title: '비밀번호 칸에 붙여넣기를 막음', suggestion: '비밀번호 관리 도구 · 붙여넣기를 막지 마세요.' },
-  R338W01: { sc: '3.3.8', level: 'AA', severity: 'warning', fix: 'manual', title: '비밀번호 칸이 autocomplete="off"', suggestion: 'current-password · new-password 로 두어 비밀번호 관리 도구가 채우게 하세요.' },
+  R338W01: { sc: '3.3.8', level: 'AA', severity: 'warning', fix: 'guess', title: '비밀번호 칸 autocomplete 가 off 이거나 없음', suggestion: 'current-password · new-password 로 두어 비밀번호 관리 도구가 채우게 하세요(KWCAG 7.3.3). 고치기는 같은 서식의 비밀번호 칸이 하나면 current-password, 둘 이상이면 new-password 로 짐작합니다.' },
   R412E03: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-hidden 안에 포커스 가는 요소가 있음', suggestion: '숨긴 곳의 링크 · 버튼은 tabindex="-1" · inert 로 포커스도 막거나 aria-hidden 을 빼세요.' },
-  R412E04: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '링크 · 버튼 안에 링크 · 버튼이 있음', suggestion: '누를 수 있는 요소는 겹치지 않게 나란히 두세요.' },
-  R412E05: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-labelledby · describedby 가 없는 id 를 가리킴', suggestion: '가리키는 id 를 가진 요소를 두거나 속성을 고치세요.' },
-  R412E06: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: '없는 aria-* 속성(오타 등)', suggestion: 'aria-label · aria-labelledby 처럼 WAI-ARIA 속성 이름을 쓰세요.' },
+  R412E04: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: '링크 · 버튼 안에 링크 · 버튼이 있음', suggestion: '누를 수 있는 요소는 겹치지 않게 나란히 두세요.' },
+  R412E05: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: 'aria-labelledby · describedby 가 없는 id 를 가리킴', suggestion: '가리키는 id 를 가진 요소를 두거나 속성을 고치세요.' },
+  R412E06: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'auto', title: '없는 aria-* 속성(오타 등)', suggestion: 'aria-label · aria-labelledby 처럼 WAI-ARIA 속성 이름을 쓰세요.' },
   R412E07: { sc: '4.1.2', level: 'A', severity: 'error', fix: 'manual', title: 'aria-* 값이 허용된 값이 아님', suggestion: '예: aria-hidden · aria-expanded 는 true · false.' },
+  // 12-04 추가 — KWCAG 2.2(KS X OT0003) · 사내 가이드 체크리스트에서. guess = 화면 · 동작은 그대로지만 짐작이 든 고침(보고에 (추정))
+  R111W01: { sc: '1.1.1', level: 'A', severity: 'warning', fix: 'auto', title: '링크 안 이미지 alt 가 같은 링크의 글과 겹침', suggestion: '이미지와 글이 한 링크면 이미지는 alt="" 로 — 같은 말을 두 번 읽지 않게(KWCAG 6.4.3).' },
+  R246W01: { sc: '2.4.6', level: 'AA', severity: 'warning', fix: 'guess', title: '페이지에 h1 이 없음', suggestion: '본문 맨 앞에 페이지 주제를 h1 로 두세요(KWCAG 6.4.2). 고치기는 화면에 보이지 않는 h1 에 페이지 제목을 넣습니다.' },
+  R244W02: { ai: true, sc: '2.4.4', level: 'A', severity: 'warning', fix: 'manual', title: '같은 글의 링크가 서로 다른 곳으로 감', suggestion: '링크마다 목적이 드러나게 쓰세요(KWCAG 6.4.3 — 목록의 링크가 모두 같은 글이 되지 않게). --ai 는 보이는 글로 시작하는 이름을 넣습니다.' },
+  R325W01: { sc: '3.2.5', level: 'AAA', severity: 'warning', fix: 'guess', title: '새 창으로 열리는 링크에 안내가 없음', suggestion: 'target="_blank" 링크에 "새 창" 안내를 넣으세요(KWCAG 7.2.1). 고치기는 title="새 창" 을 넣습니다.' },
+  R411E01: { sc: '4.1.1', level: 'A', severity: 'error', fix: 'auto', title: '한 요소에 같은 속성을 두 번 씀', suggestion: '속성은 한 번만 — 브라우저는 앞의 것만 씁니다(KWCAG 8.1.1). 고치기는 뒤의 것을 지웁니다.' },
+  R411E02: { sc: '4.1.1', level: 'A', severity: 'error', fix: 'manual', title: 'id 가 중복됨', suggestion: '한 문서에서 id 는 하나만(KWCAG 8.1.1). CSS · 스크립트가 쓰는 id 일 수 있어 고치지 않습니다.' },
 };
 
 const ARIA_ROLES = new Set(('alert alertdialog application article banner blockquote button caption cell checkbox code columnheader combobox comment complementary '
@@ -224,6 +237,60 @@ function setAttrEdit(src, el, name, value) {
   const trail = src[pos] === '/' ? ' ' : '';
   return { start: pos, end: pos, text: `${lead}${name}="${esc(value)}"${trail}` };
 }
+/** 속성 지우기 — 앞의 공백까지 */
+function removeAttrEdit(src, el, name) {
+  const loc = el.sourceCodeLocation;
+  const a = loc && loc.attrs && loc.attrs[name];
+  if (!a) return null;
+  let start = a.startOffset;
+  while (start > 0 && /[ \t\r\n]/.test(src[start - 1])) start--;
+  return { start, end: a.endOffset, text: '' };
+}
+/** 속성 이름 바꾸기(값 그대로) — aria-lable → aria-label */
+function renameAttrEdit(src, el, from, to) {
+  const loc = el.sourceCodeLocation;
+  const a = loc && loc.attrs && loc.attrs[from];
+  return a ? { start: a.startOffset, end: a.endOffset, text: `${to}="${esc(attr(el, from) ?? '')}"` } : null;
+}
+/** 시작 태그 원문에서 두 번째부터 나온 같은 이름 속성의 자리(parse5 는 첫 것만 남긴다) */
+function duplicateAttrs(src, el) {
+  const loc = el.sourceCodeLocation;
+  const tag = loc && (loc.startTag || loc);
+  if (!tag) return [];
+  const raw = src.slice(tag.startOffset, tag.endOffset);
+  const re = /\s([^\s"'>\/=]+)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?/g;
+  const seen = new Set(), out = [];
+  re.lastIndex = Math.max(0, raw.search(/[\s/>]/));
+  for (let m; (m = re.exec(raw));) {
+    const n = m[1].toLowerCase();
+    if (seen.has(n)) out.push({ name: n, start: tag.startOffset + m.index, end: tag.startOffset + m.index + m[0].length });
+    else seen.add(n);
+  }
+  return out;
+}
+/** 편집 거리(짧은 낱말용) */
+function lev(a, b) {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i, ...Array(b.length).fill(0)]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+}
+/** 오타로 보이면 가장 가까운 것 하나(거리 2 이하 · 하나뿐일 때만), 아니면 null */
+function nearest(word, list, max = 2) {
+  let best = null, bd = max + 1, tie = false;
+  for (const w of list) { const d = lev(word, w); if (d < bd) { best = w; bd = d; tie = false; } else if (d === bd) tie = true; }
+  return best && bd <= max && !tie ? best : null;
+}
+// 자주 틀리는 언어 값(KWCAG 7.1.1 — "kr" · "korean" 은 잘못된 값). kr 은 형식상 카누리어 코드라 형식 검사로는 안 잡힌다
+const LANG_MISTAKE = { kr: 'ko', korean: 'ko', jp: 'ja', japanese: 'ja', cn: 'zh', chinese: 'zh', english: 'en', vn: 'vi', vietnamese: 'vi', spanish: 'es' };
+const langMistake = (v) => LANG_MISTAKE[norm(v).toLowerCase()] || null;
+// 잘못 쓴 역할 이름 — 태그 이름을 역할로 쓴 것 등
+const ROLE_ALIAS = { nav: 'navigation', btn: 'button', header: 'banner', footer: 'contentinfo', aside: 'complementary', section: 'region', tabs: 'tablist', modal: 'dialog', popup: 'dialog', anchor: 'link' };
+// 고친 문구(빈 프레임 · 새 창)의 언어
+const WORDS = { ko: ['빈 프레임', '새 창'], ja: ['空のフレーム', '新しいウィンドウ'], zh: ['空框架', '新窗口'], en: ['Empty frame', 'Opens in a new window'] };
+const wordsOf = (lang) => WORDS[norm(lang).toLowerCase().split(/[-_]/)[0]] || WORDS.en;
+const NEW_WINDOW = /새\s?창|새\s?탭|new (window|tab)|新しい(ウィンドウ|タブ)|新窗口|新視窗|nueva (ventana|pestaña)|cửa sổ mới|tab mới/i;
+const SR_ONLY = 'position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0';
 function applyEdits(src, edits) {
   const sorted = edits.map((e, i) => ({ ...e, i })).sort((a, b) => b.start - a.start || b.i - a.i);
   let out = src;
@@ -281,6 +348,14 @@ export function auditHtml(src, opts = {}) {
     if (el.tagName === 'label' && attr(el, 'for')) { const f = attr(el, 'for'); if (!ctx.labelsFor.has(f)) ctx.labelsFor.set(f, []); ctx.labelsFor.get(f).push(el); }
   }
 
+  // 같은 요소 · 같은 속성을 두 규칙이 함께 고칠 때(예: tabindex 를 R211E01 · R211W01 이 다 넣음) 한 번만 — 겹친 편집은 원문을 깨뜨린다
+  const done = new Set();
+  const push = (target, x, e) => {
+    const k = e.start === e.end ? `${e.start}|${x.attr}` : `${e.start}-${e.end}`;
+    if (done.has(k)) return;
+    done.add(k);
+    edits.push(e);
+  };
   const report = (code, el, extra = {}) => {
     const loc = el && el.sourceCodeLocation;
     const tag = loc ? src.slice(loc.startOffset, (loc.startTag || loc).endOffset) : '';
@@ -292,22 +367,25 @@ export function auditHtml(src, opts = {}) {
       const req = { kind: a.kind, html: tag.slice(0, 600), context: a.context || '', ...(a.href ? { href: a.href } : {}), ...(a.name ? { name: a.name } : {}) };
       const key = createHash('sha256').update(JSON.stringify([code, opts.aiLang || '', req])).digest('hex').slice(0, 20);
       const text = opts.suggestions && opts.suggestions.get(key);
-      if (text) extra.fix = a.title ? { attr: '<title>', from: null, to: text, edit: a.title(text), source: 'ai' } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: 'ai' };
+      if (text) extra.fix = a.title ? { attr: '<title>', from: null, to: text, edit: a.title(text), source: 'ai' } : { attr: a.attr, from: attr(el, a.attr) ?? null, to: text, source: 'ai', also: a.also };
       else aiReq = { key, ...req };
     }
     if (extra.fix) {
-      const e = extra.fix.edit || setAttrEdit(src, el, extra.fix.attr, extra.fix.to);
+      const f = extra.fix;
+      const one = (x, target) => x.edit || (x.remove ? removeAttrEdit(src, target, x.attr) : x.renameFrom ? renameAttrEdit(src, target, x.renameFrom, x.attr) : setAttrEdit(src, target, x.attr, x.to));
+      const e = one(f, el);
       if (e) {
         status = opts.fix ? 'fixed' : 'fixable';
+        if (f.source === undefined && RULES[code].fix === 'guess') f.source = 'guess';
         if (opts.fix) {
-          edits.push(e);
-          for (const more of extra.fix.also || []) { const e2 = setAttrEdit(src, el, more.attr, more.to); if (e2) edits.push(e2); }
+          push(el, f, e);
+          for (const more of f.also || []) { const t2 = more.el || el; const e2 = one(more, t2); if (e2) push(t2, more, e2); }
         }
       } else delete extra.fix;
     }
     const { fix, note } = extra;
     issues.push({ code, sc: rule.sc, severity: rule.severity, line: loc ? loc.startLine : null, col: loc ? loc.startCol : null,
-      snippet: tag.length > 160 ? tag.slice(0, 157) + '…' : tag, status, ...(fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.to, ...(fix.source ? { source: fix.source } : {}) } } : {}),
+      snippet: tag.length > 160 ? tag.slice(0, 157) + '…' : tag, status, ...(fix ? { fix: { attr: fix.attr, from: fix.from ?? null, to: fix.remove ? null : fix.to, ...(fix.source ? { source: fix.source } : {}) } } : {}),
       ...(note ? { note } : {}), ...(aiReq ? { aiRequest: aiReq } : {}) });
   };
   /** DOSSAI 이미지면 서버 설명으로 alt 고치기 */
@@ -349,18 +427,39 @@ export function auditHtml(src, opts = {}) {
     else {
       const c = canonicalLang(lang);
       const syntaxOnly = c && c.toLowerCase() !== norm(lang).toLowerCase();       // en_US · 'en ' → en-US · en (대소문자만 다른 것은 정상)
-      if (!c) report('R311E02', htmlEl, { note: `lang="${lang}"` });
+      const mis = langMistake(lang);
+      if (mis) report('R311E02', htmlEl, { fix: { attr: 'lang', from: lang, to: mis }, note: `lang="${lang}" 는 흔한 잘못(KWCAG 7.1.1)` });
+      else if (!c) report('R311E02', htmlEl, { note: `lang="${lang}"` });
       else if (syntaxOnly) report('R311E02', htmlEl, { fix: { attr: 'lang', from: lang, to: c } });
     }
     const head = kids(htmlEl).find((n) => n.tagName === 'head');
     const title = head && kids(head).find((n) => n.tagName === 'title');
     const headTag = head && head.sourceCodeLocation && head.sourceCodeLocation.startTag;
-    if (!title) report('R242E01', headTag ? head : htmlEl, headTag ? { ai: { kind: 'title', title: (t) => ({ start: headTag.endOffset, end: headTag.endOffset, text: `<title>${esc(t)}</title>` }) } } : {});
+    // 이번 실행에서 AI 가 지은 제목 — h1 도 같은 글로(안 그러면 다음 실행 때 h1 이 또 들어가 두 번 돌린 결과가 달라진다)
+    let aiTitle = null;
+    if (!title) { const x = headTag ? { ai: { kind: 'title', title: (t) => ({ start: headTag.endOffset, end: headTag.endOffset, text: `<title>${esc(t)}</title>` }) } } : {}; report('R242E01', headTag ? head : htmlEl, x); aiTitle = x.fix && x.fix.to; }
     else if (!norm(title.childNodes.map((n) => n.value || '').join(''))) {
       const tl = title.sourceCodeLocation;
-      report('R242E02', title, tl && tl.startTag && tl.endTag ? { ai: { kind: 'title', title: (t) => ({ start: tl.startTag.endOffset, end: tl.endTag.startOffset, text: esc(t) }) } } : {});
+      const x = tl && tl.startTag && tl.endTag ? { ai: { kind: 'title', title: (t) => ({ start: tl.startTag.endOffset, end: tl.endTag.startOffset, text: esc(t) }) } } : {};
+      report('R242E02', title, x);
+      aiTitle = x.fix && x.fix.to;
+    }
+    // h1 이 없음(KWCAG 6.4.2) — 화면에 보이지 않는 h1 에 페이지 제목을. 본문(main, 없으면 body) 맨 앞
+    const body = kids(htmlEl).find((n) => n.tagName === 'body');
+    const hasH1 = all.some(([n]) => n.tagName === 'h1' || (norm(attr(n, 'role')) === 'heading' && norm(attr(n, 'aria-level')) === '1'));
+    // 0초 리디렉션 페이지는 보이는 본문이 없으니 h1 을 묻지 않음
+    const redirect = head && kids(head).some((n) => n.tagName === 'meta' && norm(attr(n, 'http-equiv')).toLowerCase() === 'refresh' && /^\s*0+\s*(;|,|$)/.test(attr(n, 'content') || ''));
+    if (body && !hasH1 && !redirect) {
+      const main = all.find(([n]) => n.tagName === 'main' || norm(attr(n, 'role')) === 'main');
+      const host = main ? main[0] : body;
+      const at = host.sourceCodeLocation && host.sourceCodeLocation.startTag;
+      const tt = (title && norm(title.childNodes.map((n) => n.value || '').join(''))) || aiTitle;
+      report('R246W01', host, at && tt ? { fix: { attr: '<h1>', from: null, to: tt, edit: { start: at.endOffset, end: at.endOffset, text: `<h1 style="${SR_ONLY}">${esc(tt)}</h1>` } } }
+        : { note: tt ? '' : '페이지 제목(<title>)이 없어 넣을 글이 없음' });
     }
   }
+  const rawLang = (htmlEl && attr(htmlEl, 'lang')) || opts.lang || opts.aiLang || 'en';
+  const pageLang = langMistake(rawLang) || rawLang;
 
   for (const [el, hidden] of all) {
     const t = el.tagName;
@@ -375,6 +474,11 @@ export function auditHtml(src, opts = {}) {
         else report(hostEmpty ? 'R111E04' : 'R111E01', el, { fix: metaAltFix(el, null) });
       } else if (!norm(alt) && hostEmpty) report('R111E04', el, { fix: metaAltFix(el, alt) });
       else if (norm(alt) && !hidden && (BAD_ALT.test(norm(alt)) || FILE_ALT.test(norm(alt)))) report('R111E06', el, { fix: metaAltFix(el, alt), note: `alt="${alt}"` });
+      else if (norm(alt) && !hidden && host && host.tagName === 'a') {
+        // 이미지와 글이 한 링크 — 이미지 alt 가 글과 같은 말이면 alt="" (KWCAG 6.4.3, 같은 말을 두 번 읽음)
+        const rest = plain(textOf(host, ctx, el)), pa = plain(alt);
+        if (rest && pa && (rest.includes(pa) || pa.includes(rest))) report('R111W01', el, { fix: { attr: 'alt', from: alt, to: '' }, note: `alt="${alt}"` });
+      }
       continue;
     }
     if (hidden) continue;
@@ -386,10 +490,19 @@ export function auditHtml(src, opts = {}) {
       if (role === 'presentation' || role === 'none') continue;
       const rows = tableRows(el);
       const ths = rows.flatMap((r, ri) => r.cells.map((c, ci) => ({ c, ri, ci })).filter((x) => x.c.tagName === 'th'));
-      if (!ths.length) { if (rows.length >= 2 && Math.max(...rows.map((r) => r.cells.length)) >= 2) report('R131E05', el); continue; }
+      if (!ths.length) {
+        if (rows.length >= 2 && Math.max(...rows.map((r) => r.cells.length)) >= 2) {
+          // 첫 줄을 열 머리글로 짐작 — role 만 바꿔 모양은 그대로. 병합 셀이 있으면 손으로
+          const merged = rows.some((r) => r.cells.some((c) => Number(attr(c, 'rowspan') || 1) > 1 || Number(attr(c, 'colspan') || 1) > 1));
+          const first = rows[0].cells;
+          report('R131E05', el, merged || first.some((c) => has(c, 'role')) ? { note: '병합 셀이 있거나 역할이 이미 있음 — 손으로' }
+            : { fix: { attr: 'role', from: null, to: 'columnheader', edit: setAttrEdit(src, first[0], 'role', 'columnheader'), also: first.slice(1).map((c) => ({ el: c, attr: 'role', to: 'columnheader' })) }, note: '첫 줄을 열 머리글로' });
+        }
+        continue;
+      }
       const complex = rows.some((r) => r.cells.some((c) => Number(attr(c, 'rowspan') || 1) > 1 || Number(attr(c, 'colspan') || 1) > 1 || has(c, 'headers')));
       for (const { c, ri, ci } of ths) {
-        if (!(ri === 0 && ci === 0) && !textOf(c, ctx) && !norm(attr(c, 'aria-label')) && !norm(attr(c, 'abbr'))) report('R131E08', c);
+        if (!(ri === 0 && ci === 0) && !textOf(c, ctx) && !norm(attr(c, 'aria-label')) && !norm(attr(c, 'abbr'))) { report('R131E08', c, has(c, 'role') ? {} : { fix: { attr: 'role', from: null, to: 'cell' }, note: '빈 머리글 → 보통 칸' }); continue; }
         const scope = attr(c, 'scope');
         const valid = ['col', 'row', 'colgroup', 'rowgroup'].includes(norm(scope).toLowerCase());
         if (valid) continue;
@@ -404,7 +517,19 @@ export function auditHtml(src, opts = {}) {
       else if (symbolOnly(name)) report('R244E01', el, { note: `이름 "${name}"`, ...aiAttr('link', 'aria-label', el, { href, context: symCtx(name, el) }) });
       if (href.length > 1 && href[0] === '#' && SKIP_TEXT.test(name)) {
         const target = decodeURIComponent(href.slice(1));
-        if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === 'a' && attr(n, 'name') === target)) report('R241E02', el, { note: `대상 #${target} 없음` });
+        if (!ctx.ids.has(target) && !all.some(([n]) => n.tagName === 'a' && attr(n, 'name') === target)) {
+          // 본문(main · role=main · 첫 h1)으로 잇는다 — id 가 있으면 링크를, 없으면 대상에 id 를
+          const dest = (all.find(([n]) => n.tagName === 'main' || norm(attr(n, 'role')) === 'main') || all.find(([n]) => n.tagName === 'h1') || [])[0];
+          const did = dest && norm(attr(dest, 'id'));
+          report('R241E02', el, !dest ? { note: `대상 #${target} 없음 · 본문(main · h1)도 없음` }
+            : did ? { fix: { attr: 'href', from: href, to: `#${did}` }, note: `대상 #${target} 없음 → #${did}` }
+            : { fix: { attr: 'id', from: null, to: target, edit: setAttrEdit(src, dest, 'id', target) }, note: `<${dest.tagName}> 에 id="${target}"` });
+        }
+      }
+      // 새 창 링크 안내(KWCAG 7.2.1) — title 이 없고 이름에도 "새 창" 이 없을 때
+      const tg = norm(attr(el, 'target')).toLowerCase();
+      if (tg && !['_self', '_parent', '_top'].includes(tg) && !NEW_WINDOW.test(`${name} ${attr(el, 'title') || ''}`)) {
+        report('R325W01', el, has(el, 'title') ? { note: `title 은 있지만 새 창 안내가 없음` } : { fix: { attr: 'title', from: null, to: wordsOf(pageLang)[1] } });
       }
     } else if (t === 'button' || (t === 'input' && ['button', 'submit', 'reset'].includes((attr(el, 'type') || '').toLowerCase()))) {
       const type = (attr(el, 'type') || '').toLowerCase();
@@ -419,7 +544,12 @@ export function auditHtml(src, opts = {}) {
       if (!name && !kids(el).some((k) => k.tagName === 'img')) report(isLink ? 'R244E03' : 'R412E01', el, aiAttr(isLink ? 'link' : 'button', 'aria-label', el));
       else if (symbolOnly(name)) report(isLink ? 'R244E01' : 'R412W03', el, { note: `이름 "${name}"`, ...aiAttr(isLink ? 'link' : 'button', 'aria-label', el, { context: symCtx(name, el) }) });
     } else if (t === 'iframe') {
-      if (!norm(attr(el, 'title')) && !norm(attr(el, 'aria-label')) && !labelledBy(el, ctx) && attr(el, 'tabindex') !== '-1') report('R412E01', el, { note: 'iframe title', ...aiAttr('iframe', 'title', el, { href: attr(el, 'src') }) });
+      if (!norm(attr(el, 'title')) && !norm(attr(el, 'aria-label')) && !labelledBy(el, ctx) && attr(el, 'tabindex') !== '-1') {
+        const srcv = norm(attr(el, 'src')).toLowerCase();
+        // 내용 없는 프레임도 제목을("빈 프레임", KWCAG 6.4.2)
+        if ((!srcv || srcv === 'about:blank') && !has(el, 'srcdoc')) report('R412E01', el, { note: 'iframe title · 빈 프레임', fix: { attr: 'title', from: attr(el, 'title') ?? null, to: wordsOf(pageLang)[0] } });
+        else report('R412E01', el, { note: 'iframe title', ...aiAttr('iframe', 'title', el, { href: attr(el, 'src') }) });
+      }
     }
     if ((t === 'input' && !NO_LABEL_INPUT.has((attr(el, 'type') || 'text').toLowerCase())) || t === 'select' || t === 'textarea') {
       const { name, placeholderOnly } = controlName(el, ctx);
@@ -430,7 +560,11 @@ export function auditHtml(src, opts = {}) {
     const role = attr(el, 'role');
     if (role !== undefined && norm(role)) {
       const bad = norm(role).toLowerCase().split(' ').filter((x) => !isRole(x));
-      if (bad.length === norm(role).split(' ').length) report('R412E02', el, { note: `role="${role}"` });   // 대체 역할이 하나라도 맞으면 그것이 쓰인다
+      if (bad.length === norm(role).split(' ').length) {   // 대체 역할이 하나라도 맞으면 그것이 쓰인다
+        // 브라우저는 모르는 역할을 버린다 — 지워도 지금과 같다. 오타 · 태그 이름이면 맞는 역할로(추정)
+        const w = bad[0], fixTo = ROLE_ALIAS[w] || nearest(w, [...ARIA_ROLES]);
+        report('R412E02', el, { note: `role="${role}"`, fix: fixTo ? { attr: 'role', from: role, to: fixTo, source: 'guess' } : { attr: 'role', from: role, to: null, remove: true } });
+      }
     }
   }
 
@@ -451,13 +585,24 @@ export function auditHtml(src, opts = {}) {
     const t = el.tagName;
     for (const a of el.attrs || []) {
       if (!a.name.startsWith('aria-')) continue;
-      if (!ARIA_ATTRS.has(a.name)) report('R412E06', el, { note: a.name });
-      else if (ARIA_ENUM[a.name] && norm(a.value) && !ARIA_ENUM[a.name].includes(norm(a.value).toLowerCase())) report('R412E07', el, { note: `${a.name}="${a.value}"` });
+      if (!ARIA_ATTRS.has(a.name)) {
+        // 오타면 맞는 이름으로(같은 이름이 이미 있으면 지움), 아니면 지움 — 브라우저는 모르는 aria-* 를 버리므로 지워도 지금과 같다
+        const to = nearest(a.name, [...ARIA_ATTRS]);
+        report('R412E06', el, { note: a.name, fix: to && !has(el, to) ? { attr: to, from: a.name, to: a.value, renameFrom: a.name } : { attr: a.name, from: a.value, to: null, remove: true } });
+      } else if (ARIA_ENUM[a.name] && norm(a.value) && !ARIA_ENUM[a.name].includes(norm(a.value).toLowerCase())) {
+        const v = norm(a.value).toLowerCase();
+        const to = /^(yes|on|1|y)$/.test(v) ? 'true' : /^(no|off|0|n|none)$/.test(v) ? 'false' : null;
+        report('R412E07', el, { note: `${a.name}="${a.value}"`, ...(to && ARIA_ENUM[a.name].includes(to) ? { fix: { attr: a.name, from: a.value, to } } : {}) });
+      }
     }
     for (const a of ['aria-labelledby', 'aria-describedby']) {
-      const miss = norm(attr(el, a)).split(' ').filter((x) => x && !ctx.ids.has(x));
-      if (miss.length) report('R412E05', el, { note: `${a} → #${miss.join(' #')} 없음` });
+      const ids = norm(attr(el, a)).split(' ').filter(Boolean);
+      const miss = ids.filter((x) => !ctx.ids.has(x));
+      // 없는 id 만 뺀다(브라우저도 없는 id 는 무시) — 남는 게 없으면 속성째
+      if (miss.length) report('R412E05', el, { note: `${a} → #${miss.join(' #')} 없음`, fix: miss.length === ids.length ? { attr: a, from: attr(el, a), to: null, remove: true } : { attr: a, from: attr(el, a), to: ids.filter((x) => ctx.ids.has(x)).join(' ') } });
     }
+    // 같은 속성 두 번(KWCAG 8.1.1) — 브라우저는 앞의 것만 쓰므로 뒤의 것을 지운다
+    for (const d of duplicateAttrs(src, el)) report('R411E01', el, { note: d.name, fix: { attr: d.name, from: null, to: null, remove: true, edit: { start: d.start, end: d.end, text: '' } } });
     if (attr(el, 'aria-hidden') === 'true' && !has(el, 'hidden') && !has(el, 'inert') && !closest(el, (p) => attr(p, 'aria-hidden') === 'true' || has(p, 'hidden') || has(p, 'inert'))) {
       const blocked = (n) => { for (let p = n; p && p !== el; p = p.parentNode) if (has(p, 'hidden') || has(p, 'inert')) return true; return false; };
       const f = [el, ...[...walk(el)].map(([n]) => n)].find((n) => tabbable(n) && !blocked(n));
@@ -465,8 +610,9 @@ export function auditHtml(src, opts = {}) {
     }
     if (t !== 'html' && has(el, 'lang') && norm(attr(el, 'lang'))) {
       const lang = attr(el, 'lang');
-      const c = canonicalLang(lang);
-      if (!c) report('R312E01', el, { note: `lang="${lang}"` });
+      const c = canonicalLang(lang), mis = langMistake(lang);
+      if (mis) report('R312E01', el, { fix: { attr: 'lang', from: lang, to: mis } });
+      else if (!c) report('R312E01', el, { note: `lang="${lang}"` });
       else if (c.toLowerCase() !== norm(lang).toLowerCase()) report('R312E01', el, { fix: { attr: 'lang', from: lang, to: c } });
     }
     if (t === 'meta' && norm(attr(el, 'http-equiv')).toLowerCase() === 'refresh') {
@@ -490,12 +636,16 @@ export function auditHtml(src, opts = {}) {
     const role0 = norm(attr(el, 'role')).toLowerCase().split(' ')[0];
     if ((t === 'svg' && (role0 === 'img' || role0.startsWith('graphics-'))) || (t !== 'img' && t !== 'svg' && role0 === 'img')) {
       const svgTitle = t === 'svg' ? kids(el).find((k) => k.tagName === 'title') : null;
-      if (!labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !(svgTitle && textOf(svgTitle, ctx)) && !norm(attr(el, 'title'))) report('R111E07', el);
+      if (!labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !(svgTitle && textOf(svgTitle, ctx)) && !norm(attr(el, 'title'))) report('R111E07', el, aiAttr('image', 'aria-label', el));
     }
-    if ((t === 'object' && !textOf(el, ctx) || t === 'embed') && !labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !norm(attr(el, 'title'))) report('R111E08', el);
+    if ((t === 'object' && !textOf(el, ctx) || t === 'embed') && !labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !norm(attr(el, 'title'))) report('R111E08', el, aiAttr('image', t === 'embed' ? 'title' : 'aria-label', el, { href: attr(el, 'data') || attr(el, 'src') }));
     if (t === 'li' && !has(el, 'role')) {
       const p = el.parentNode;
-      if (!(isEl(p) && (['ul', 'ol', 'menu'].includes(p.tagName) || ['list', 'listbox', 'menu', 'group', 'tree'].includes(norm(attr(p, 'role')).toLowerCase())))) report('R131E01', el);
+      if (!(isEl(p) && (['ul', 'ol', 'menu'].includes(p.tagName) || ['list', 'listbox', 'menu', 'group', 'tree'].includes(norm(attr(p, 'role')).toLowerCase())))) {
+        // 감싼 요소의 자식이 모두 li 면 그 요소를 목록으로(role="list") — 모양은 그대로
+        const ok = isEl(p) && !has(p, 'role') && !['body', 'html', 'table', 'tr'].includes(p.tagName) && kids(p).every((k) => ['li', 'script', 'template'].includes(k.tagName));
+        report('R131E01', el, ok ? { fix: { attr: 'role', from: null, to: 'list', edit: setAttrEdit(src, p, 'role', 'list') } } : {});
+      }
     }
     if ((t === 'ul' || t === 'ol') && !norm(attr(el, 'role'))) {
       const bad = kids(el).find((k) => !['li', 'script', 'template'].includes(k.tagName));
@@ -503,10 +653,17 @@ export function auditHtml(src, opts = {}) {
     }
     const hm = /^h([1-6])$/.exec(t);
     if (hm) {
-      const level = Number(hm[1]);
-      if (!labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !textOf(el, ctx)) report('R246E01', el);
-      if (prevLevel && level > prevLevel + 1) report('R131W01', el, { note: `h${prevLevel} → h${level}` });
-      prevLevel = level;
+      const al = /^\s*([1-6])\s*$/.exec(attr(el, 'aria-level') || '');
+      const level = al ? Number(al[1]) : Number(hm[1]);   // aria-level 이 있으면 그 단계로 읽힌다(고친 뒤 다시 잡지 않게)
+      const empty = !labelledBy(el, ctx) && !norm(attr(el, 'aria-label')) && !textOf(el, ctx);
+      // 본문 없는 곳의 제목(KWCAG 6.4.2) — 제목 역할만 뺀다. h1 은 로고 · 사이트 이름 자리일 수 있어 손으로
+      if (empty) report('R246E01', el, level > 1 && !has(el, 'role') ? { fix: { attr: 'role', from: null, to: 'none' } } : {});
+      else {
+        // 건너뛴 단계(h2 → h4) — 태그 · 모양은 그대로 두고 aria-level 만 앞 단계 + 1 로(추정)
+        let eff = level;
+        if (prevLevel && level > prevLevel + 1) { eff = prevLevel + 1; report('R131W01', el, { note: `h${prevLevel} → h${level}`, ...(has(el, 'aria-level') ? {} : { fix: { attr: 'aria-level', from: null, to: String(eff) } }) }); }
+        prevLevel = eff;
+      }
     }
     const type = (attr(el, 'type') || '').toLowerCase();
     if (t === 'input' && type === 'radio' && attr(el, 'name')) {
@@ -520,19 +677,39 @@ export function auditHtml(src, opts = {}) {
     }
     if (['input', 'select', 'textarea'].includes(t) && type !== 'hidden') {
       const ac = attr(el, 'autocomplete');
-      if (ac !== undefined && !validAutocomplete(ac)) report('R135E01', el, { note: `autocomplete="${ac}"` });
+      if (ac !== undefined && !validAutocomplete(ac)) {
+        // 낱말 하나의 오타면 고치고(emial → email), 아니면 지움 — 브라우저는 틀린 값을 무시하므로 지워도 지금과 같다
+        const one = norm(ac).toLowerCase().split(' ');
+        const to = one.length === 1 ? nearest(one[0], [...AC_FIELDS, ...AC_CONTACT]) : null;
+        report('R135E01', el, { note: `autocomplete="${ac}"`, fix: to ? { attr: 'autocomplete', from: ac, to } : { attr: 'autocomplete', from: ac, to: null, remove: true } });
+      }
       else if (ac === undefined && t === 'input' && (type === 'email' || type === 'tel')) report('R135W01', el);
       if (t === 'input' && type === 'password') {
         if (/return\s+false|preventDefault/.test(attr(el, 'onpaste') || '')) report('R338E01', el);
-        if (norm(ac).toLowerCase() === 'off') report('R338W01', el);
+        if (ac === undefined || ['off', '', 'on'].includes(norm(ac).toLowerCase())) {
+          // 같은 서식의 비밀번호 칸 수로 짐작 — 하나면 로그인(current-password), 둘 이상이면 가입 · 변경(new-password)
+          const form = closest(el, (p) => p.tagName === 'form') || doc;
+          const n = [...walk(form)].filter(([x]) => x.tagName === 'input' && (attr(x, 'type') || '').toLowerCase() === 'password').length;
+          report('R338W01', el, { note: ac === undefined ? 'autocomplete 없음' : `autocomplete="${ac}"`, fix: { attr: 'autocomplete', from: ac ?? null, to: n >= 2 ? 'new-password' : 'current-password' } });
+        }
       }
       const oc = attr(el, 'onchange');
       if (oc !== undefined && (t === 'select' || /submit\s*\(|location|href|navigate/i.test(oc))) report('R322W01', el);
     }
     if (has(el, 'onclick') && !tabbable(el) && !['label', 'body', 'html', 'option', 'optgroup'].includes(t) && !closest(el, (p) => tabbable(p))) report('R211E01', el, { fix: keyFix(el) });
-    if (((has(el, 'onmouseover') || has(el, 'onmouseenter')) && !has(el, 'onfocus') && !has(el, 'onfocusin'))
-      || ((has(el, 'onmousedown') || has(el, 'onmouseup')) && !has(el, 'onclick') && !has(el, 'onkeydown') && !has(el, 'onkeyup') && !has(el, 'onkeypress'))) report('R211W01', el);
-    if (isInteractive(el) && closest(el, (p) => (p.tagName === 'a' && has(p, 'href')) || p.tagName === 'button')) report('R412E04', el);
+    if ((has(el, 'onmouseover') || has(el, 'onmouseenter')) && !has(el, 'onfocus') && !has(el, 'onfocusin')) {
+      // 마우스를 올릴 때 하는 일을 키보드 초점에도 — onfocus · onblur 에 같은 코드, 초점이 안 가면 tabindex 0
+      const out = attr(el, 'onmouseout') ?? attr(el, 'onmouseleave');
+      const also = [];
+      if (out !== undefined && !has(el, 'onblur') && !has(el, 'onfocusout')) also.push({ attr: 'onblur', to: out });
+      if (!tabbable(el) && !closest(el, (p) => tabbable(p))) also.push({ attr: 'tabindex', to: '0' });
+      report('R211W01', el, { fix: { attr: 'onfocus', from: null, to: attr(el, 'onmouseover') ?? attr(el, 'onmouseenter'), also } });
+    } else if ((has(el, 'onmousedown') || has(el, 'onmouseup')) && !has(el, 'onclick') && !has(el, 'onkeydown') && !has(el, 'onkeyup') && !has(el, 'onkeypress')) report('R211W01', el, { note: 'mousedown · mouseup 만 — 손으로' });
+    if (isInteractive(el) && closest(el, (p) => (p.tagName === 'a' && has(p, 'href')) || p.tagName === 'button')) {
+      // 안쪽 링크 · 버튼은 따로 초점을 받지 않게(누르면 바깥 것이 눌림). 입력 칸은 손으로
+      const inner = (t === 'a' || t === 'button') && !has(el, 'role') && !has(el, 'tabindex');
+      report('R412E04', el, inner ? { fix: { attr: 'tabindex', from: null, to: '-1', also: [{ attr: 'role', to: 'none' }] } } : {});
+    }
     const isLinkish = (t === 'a' && has(el, 'href')) || role0 === 'link';
     const isButtonish = t === 'button' || role0 === 'button' || (t === 'input' && ['submit', 'button', 'reset'].includes(type));
     if (isLinkish && !has(el, 'aria-describedby') && GENERIC_LINK.has(plain(nameOf(el, ctx)))) {
@@ -550,7 +727,16 @@ export function auditHtml(src, opts = {}) {
   for (const group of radios.values()) {
     if (group.length < 2) continue;
     const named = (r) => closest(r, (p) => p.tagName === 'fieldset' || ['radiogroup', 'group'].includes(norm(attr(p, 'role')).toLowerCase()));
-    if (group.some((r) => !named(r))) report('R131W02', group.find((r) => !named(r)), { note: `name="${attr(group[0], 'name')}" ${group.length}개` });
+    if (group.some((r) => !named(r))) {
+      // 라디오를 모두 품는 가장 가까운 요소를 묶음으로(role="radiogroup") + 묶음 이름은 AI. form · body 면 손으로
+      const anc = [];
+      for (let p = group[0].parentNode; p && isEl(p); p = p.parentNode) anc.push(p);
+      const box = anc.find((p) => group.every((r) => closest(r, (q) => q === p)));
+      const ok = box && !['form', 'body', 'html'].includes(box.tagName) && !has(box, 'role') && !has(box, 'aria-label');
+      const opts2 = group.map((r) => controlName(r, ctx).name).filter(Boolean).slice(0, 8).join(' / ');
+      report('R131W02', ok ? box : group.find((r) => !named(r)), { note: `name="${attr(group[0], 'name')}" ${group.length}개`,
+        ...(ok ? { ai: { kind: 'label', attr: 'aria-label', context: `name of a group of radio buttons (${opts2}); around: ${around(box)}`.slice(0, 380), also: [{ attr: 'role', to: 'radiogroup' }] } } : {}) });
+    }
   }
 
   // 참조되는 id 의 중복 — 레이블 · aria 가 엉뚱한 요소를 가리킨다
@@ -559,7 +745,27 @@ export function auditHtml(src, opts = {}) {
     for (const a of ['aria-labelledby', 'aria-describedby', 'aria-controls', 'aria-owns', 'aria-activedescendant', 'aria-details', 'aria-errormessage']) norm(attr(el, a)).split(' ').filter(Boolean).forEach((x) => refs.add(x));
     if (el.tagName === 'label' && attr(el, 'for')) refs.add(attr(el, 'for'));
   }
-  for (const [id, els] of ctx.ids) if (els.length > 1 && refs.has(id)) report('R412W02', els[1], { note: `id="${id}" ${els.length}개` });
+  for (const [id, els] of ctx.ids) {
+    if (els.length > 1 && refs.has(id)) report('R412W02', els[1], { note: `id="${id}" ${els.length}개` });
+    else if (els.length > 1) report('R411E02', els[1], { note: `id="${id}" ${els.length}개` });   // KWCAG 8.1.1 — 찾기만
+  }
+  // 같은 글인데 다른 곳으로 가는 링크(KWCAG 6.4.3) — "더보기" 같은 말은 R244W01 이 맡는다
+  const byText = new Map();
+  for (const [el, hidden] of all) {
+    if (hidden || el.tagName !== 'a' || !has(el, 'href') || has(el, 'aria-label') || has(el, 'aria-labelledby') || has(el, 'aria-describedby')) continue;
+    const n = nameOf(el, ctx), k = plain(n);
+    if (!k || symbolOnly(n) || GENERIC_LINK.has(k)) continue;
+    if (!byText.has(k)) byText.set(k, []);
+    byText.get(k).push(el);
+  }
+  for (const els of byText.values()) {
+    const hrefs = new Set(els.map((e) => norm(attr(e, 'href')).replace(/\/$/, '')));
+    if (hrefs.size < 2) continue;
+    for (const el of els) {
+      const n = nameOf(el, ctx);
+      report('R244W02', el, { note: `"${n}" ${els.length}개 · 목적지 ${hrefs.size}곳`, ...aiAttr('link', 'aria-label', el, { href: attr(el, 'href'), name: n, context: `visible text "${n}" is shared by ${els.length} links to different places; around: ${around(el)}`.slice(0, 380) }) });
+    }
+  }
 
   issues.sort((a, b) => (a.line ?? 0) - (b.line ?? 0) || (a.col ?? 0) - (b.col ?? 0));
   const html = edits.length ? applyEdits(src, edits) : src;
