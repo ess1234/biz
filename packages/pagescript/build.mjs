@@ -19,6 +19,6 @@ const buf = readFileSync(out);
 const gz = gzipSync(buf).length;
 const sri = 'sha384-' + createHash('sha384').update(buf).digest('base64');
 writeFileSync(resolve(outDir, `${name}-${ver}.sri.txt`), sri + '\n');
-const limit = 6 * 1024;
+const limit = 6.5 * 1024;   // 12-03 6KB → 6.5KB: a11y onclick 키보드 · "더보기" 링크 문구
 console.log(`[pagescript] ${out}  raw ${buf.length} B · gzip ${gz} B (한도 ${limit}) · ${sri}`);
 if (gz > limit) { console.error('[pagescript] gzip 한도 초과'); process.exit(1); }

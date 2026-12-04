@@ -44,7 +44,7 @@ createServer((req, res) => {
     let generated = 0;
     const items = body.items.map((it, i) => {
       const fp = fpOf(body.lang, body.page.path, it);
-      if (!store.has(fp)) { store.set(fp, it.name === '+' ? '수량 늘리기' : it.name === '−' ? '수량 줄이기' : base[it.kind]); generated++; }
+      if (!store.has(fp)) { store.set(fp, it.name === '더보기' ? '더보기 공지사항' : it.name === '+' ? '수량 늘리기' : it.name === '−' ? '수량 줄이기' : base[it.kind]); generated++; }
       return { i, text: store.get(fp) };
     });
     entry.generated = generated;

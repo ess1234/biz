@@ -7,10 +7,11 @@
  *    기본 최대 20장(data-xmp="50" 처럼 숫자로 조정). CORS 가 막힌 이미지는 조용히 건너뜀. JPEG(APP1)·PNG(iTXt)·WebP·AVIF.
  *  - data-a11y (선택, 12-03): AI 없이 답이 하나로 정해지는 WCAG 2.2 수정을 화면에 붙은 요소에 한다(CLI a11y fix 의 auto 와 같은 기준).
  *    꾸밈 이미지(role=presentation|none · aria-hidden · hidden 안)에 alt="" · 0 보다 큰 tabindex → 0 · 단순한 표 th 에 scope ·
- *    <html lang> · 요소 lang 형식(en_US → en-US) · lang 이 없으면 data-lang 을 직접 적었을 때만 넣음. 고친 요소에는 data-a11y-fix="…" 가 붙는다.
+ *    <html lang> · 요소 lang 형식(en_US → en-US) · lang 이 없으면 data-lang 을 직접 적었을 때만 넣음 ·
+ *    onclick 속성만 있는 div · span → tabindex=0 · role(button, 주소 이동이면 link) · Enter(button 은 Space 도)로 클릭. 고친 요소에는 data-a11y-fix="…" 가 붙는다.
  *    브라우저에서 고치므로 HTML 원문을 읽는 검사기 · 크롤러는 못 본다
  *  - data-a11y="ai" (선택, 12-03): 위에 더해 문구가 필요한 것 — 빈 페이지 제목 · 이름 없는(또는 ×, » 같은 기호뿐인) 링크 · 버튼 · iframe 제목 ·
- *    입력 레이블 · area alt — 을 POST /a11y:texts 로 묻는다. 서버는 저장된 문구를 주고, 없는 것만 한 번 지어 둔다(방문마다 AI 를 부르지 않음).
+ *    입력 레이블 · area alt · "더보기" 처럼 목적이 없는 링크(서버가 보이는 글로 시작하게 지음 — 2.5.3) — 을 /a11y:texts 로 묻는다. 서버는 저장된 문구를 주고, 없는 것만 한 번 지어 둔다(방문마다 AI 를 부르지 않음).
  *    보내는 것: 요소 시작 태그(value · style · 상태 속성 뺌) · 요소의 기호 이름 · 주변 글 300자 · href · 페이지 경로 · 제목 · h1 · 설명. 본문 전체는 보내지 않는다.
  *    data-a11y-skip 안의 요소는 묻지 않는다(로그인한 사람 정보가 보이는 곳 등). 워크스페이스 AI 분석이 꺼져 있으면 아무것도 바꾸지 않는다
  *  - 실패해도 페이지는 그대로(조용히 끝). 콘솔에 아무것도 찍지 않는다
@@ -254,9 +255,19 @@
       }
     }
   }
+  // 2.1.1 onclick 만 있는 div · span — 키보드로 갈 수 있게(tabindex 0 · role · Enter / Space 로 클릭). addEventListener 로 단 것은 알 수 없음
+  function keys(el) {
+    if (/^(BODY|HTML)$/.test(el.tagName) || el.closest('a[href],button,input,select,textarea,summary,label,option,[tabindex]') || hid(el)) return;
+    var r = sq(el.getAttribute('role')) || (/location|window\.open|href/.test(el.getAttribute('onclick')) ? 'link' : 'button');
+    if (!el.hasAttribute('role')) el.setAttribute('role', r);
+    el.setAttribute('tabindex', '0'); mark(el, 'keyboard');
+    el.addEventListener('keydown', function (e) {
+      if (e.target === el && (e.key === 'Enter' || (r === 'button' && e.key === ' '))) { e.preventDefault(); el.click(); }
+    });
+  }
   function fixA11y(root) {
     if (!a11yOn || !root.querySelectorAll) return;
-    var all = [root].concat(toArr(root.querySelectorAll('img,[tabindex],table,[lang]'))), tables = [], i;
+    var all = [root].concat(toArr(root.querySelectorAll('img,[tabindex],table,[lang],[onclick]'))), tables = [], i;
     if (root.closest) { var up = root.parentNode && root.parentNode.closest ? root.parentNode.closest('table') : null; if (up) tables.push(up); }   // 표 안에 줄이 더해짐
     for (i = 0; i < all.length; i++) {
       var el = all[i];
@@ -267,6 +278,7 @@
       if (ti && /^\s*\d+\s*$/.test(ti) && +ti > 0) { el.setAttribute('tabindex', '0'); mark(el, 'tabindex'); }
       var lg = el !== document.documentElement && el.getAttribute('lang'), cl = lg && lg.trim() && canonLang(lg);   // 3.1.2 요소 lang 형식(en_GB → en-GB)
       if (cl && cl.toLowerCase() !== lg.trim().toLowerCase()) { el.setAttribute('lang', cl); mark(el, 'lang'); }
+      if (el.hasAttribute('onclick')) keys(el);
     }
     for (i = 0; i < tables.length; i++) fixTable(tables[i]);
   }
@@ -296,6 +308,9 @@
     return sq(out);
   }
   function nameOf(el) { return byIds(el) || sq(el.getAttribute('aria-label')) || txt(el) || sq(el.getAttribute('title')); }
+  // 2.4.4 목적을 알 수 없는 링크 글 — 문구는 보이는 글로 시작(2.5.3, 서버가 지킴)
+  var GEN = /^(더 ?보기|자세히( ?보기)?|여기(를 클릭(하세요)?)?|클릭(하세요)?|링크|(click )?here|click|(read |learn )?more|more info|details|link|continue reading|こちら|ここ|詳細|詳しく|もっと見る|更多|点击这里|點擊這裡|詳情|详情|ver más|leer más|aquí|xem thêm|tại đây)$/;
+  function gen(v) { return GEN.test(sq(v.toLowerCase().replace(/[.,!?:;…»›>()"'\-→]/g, ' '))); }
   function symOnly(v) { try { return !!v && !new RegExp('[\\p{L}\\p{N}]', 'u').test(v); } catch (e) { return !!v && !/[0-9A-Za-zÀ-￿]/.test(v.replace(/[ -⯿︀-﹯]/g, '')); } }
   function around(el) {
     var p = el.parentElement;
@@ -314,6 +329,7 @@
       k = t === 'BUTTON' || role === 'button' ? 'button' : 'link';
       n = nameOf(el);
       if (!n) return hasImg() ? null : { kind: k, attr: 'aria-label', name: '' };
+      if (k === 'link' && !el.hasAttribute('aria-label') && !el.hasAttribute('aria-labelledby') && !el.hasAttribute('aria-describedby') && gen(n)) return { kind: k, attr: 'aria-label', name: n, vis: 1 };
       return symOnly(n) ? { kind: k, attr: 'aria-label', name: n } : null;
     }
     if (t === 'INPUT' && /^(button|submit|reset)$/.test(type)) {
@@ -343,7 +359,7 @@
       var w = want(el);
       if (!w) continue;
       var ctx = around(el);
-      jobs.push({ el: el, w: w, it: { kind: w.kind, html: tagOf(el), name: w.name, context: w.name ? ('shows only the symbol "' + w.name + '"; around: ' + ctx).slice(0, 380) : ctx, href: el.getAttribute('href') || el.getAttribute('src') || undefined } });
+      jobs.push({ el: el, w: w, it: { kind: w.kind, html: tagOf(el), name: w.name, context: w.name ? ((w.vis ? 'visible text "' + w.name + '" does not say the purpose' : 'shows only the symbol "' + w.name + '"') + '; around: ' + ctx).slice(0, 380) : ctx, href: el.getAttribute('href') || el.getAttribute('src') || undefined } });
     }
     if (!jobs.length) return;
     var h1 = document.querySelector('h1'), md = document.querySelector('meta[name="description"]');
